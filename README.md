@@ -1,4 +1,25 @@
-# Titanic 1912
+# Titanic 1912 Remastered
+
+A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912), started from commit `9e3db0f`. The film and score are unchanged. The player around them is new.
+
+<img width="100%" alt="The live ship as a blueprint, an engraving, a silent film and an autochrome, with the drawn prologue and the order telegraph" src="./art/remastered.jpg">
+
+## What is new
+
+| | |
+| --- | --- |
+| **Five looks** | Print any live view as film, blueprint, copper engraving, silent film or autochrome. Lines come from the depth of the real geometry, not from a filter over the picture. |
+| **Guide** | A ship profile shows where you stand. 17 places have a short note with its source. |
+| **Lenses** | Choose 18, 28, 50 or 85 mm on a 36 × 20.25 mm gate, or keep the film's own framing. |
+| **Guided tour** | Visits every noted place at reading speed. With reduced motion the camera stays still. |
+| **Postcards** | Renders the view again at up to 3,840 pixels and saves it with a caption. |
+| **Prologue** | 12 seconds in C++, traced from the ship's own mesh. Its last frame is the film's first. |
+| **Bridge instruments** | A telegraph that answers, a lookout bell and a Morse key that decodes your keying. Modelled in Blender, with synthesised sound. |
+| **Code and tests** | `app.js` is split into focused modules. Tests run in parallel, two that were broken now pass, and `npm run test:browser` checks real pixels. |
+
+Links keep the look and lens: [the bow as a blueprint at 50 mm](http://127.0.0.1:4173/en.html#view/8.4//blueprint-50).
+
+The hosted links below open the original edition.
 
 [Play the sinking](https://titanic-bell-1912.ywcheng.chatgpt.site/en#climax) · [Look around the Grand Staircase](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/39.5) · [See the wreck](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/247)
 
@@ -61,6 +82,7 @@ npm ci
 npm run build
 npm test
 npm run test:all
+npm run test:browser   # needs Playwright and Chromium
 ```
 
 The repository includes the player, real-time 3D engine, shaders, tests, packed geometry and finished media. The offline renderer and raw modelling files are maintained separately. See the [technical guide](docs/MAKING.md) for MP4 export, score replacement, validation and static hosting. Check [rights and attribution](RIGHTS.md) before redistribution.
