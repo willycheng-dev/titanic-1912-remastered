@@ -1,5 +1,7 @@
 # 鐵達尼號 1912 Remastered
 
+**[線上試玩](https://willycheng-dev.github.io/titanic-1912-remastered/)** · [English](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)
+
 改作自 [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912)，以提交 `9e3db0f` 為起點。正片與配樂不變，外圍的播放器大幅翻新。
 
 <img width="100%" alt="同一艘船的藍圖、銅版畫、默片與彩色玻片畫風，以及藍圖序幕和傳令鐘" src="./art/remastered.jpg">
@@ -17,9 +19,9 @@
 | **船橋儀器** | 會回覆的傳令鐘、瞭望鐘，以及能解讀你手拍電碼的電報鍵。以 Blender 建模，聲音全為即時合成。 |
 | **程式與測試** | `app.js` 拆成各司其職的模組。測試改為並行，修好兩項原本失敗的測試，另有 `npm run test:browser` 檢查真實畫面。 |
 
-連結會保留畫風與焦段，例如[以 50 mm 看藍圖船首](http://127.0.0.1:4173/#view/8.4//blueprint-50)。
+連結會保留畫風與焦段，例如[以 50 mm 看藍圖船首](https://willycheng-dev.github.io/titanic-1912-remastered/#view/8.4//blueprint-50)。
 
-下方的線上連結開啟的是原版。
+接下來三個連結開啟的是原版。
 
 [直看沉船](https://titanic-bell-1912.ywcheng.chatgpt.site/#climax) · [環顧頭等大樓梯](https://titanic-bell-1912.ywcheng.chatgpt.site/#view/39.5) · [抵達海床](https://titanic-bell-1912.ywcheng.chatgpt.site/#view/247)
 

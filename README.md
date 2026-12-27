@@ -1,5 +1,7 @@
 # Titanic 1912 Remastered
 
+**[Play it online](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)** · [繁體中文](https://willycheng-dev.github.io/titanic-1912-remastered/)
+
 A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912), started from commit `9e3db0f`. The film and score are unchanged. The player around them is new.
 
 <img width="100%" alt="The live ship as a blueprint, an engraving, a silent film and an autochrome, with the drawn prologue and the order telegraph" src="./art/remastered.jpg">
@@ -17,9 +19,9 @@ A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willychen
 | **Bridge instruments** | A telegraph that answers, a lookout bell and a Morse key that decodes your keying. Modelled in Blender, with synthesised sound. |
 | **Code and tests** | `app.js` is split into focused modules. Tests run in parallel, two that were broken now pass, and `npm run test:browser` checks real pixels. |
 
-Links keep the look and lens: [the bow as a blueprint at 50 mm](http://127.0.0.1:4173/en.html#view/8.4//blueprint-50).
+Links keep the look and lens: [the bow as a blueprint at 50 mm](https://willycheng-dev.github.io/titanic-1912-remastered/en.html#view/8.4//blueprint-50).
 
-The hosted links below open the original edition.
+The next three links open the original edition.
 
 [Play the sinking](https://titanic-bell-1912.ywcheng.chatgpt.site/en#climax) · [Look around the Grand Staircase](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/39.5) · [See the wreck](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/247)
 
