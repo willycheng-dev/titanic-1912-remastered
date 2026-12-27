@@ -5,6 +5,8 @@ import { closeLink } from './share.js'
 import { toggleScore } from './score.js'
 import { shotAt, wake, stamp, paint, keys, open, stop, toggle, manual } from './playback.js'
 import { timeline } from './timeline.js'
+import { accompany } from './song.js'
+import { restyle } from './sketch.js'
 
 function hint(value) {
   const h = $('hint')
@@ -20,6 +22,7 @@ line.addEventListener('pointerdown', (e) => {
   S.dragging = true
   S.seekPlay = S.playing
   music.pause()
+  accompany()
   wake()
 })
 line.oninput = () => {
@@ -126,6 +129,7 @@ addEventListener('keydown', (e) => {
     toggle()
   }
   if (e.target === line) return
+  if (k === 'l' && !S.free) restyle()
   if (S.free && k.startsWith('arrow')) {
     e.preventDefault()
     keys.add({ arrowup: 'w', arrowleft: 'a', arrowright: 'd', arrowdown: 's' }[k])

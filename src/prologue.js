@@ -16,6 +16,8 @@ function leave(film) {
   reel.pause()
   if (film) {
     S.wantHD = S.homeHD
+    // The prologue has already drawn the ship. Begin on the filmed picture.
+    S.drawn = true
     open(0)
   }
   sheet.close()

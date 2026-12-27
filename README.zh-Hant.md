@@ -2,14 +2,16 @@
 
 **[線上試玩](https://willycheng-dev.github.io/titanic-1912-remastered/)** · [English](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)
 
-改作自 [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912)，以提交 `9e3db0f` 為起點。正片與配樂不變，外圍的播放器大幅翻新。
+改作自 [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912)，以提交 `9e3db0f` 為起點。影片檔與配樂不變，呈現方式全面翻新。
 
-<img width="100%" alt="同一艘船的藍圖、銅版畫、默片與彩色玻片畫風，以及藍圖序幕和傳令鐘" src="./art/remastered.jpg">
+<img width="100%" alt="一半藍圖、一半實景的首頁，以及銅版畫、彩色玻片、默片與藍圖版的正片" src="./art/remastered.jpg">
 
 ## 新增內容
 
 | | |
 | --- | --- |
+| **混合版正片** | 畫風隨章節改變：先在藍圖上描線，再轉為實景、銅版畫與默片。首頁和播放列都能改選單一畫風，或看未經處理的原片。 |
+| **自選配樂** | 選一個自己擁有的音檔，影片就會同步用它配樂。檔案只留在你的瀏覽器，不會上傳。 |
 | **五種畫風** | 任何即時視角都能切換成電影、藍圖、銅版畫、默片或彩色玻片。線條取自真實幾何的深度，不是在畫面上套濾鏡。 |
 | **導覽面板** | 船身側影標出你的位置，17 個地點附有短篇史料與出處。 |
 | **鏡頭焦段** | 以 36 × 20.25 mm 片門換算，可選 18、28、50、85 mm，或沿用電影原本的構圖。 |

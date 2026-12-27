@@ -2156,3 +2156,90 @@ html[lang='en'] #title b {
   #places { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px }
   #places button { flex: none }
 }
+
+/* Looks on the home page and over the film */
+#sketch {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 calc(100% - var(--cut, 100%)) 0 0);
+}
+#divide {
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+}
+#divide::-webkit-slider-runnable-track { height: 100% }
+#divide::-moz-range-track { height: 100% }
+#divide::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  cursor: ew-resize;
+  width: 44px;
+  height: 100%;
+  border: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #efd097 0 5px, #07172580 6px 17px, #efd097 17.5px 18.5px, transparent 19.5px),
+    linear-gradient(90deg, transparent 21px, #efd097d9 21px 23px, transparent 23px);
+}
+#divide::-moz-range-thumb {
+  pointer-events: auto;
+  cursor: ew-resize;
+  width: 44px;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #efd097 0 5px, #07172580 6px 17px, #efd097 17.5px 18.5px, transparent 19.5px),
+    linear-gradient(90deg, transparent 21px, #efd097d9 21px 23px, transparent 23px);
+}
+#divide:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px }
+#home header, #hero, .rail { position: relative; z-index: 2; pointer-events: none }
+#home header > *, #hero button, #hero label, .rail > * { pointer-events: auto }
+#home header { z-index: 6 }
+#styles { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: .875rem }
+#styles[hidden] { display: none }
+#styles > span { color: #d9cdb6; white-space: nowrap }
+#styles > div { display: flex; gap: 6px; pointer-events: auto; overflow-x: auto; scrollbar-width: none }
+#styles button, #styleList button, #song button {
+  flex: none;
+  min-height: 36px;
+  padding: 3px 13px;
+  letter-spacing: .02em;
+  background: #0921369c;
+  border: 1px solid #f9e9cd45;
+  border-radius: 5px;
+}
+#styles [aria-pressed='true'], #styleList [aria-pressed='true'], #song [aria-pressed='true'] { color: #0b1a26; background: var(--gold); border-color: var(--gold) }
+#print { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+#print[hidden] { display: none }
+#reel[style*='opacity: 0'] + #print { visibility: hidden }
+#stylebox { position: relative }
+#styleList { position: absolute; right: 0; bottom: 52px; display: grid; gap: 5px; padding: 10px; background: #061421f0; border: var(--fine); border-radius: 8px }
+#styleList[hidden] { display: none }
+#styleList button { min-width: 112px; min-height: 40px }
+#song { padding: 12px 0; border-top: var(--fine); font-size: .875rem }
+#song h3 { margin: 0 0 8px; font-size: .875rem; font-weight: 500 }
+#song [role='group'] { display: flex; gap: 6px }
+#song [role='group'] button { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block }
+#song p { margin: 10px 0; line-height: 1.6; color: #e2dacb }
+#song label { display: grid; grid-template-columns: auto 1fr; gap: 0 8px }
+#song label input { grid-column: span 2; width: 100%; height: 30px; accent-color: var(--gold) }
+#song output { color: var(--gold); font-variant-numeric: tabular-nums }
+#song a { display: inline-block; margin-top: 10px; font-size: .8125rem }
+#divide { mask-image: linear-gradient(#000 62%, transparent 74%) }
+@media (max-aspect-ratio: 4/5) {
+  #divide { height: 38%; bottom: auto; mask-image: linear-gradient(#000 70%, transparent) }
+}
+#styleList button, #styles button { text-shadow: none }
+@media (max-width: 760px) { #styleBtn span { display: none } }
+@media (max-height: 500px) and (orientation: landscape) { .rail { position: static } #divide { height: 72%; bottom: auto } #styles { margin-top: 8px } #styles button { min-height: 32px; padding-inline: 9px } }

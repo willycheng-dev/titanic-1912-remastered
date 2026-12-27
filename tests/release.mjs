@@ -53,6 +53,8 @@ for (const entry of ['index.html', 'en.html']) {
     for (const prop of ['href', 'src', 'data-src', 'srcset']) {
       const url = el.getAttribute(prop)
       if (!url) continue
+      // A link the visitor may follow is fine. Loading anything from elsewhere is not.
+      if (el.matches('a[target=_blank][rel=noopener]') && url.startsWith('https://')) continue
       if (url[0] === '#') {
         assert(d.getElementById(url.slice(1)), url)
         continue

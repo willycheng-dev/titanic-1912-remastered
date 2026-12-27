@@ -5,10 +5,12 @@ import { feature, length, runtime, cut, source, toFilm, neighbor } from './pictu
 import { orbitable } from './sightline.js'
 import { $, on, home, player, music, line, clock, S } from './base.js'
 import { announce, closeLink } from './share.js'
+import { printable } from './sketch.js'
 import { track, scorePanel, closeScore } from './score.js'
 import { timeline } from './timeline.js'
 import { touch } from './input.js'
 import { fit, guide } from './explore.js'
+import { accompany } from './song.js'
 
 const cameraURL = __CAMERA__
 export const canvases = () => ({ day: $('day'), night: $('night') })
@@ -134,6 +136,7 @@ export const syncUI = () => {
   player.classList.toggle('cinema', S.movie)
   guide()
   $('free').setAttribute('aria-pressed', S.free)
+  $('stylebox').hidden = S.free || !printable
   $('manual').hidden = !S.free
   $('walk').hidden = !S.free || ['ship', 'night'].includes(shotAt(S.t).key)
   $('playBtn').setAttribute('aria-label', S.playing ? say('暫停', 'Pause') : say('播放', 'Play'))
@@ -158,7 +161,7 @@ export const syncUI = () => {
     ? say('暫停配樂', 'Pause score')
     : S.scoreAt > 0 && S.scoreAt < length
       ? say('繼續試聽', 'Resume')
-      : say('試聽配樂', 'Score')
+      : say('配樂', 'Music')
   $('listen').querySelector('span').textContent = label
   $('listen').title = label
   $('listen').setAttribute('aria-label', label)
@@ -185,6 +188,7 @@ export function listen() {
   }
 }
 function syncAudio() {
+  accompany(stall)
   if (S.movie && S.active) {
     music.pause()
     return
@@ -218,7 +222,7 @@ function syncAudio() {
   }
 }
 export function stamp() {
-  if (S.movie && S.active) S.offline.sync(S.playing, S.speed, S.muted)
+  if (S.movie && S.active) S.offline.sync(S.playing, S.speed, S.muted || S.song)
   anchorT = S.t
   anchor = performance.now()
   syncUI()
@@ -247,11 +251,13 @@ function tick(now) {
       if (!S.active || S.pending || S.failed) return
       if (update) {
         S.t = update.time
+        accompany(stall)
         if (update.end) {
           S.playing = false
           stall = false
           $('waiting').hidden = true
           music.pause()
+          accompany()
           syncUI()
           wake()
           timeline()
@@ -388,6 +394,7 @@ function failure(e) {
   music.pause()
   S.failed = true
   S.playing = S.free = S.pending = false
+  accompany()
   status(
     e?.network
       ? say('影片下載中斷，已保留進度', 'Download interrupted. Progress saved.')
@@ -474,6 +481,7 @@ export async function open(at, run = true, explore = false, roll = false, live =
   $('hint').hidden = true
   $('waiting').hidden = true
   music.pause()
+  accompany(false, run)
   if (!continuous) wake()
   timeline()
   syncUI()
@@ -491,7 +499,7 @@ export async function open(at, run = true, explore = false, roll = false, live =
     }
     S.film.day.hidden = S.film.night.hidden = true
     $('veil').hidden = false
-    return S.offline.open(S.t, S.playing, S.speed, S.muted, $('complete').checked)
+    return S.offline.open(S.t, S.playing, S.speed, S.muted || S.song, $('complete').checked)
   }
   S.offline.stop()
   $('veil').hidden = true
@@ -539,8 +547,10 @@ export function stop(keepHash = false) {
   S.wantHD = false
   ++epoch
   S.active = S.playing = S.pending = S.dragging = S.free = S.failed = false
+  S.drawn = false
   keys.clear()
   music.pause()
+  accompany()
   S.film.ticket = Symbol()
   player.hidden = true
   home.hidden = false

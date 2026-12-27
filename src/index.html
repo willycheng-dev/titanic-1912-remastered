@@ -25,10 +25,12 @@
 <symbol id="link" viewBox="0 0 24 24"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2m1 6 8-8"/></symbol>
 <symbol id="homeIcon" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H3zM10 20v-7h4v7"/></symbol>
 <symbol id="walkIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6 8 16l4-1.8 4 1.8Z" fill="currentColor"/></symbol>
+<symbol id="brush" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM12 4v16M12 9l-9 7M12 15l-6 5M15 9h3m-3 4h3"/></symbol>
 <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="m7 17 3-7 7-3-3 7z"/></symbol>
 </defs></svg>
 <main id="home">
 <picture><source media="(max-aspect-ratio:4/5)" srcset="vertical.jpg"><img fetchpriority="high" id="cover" src="cover.jpg" alt="{{coverAlt}}"></picture>
+<canvas id="sketch" hidden aria-hidden="true"></canvas><input id="divide" hidden type="range" min="0" max="100" step=".5" value="100" aria-label="{{divide}}">
 <header><div class="brand"><svg viewBox="0 0 72 32"><path d="M2 17h67l-8 8H11zM10 17v-5h47v5M14 11l2-6h4l-2 6m7 0 2-6h4l-2 6m7 0 2-6h4l-2 6m7 0 2-6h4l-2 6M6 29h59M7 6v11M62 4v13"/></svg>R.M.S. TITANIC</div>
 <a id="language" lang="{{switchLang}}" hreflang="{{switchLang}}" aria-label="{{switchLabel}}" title="{{switchLabel}}" href="{{switchUrl}}">{{switchText}}</a>
 <button id="listen" title="{{listen}}" aria-label="{{listen}}" aria-controls="scorePlayer" aria-expanded="false"><svg><use href="#sound"/></svg><span>{{listen}}</span></button>
@@ -39,9 +41,13 @@
 <button id="scoreClose" aria-label="{{closeScore}}"><svg><use href="#close"/></svg></button></div>
 <div class="scoreSeek"><span id="scoreAt">00:00</span><input id="scoreTime" type="range" min="0" max="168" value="0" step=".1" aria-label="{{scoreTime}}"><span>02:48</span></div>
 <div class="scoreCues"><button data-cue="0">{{intro}}</button><button data-cue="19.4">{{a}}</button><button data-cue="56">{{b}}</button><button data-cue="109.1">{{c}}</button></div>
+<div id="song"><h3>{{songTitle}}</h3><div role="group" aria-label="{{songTitle}}"><button id="songScore">{{songScore}}</button><button id="songOwn">{{songPick}}</button></div>
+<p id="songInfo" role="status">{{songNote}}</p>
+<div id="songStart" hidden><label>{{songFrom}} <output id="songAt">0:00</output><input id="songFrom" type="range" min="0" value="0" step=".5"></label><button id="songEnd">{{songEnd}}</button></div>
+<a href="https://open.spotify.com/track/33LC84JgLvK2KuW43MfaNq" target="_blank" rel="noopener">{{songSpotify}}</a><input id="songFile" type="file" accept="audio/*,.m4a,.mp3,.flac" hidden></div>
 <button id="scoreFilm"><svg><use href="#play"/></svg>{{watchHere}}</button>
 </section>
-<div id="hero"><div class="kicker"><i></i> NORTH ATLANTIC &nbsp; / &nbsp; 1912</div>
+<div id="hero"><div class="kicker"><i></i> REMASTERED &nbsp; / &nbsp; 1912</div>
 <h1>{{hero}}</h1>
 <p>{{subtitle}}</p>
 <div class="heroRoutes">
@@ -51,6 +57,7 @@
 <label><input type="checkbox" id="complete">{{preload}} <small id="megs">{{amount}}</small></label>
 </div>
 </div>
+<div id="styles" hidden><span>{{look}}</span><div role="group" aria-label="{{look}}"></div></div>
 </div>
 <section class="rail"><div class="head"><h2>{{chapters}}</h2><div class="line"></div><button id="prologueStart">{{prologue}} <span>00:12</span></button><button id="cabinetStart">{{cabinet}}</button><button id="all" aria-haspopup="dialog" aria-controls="list">{{all}} <svg><use href="#library"/></svg></button></div>
 <div id="highlights"></div></section>
@@ -59,7 +66,7 @@
 <div id="notice" hidden role="status" aria-live="polite"></div>
 <div id="manualLink" hidden><input id="linkField" aria-label="{{linkField}}" readonly><button id="closeLink" aria-label="{{closeLink}}"><svg><use href="#close"/></svg></button></div>
 <div id="stage"><canvas id="day" hidden aria-label="{{day}}"></canvas><canvas id="night" hidden aria-label="{{night}}"></canvas></div>
-<div id="veil" hidden><video id="reel" aria-label="{{film}}" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video></div>
+<div id="veil" hidden><video id="reel" aria-label="{{film}}" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><canvas id="print" hidden aria-hidden="true"></canvas></div>
 <div id="waiting" hidden role="status"><div class="spin"></div><span></span><progress id="progress" max="100" value="0" hidden aria-label="{{progress}}"></progress><button id="fallback">{{playFilm}}</button><button id="retry" hidden>{{again}}</button></div>
 <div id="topbar" class="chrome"><button id="back" aria-label="{{home}}"><svg><use href="#homeIcon"/></svg></button><div id="title"><small></small><b></b></div>
 <button id="quality" hidden aria-pressed="false" aria-label="{{hd}}" title="{{hd}}">HD</button>
@@ -82,6 +89,7 @@
 <div class="row"><button id="prev" aria-label="{{prev}}"><svg class="flip"><use href="#next"/></svg></button><button id="playBtn" aria-label="{{play}}"><svg><use href="#play"/></svg></button><button id="nextBtn" aria-label="{{next}}"><svg><use href="#next"/></svg></button>
 <time>00:00</time><span class="duration"> / 02:48</span>
 <button id="free" title="{{roam}}" aria-label="{{roam}}"><svg><use href="#compass"/></svg><span>{{explore}}</span></button>
+<div id="stylebox" hidden><button id="styleBtn" aria-label="{{look}}" aria-expanded="false" aria-controls="styleList"><svg><use href="#brush"/></svg><span></span></button><div id="styleList" hidden role="group" aria-label="{{look}}"></div></div>
 <button id="rate" title="{{speed}}">1×</button>
 <button id="mute" aria-label="{{sound}}"><svg><use href="#sound"/></svg></button>
 <button id="fullscreen" aria-label="{{fullscreen}}"><svg><use href="#full"/></svg></button></div>
@@ -93,6 +101,7 @@
 <p>{{playNotes}}</p>
 <p>{{jumpNotes}}<br>{{keyNotes}}</p>
 <p>{{sinkingNotes}}</p>
+<p>{{styleNotes}}</p>
 <p>{{toolNotes}}</p>
 <p class="extras"><button id="prologueNote">{{prologue}}</button><button id="cabinetNote">{{cabinet}}</button></p>
 <h3 lang="en">{{name}}</h3><p>{{musicNotes}}</p>

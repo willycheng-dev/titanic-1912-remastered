@@ -5,7 +5,7 @@
   "pageTitle": "Titanic 1912 · The Last Crossing",
   "requiresJS": "Enable JavaScript and reload to watch the film or explore the ship.",
   "coverAlt": "Titanic cuts through silver waves, its four funnels silhouetted against a break in the clouds",
-  "listen": "Score",
+  "listen": "Music",
   "info": "About the film and controls",
   "scorePanel": "Orchestral score",
   "playScore": "Play score",
@@ -14,7 +14,7 @@
   "intro": "Opening",
   "watchHere": "Watch from here",
   "hero": "Titanic",
-  "subtitle": "From the Grand Staircase to 3,800 metres below.",
+  "subtitle": "One voyage, five ways to see it. From the first line on the plan to 3,800 metres down.",
   "watch": "Play film",
   "roam": "Explore",
   "preload": "Preload entire film",
@@ -79,5 +79,14 @@
   "photo": "Save postcard",
   "toolNotes": "In Explore, the Guide panel shows where you are, tells you about the place and names its source. It also changes the look and the lens, runs a guided tour and saves a postcard. The link button keeps your look and lens.",
   "plinth": "The selected instrument in 3D. Drag to turn it.",
-  "replica": "Period types modelled for this site, not measured copies. The telegraph dial is simplified to nine orders."
+  "replica": "Period types modelled for this site, not measured copies. The telegraph dial is simplified to nine orders.",
+  "divide": "Drag to compare drawing and film",
+  "songTitle": "Film music",
+  "songScore": "Original score",
+  "songPick": "Choose my own file…",
+  "songNote": "Want “My Heart Will Go On”? Choose your own copy and the film will play to it. The file stays in this browser on this device. It is never uploaded.",
+  "songFrom": "Start the song at",
+  "songEnd": "End with the film",
+  "songSpotify": "Hear Céline Dion’s recording on Spotify",
+  "styleNotes": "The film plays as a mix by default, changing look with each chapter. Choose Film on the home page or in the player to see the untouched picture. Press L during playback to change look."
 }

@@ -1,5 +1,6 @@
 import { say } from './i18n.js'
 import { clamp } from './cuts.js'
+import './song.js'
 import { length } from './picture.js'
 import { $, on, music, clock, S } from './base.js'
 import { syncUI, listen, open } from './playback.js'

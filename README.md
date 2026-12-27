@@ -2,14 +2,16 @@
 
 **[Play it online](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)** · [繁體中文](https://willycheng-dev.github.io/titanic-1912-remastered/)
 
-A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912), started from commit `9e3db0f`. The film and score are unchanged. The player around them is new.
+A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912), started from commit `9e3db0f`. The film files and score are unchanged. How they are shown is new.
 
-<img width="100%" alt="The live ship as a blueprint, an engraving, a silent film and an autochrome, with the drawn prologue and the order telegraph" src="./art/remastered.jpg">
+<img width="100%" alt="The home page, half blueprint and half film, with the film as an engraving, an autochrome, a silent picture and a blueprint" src="./art/remastered.jpg">
 
 ## What is new
 
 | | |
 | --- | --- |
+| **A remixed film** | The film changes look with its chapters: drawn on a blueprint, then filmed, engraved, silent. Pick one look, or the untouched film, on the home page or in the player. |
+| **Your own music** | Choose a recording you own and the film plays to it, in step. It stays in your browser and is never uploaded. |
 | **Five looks** | Print any live view as film, blueprint, copper engraving, silent film or autochrome. Lines come from the depth of the real geometry, not from a filter over the picture. |
 | **Guide** | A ship profile shows where you stand. 17 places have a short note with its source. |
 | **Lenses** | Choose 18, 28, 50 or 85 mm on a 36 × 20.25 mm gate, or keep the film's own framing. |
