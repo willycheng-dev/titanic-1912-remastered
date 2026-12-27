@@ -29,6 +29,10 @@ export const S = {
   scoreAt: 0,
   sourceAttempt: 0,
   walking: 0,
+  look: 0,
+  lens: 0,
+  tour: null,
+  hop: null,
 }
 
 if (english) for (const shot of shots) shot.name = shotNames[shot.id]

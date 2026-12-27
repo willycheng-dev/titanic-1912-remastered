@@ -51,11 +51,27 @@ const engine = await build({
   },
 })
 save('camera.js', engine.outputFiles[0].contents)
+const cabinet = await build({
+  ...common,
+  entryPoints: ['src/cabinet.js'],
+  define: {
+    __MODELS__: JSON.stringify(
+      Object.fromEntries(
+        ['telegraph', 'bell', 'key'].map((name) => [
+          name,
+          `instruments/${name}.glb?v=` + version(`instruments/${name}.glb`),
+        ])
+      )
+    ),
+  },
+})
+save('cabinet.js', cabinet.outputFiles[0].contents)
 const app = await build({
   ...common,
   entryPoints: ['src/app.js'],
   define: {
     __CAMERA__: JSON.stringify('./camera.js?v=' + version('camera.js')),
+    __CABINET__: JSON.stringify('./cabinet.js?v=' + version('cabinet.js')),
     __FILM__: JSON.stringify(film),
     __HD__: existsSync(join(dest, 'finale.json')) ? read(join(dest, 'finale.json')).trim() : 'null',
     __STILLS__: JSON.stringify(Array.from({ length: 44 }, (_, i) =>
@@ -88,7 +104,7 @@ for (const [lang, page] of [
       return esc(fields[key]).replace('MB_SIZE', Math.ceil(film.size / 1e6))
     })
     .replace(
-      /"(app\.js|style\.css|score\.m4a|icon\.svg|cover\.jpg|vertical\.jpg|credits\.txt|fonts\/serif\.ttf)"/g,
+      /"(app\.js|style\.css|score\.m4a|icon\.svg|cover\.jpg|prologue\.mp4|vertical\.jpg|credits\.txt|fonts\/serif\.ttf)"/g,
       (_, name) => '"' + name + '?v=' + version(name) + '"'
     )
   save(page, html)

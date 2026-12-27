@@ -26,5 +26,6 @@ node_modules
 *.m4a
 *.mp3
 !dist/score.m4a
+!dist/prologue.mp4
 *.bundle
 *.partial

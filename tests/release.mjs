@@ -20,6 +20,14 @@ const models = JSON.parse(readFileSync('src/models.json'))
 const code = checked('app.js').toString()
 const cam = checked('camera.js')
 assert(code.includes('camera.js?v=' + hash(cam).slice(0, 12)))
+const cabinet = checked('cabinet.js')
+assert(code.includes('cabinet.js?v=' + hash(cabinet).slice(0, 12)))
+for (const name of ['telegraph', 'bell', 'key']) {
+  const glb = checked(`instruments/${name}.glb`)
+  assert.equal(glb.toString('latin1', 0, 4), 'glTF')
+  assert.equal(glb.readUInt32LE(8), glb.length)
+  assert(cabinet.includes(`instruments/${name}.glb?v=` + hash(glb).slice(0, 12)))
+}
 const englishNames = JSON.parse(readFileSync('src/copy/shots.en.json'))
 assert.equal(englishNames.length, 44)
 for (const entry of ['index.html', 'en.html']) {

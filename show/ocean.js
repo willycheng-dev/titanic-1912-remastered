@@ -39,6 +39,7 @@ import banks from './banks.glsl'
 import fromBelow from './underside.frag'
 import dustVert from './drift.vert'
 import dustFrag from './drift.frag'
+import { NightPrint, solidLayer } from './night-looks.js'
 const $ = (s) => document.querySelector(s),
   { sin, cos, abs, max, min } = Math
 const clamp = T.MathUtils.clamp
@@ -291,7 +292,10 @@ export async function seaStage(canvas, quality, sim) {
   const links = new T.InstancedMesh(new T.BoxGeometry(), flotsam(U, 0x365167), 5)
   scene.add(links)
   links.frustumCulled = false
-  return (t, angle, orbitX, orbitY, magnify, scale = 1, filmTime) => {
+  for (const o of [...parts, ...frames, ...stacks, scrap, links, bottom, ice?.body])
+    o?.layers.enable(solidLayer)
+  let print
+  return (t, angle, orbitX, orbitY, magnify, scale = 1, filmTime, { style = 0, fov = 0, edge = 0 } = {}) => {
     time = t
     view = angle
     spin = orbitX
@@ -301,7 +305,7 @@ export async function seaStage(canvas, quality, sim) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
-    const ratio = film ? 1 : min(devicePixelRatio, 2.2, Math.sqrt(lantern.stock.pixels / (w * h))) * screenScale
+    const ratio = film ? 1 : edge ? min(edge, renderer.capabilities.maxTextureSize) / max(w, h) : min(devicePixelRatio, 2.2, Math.sqrt(lantern.stock.pixels / (w * h))) * screenScale
     if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio)) {
       renderer.setPixelRatio(ratio)
       renderer.setSize(w, h, false)
@@ -495,6 +499,7 @@ export async function seaStage(canvas, quality, sim) {
       cam.lookAt(...target)
       if (roll) cam.rotateZ(roll)
     }
+    if (fov) cam.fov = fov
     cam.near = clamp(d * 0.0008, 0.09, 1.61)
     cam.updateProjectionMatrix()
     // Sensor travel per exposure in the snow pass. Use the authored
@@ -525,6 +530,7 @@ export async function seaStage(canvas, quality, sim) {
       ((sea.visible && cam.position.z > 1) || roof.visible) && time < 58 && screenScale > 0.75
     )
     lantern.expose(scene, cam, time, dark, screenScale < 0.905, filmTime)
+    if (style) (print ??= new NightPrint(renderer)).draw(scene, cam, style, filmTime)
     return depth
   }
 }

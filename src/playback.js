@@ -8,6 +8,7 @@ import { announce, closeLink } from './share.js'
 import { track, scorePanel, closeScore } from './score.js'
 import { timeline } from './timeline.js'
 import { touch } from './input.js'
+import { fit, guide } from './explore.js'
 
 const cameraURL = __CAMERA__
 export const canvases = () => ({ day: $('day'), night: $('night') })
@@ -131,6 +132,7 @@ export const wake = () => {
 }
 export const syncUI = () => {
   player.classList.toggle('cinema', S.movie)
+  guide()
   $('free').setAttribute('aria-pressed', S.free)
   $('manual').hidden = !S.free
   $('walk').hidden = !S.free || ['ship', 'night'].includes(shotAt(S.t).key)
@@ -332,6 +334,10 @@ function tick(now) {
     }
     dirty = true
   }
+  if (S.free && S.tour) {
+    S.t = S.tour(now)
+    dirty = true
+  }
   if (dirty) {
     try {
       S.film.draw(sceneTime(S.t))
@@ -342,7 +348,7 @@ function tick(now) {
     timeline()
     dirty = false
   }
-  if (S.playing || (S.free && (keys.size || S.walking))) frame = requestAnimationFrame(tick)
+  if (S.playing || (S.free && (keys.size || S.walking || S.tour))) frame = requestAnimationFrame(tick)
 }
 function status(text, busy = true, retry = false) {
   const box = $('waiting')
@@ -448,6 +454,8 @@ export async function open(at, run = true, explore = false, roll = false, live =
   S.pending = true
   S.playing = run
   S.free = explore
+  S.tour = explore ? S.hop : null
+  S.hop = null
   S.movie = !explore && !live
   const limit = runtime(S.free)
   S.t = clamp(at, 0, limit)
@@ -500,6 +508,7 @@ export async function open(at, run = true, explore = false, roll = false, live =
     }
     if (!(await S.film.enter(s)) || id !== epoch) return
     if (explore && lens && orbitable(s)) Object.assign(S.film, lens)
+    fit()
     S.film.draw(sceneTime(S.t))
     if (id !== epoch) return
     slow = S.film.software
@@ -512,7 +521,7 @@ export async function open(at, run = true, explore = false, roll = false, live =
     syncUI()
     listen()
     timeline()
-    if ((S.playing || keys.size || S.walking) && !frame) frame = requestAnimationFrame(tick)
+    if ((S.playing || keys.size || S.walking || S.tour) && !frame) frame = requestAnimationFrame(tick)
   } catch (e) {
     if (id === epoch) problem(e)
   } finally {

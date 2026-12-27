@@ -14,7 +14,7 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const hd = existsSync(resolve(site, 'finale.json'))
 const own = resolve(site) === resolve('dist')
 const units =
-  'release picture strakes signal counter waterline firn clearance arc lenses gate spectral apertures vapour eddies suspension link negative spray brine uptakes'
+  'release picture strakes signal counter waterline firn clearance arc lenses gate spectral apertures vapour eddies suspension link negative spray brine uptakes notes'
 const jobs = []
 // Longest first, so a slow test never starts last and holds up the finish.
 if (full) jobs.push(['geometry'], ['player', 'paced'], ['player', 'tour'], ['player', 'tour', 'en'])

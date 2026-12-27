@@ -4,6 +4,7 @@ import { roll as playlist, runtime, cut } from './picture.js'
 import { disaster, reach, bed, fade } from '../show/descent.mjs'
 import { $, line, num, clock, S } from './base.js'
 import { high, shotAt, sceneTime } from './playback.js'
+import { guide } from './explore.js'
 
 const markers = [0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 3800]
 for (const m of markers) {
@@ -20,6 +21,7 @@ let lastScene = '',
   lastBoost = '',
   lastOpacity = -1
 export function timeline() {
+  guide()
   const s = shotAt(S.t)
   if (!S.dragging) line.value = S.t
   line.style.setProperty('--pct', (100 * S.t) / runtime(S.free) + '%')

@@ -66,5 +66,18 @@
   "switchUrl": "index.html",
   "almanac": "review/night-sky.txt",
   "climax": "Sinking",
-  "jump": "Watch the sinking from just before impact, about 1 min 50 sec"
+  "jump": "Watch the sinking from just before impact, about 1 min 50 sec",
+  "prologue": "Prologue",
+  "prologueAlt": "A shipyard drawing of Titanic is traced in white on blue, turns in space, and fills with sea",
+  "skip": "Skip to the film",
+  "cabinet": "Bridge instruments",
+  "guide": "Guide",
+  "places": "Places",
+  "look": "Look",
+  "lens": "Lens, mm",
+  "tour": "Guided tour",
+  "photo": "Save postcard",
+  "toolNotes": "In Explore, the Guide panel shows where you are, tells you about the place and names its source. It also changes the look and the lens, runs a guided tour and saves a postcard. The link button keeps your look and lens.",
+  "plinth": "The selected instrument in 3D. Drag to turn it.",
+  "replica": "Period types modelled for this site, not measured copies. The telegraph dial is simplified to nine orders."
 }

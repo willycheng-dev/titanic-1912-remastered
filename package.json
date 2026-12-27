@@ -1,14 +1,15 @@
 {
-  "name": "titanic-1912",
-  "version": "1.0.0",
+  "name": "titanic-1912-remastered",
+  "version": "2.0.0",
   "private": true,
-  "description": "A 168-second film about RMS Titanic and 44 original 3D viewpoints.",
+  "description": "A 168-second film about RMS Titanic, 44 live 3D viewpoints in five looks, a guided tour and three working bridge instruments.",
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "test": "node scripts/check.mjs",
-    "test:all": "node scripts/check.mjs --all"
+    "test:all": "node scripts/check.mjs --all",
+    "test:browser": "node tests/browser.mjs"
   },
   "engines": {
     "node": ">=22.14.0"

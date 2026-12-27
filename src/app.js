@@ -22,10 +22,13 @@ import {
 } from './playback.js'
 import './chapters.js'
 import './input.js'
+import './prologue.js'
+import { readTail } from './explore.js'
 import { announce } from './share.js'
 import { scorePanel, showScore, closeScore } from './score.js'
 
-document.querySelectorAll('dialog').forEach((d) => {
+const cabinetURL = __CABINET__
+document.querySelectorAll('dialog:not(#prologue)').forEach((d) => {
   d.querySelector('.exit').onclick = () => d.close()
   d.onclick = (e) => {
     if (e.target !== d) return
@@ -33,6 +36,18 @@ document.querySelectorAll('dialog').forEach((d) => {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close()
   }
 })
+async function openCabinet() {
+  $('notes').close()
+  $('cabinet').showModal()
+  try {
+    await (await import(cabinetURL)).show()
+  } catch (e) {
+    console.warn(e)
+    $('readout').textContent = say('儀器模型無法載入', 'The instruments could not load')
+  }
+}
+on('cabinetStart', openCabinet)
+on('cabinetNote', openCabinet)
 on('about', () => $('notes').showModal())
 on('start', () => {
   S.wantHD = S.homeHD
@@ -107,7 +122,7 @@ function invert(v) {
   return (a + b) / 2
 }
 function route() {
-  const [path, a, b] = location.hash.slice(1).split('/')
+  const [path, a, b, c] = location.hash.slice(1).split('/')
   S.wantHD = path === 'hd' && !!high
   if (!path) {
     if (S.active) stop(true)
@@ -121,8 +136,10 @@ function route() {
   } else if (path === 'score') {
     if (S.active) stop(true)
     showScore(+a || 0, false)
-  } else if (path === 'view') open(+a || 0, false, true, false, false, readSightline(b))
-  else if (path === 'hd') open(Math.max(high?.origin ? ocean : 0, +a || 0), false)
+  } else if (path === 'view') {
+    readTail(c)
+    open(+a || 0, false, true, false, false, readSightline(b))
+  } else if (path === 'hd') open(Math.max(high?.origin ? ocean : 0, +a || 0), false)
   else if (path === 'film' || path === 'cinema') open(+a || 0, false)
   else if (['night', 'sink'].includes(path))
     open(a === 'ice' ? ocean + (+b || 0) : a ? invert(+a || 0) : ocean, false)
@@ -156,6 +173,9 @@ if (new URLSearchParams(location.search).has('check')) {
       free: S.free,
       muted: S.muted,
       blocked: S.blocked,
+      tour: !!S.tour,
+      look: S.look,
+      lens: S.lens,
       hd: S.movie && S.offline === high,
       audio: S.movie ? $('reel').currentTime + S.offline.origin : music.currentTime,
       paused: S.movie ? $('reel').paused : music.paused,

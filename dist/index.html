@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <link rel="preload" href="fonts/serif.ttf?v=1870dc6f3add" as="font" type="font/ttf" crossorigin>
 <title>鐵達尼號 1912 ｜ 北大西洋的最後航程</title>
-<link rel="stylesheet" href="style.css?v=c6218e604173">
+<link rel="stylesheet" href="style.css?v=55300a973214">
 </head>
 <body>
 <noscript><div class="nojs">播放影片與 3D 探索需要 JavaScript。請先在瀏覽器中開啟 JavaScript，再重新載入此頁。</div></noscript>
@@ -52,7 +52,7 @@
 </div>
 </div>
 </div>
-<section class="rail"><div class="head"><h2>航程章節</h2><div class="line"></div><button id="all" aria-haspopup="dialog" aria-controls="list">全部章節 <svg><use href="#library"/></svg></button></div>
+<section class="rail"><div class="head"><h2>航程章節</h2><div class="line"></div><button id="prologueStart">藍圖序幕 <span>00:12</span></button><button id="cabinetStart">船橋儀器</button><button id="all" aria-haspopup="dialog" aria-controls="list">全部章節 <svg><use href="#library"/></svg></button></div>
 <div id="highlights"></div></section>
 </main>
 <section id="player" hidden aria-label="鐵達尼號 3D 放映室" tabindex="-1">
@@ -69,7 +69,14 @@
 <div class="readout"><small>水下深度</small><div><b id="depth">0</b> m</div><span id="zone"></span></div>
 <div class="ruler"><i id="bar"></i><div id="ticks"></div><div id="needle"></div></div>
 <div id="boost">加速下沉</div></aside>
-<div id="manual" hidden><button id="return">回到影片</button><span id="controlsHelp">拖曳轉向 · 雙指縮放</span><button id="walk" aria-label="按住向前，往下滑後退"><svg><use href="#walkIcon"/></svg></button></div>
+<aside id="guide" hidden aria-label="導覽">
+<svg id="profile" viewBox="-6 -61 282 73" aria-hidden="true"><path d="M-6 0H276" stroke-dasharray="7 2 1 2"/><path class="hull" d="M0-16 40-13V-11H50V-17.8L54-18V-22H212V-18L217-17V-11H232V-14.5L269-16 264-6 260 0 262 6 257 10.6H8Q1 10 1 3ZM76-22 80-43H87L83-22ZM111.5-22 115.500-43H122.500L118.500-22ZM147-22 151-43H158L154-22ZM182.500-22 186.500-43H193.500L189.500-22Z"/><path d="M44-11 46-59M230-11 233-59M46-57Q140-46 233-57"/><g id="marks"></g><circle id="eye" r="3.4"/></svg>
+<div id="places" role="group" aria-label="地點"></div>
+<article id="fact"><h3></h3><p></p><a target="_blank" rel="noopener"></a></article>
+<h4>畫風</h4><div id="looks" role="group" aria-label="畫風"></div>
+<h4>鏡頭 mm</h4><div id="lenses" role="group" aria-label="鏡頭 mm"></div>
+<div id="kit"><button id="tour">自動導覽</button><button id="photo">儲存明信片</button></div></aside>
+<div id="manual" hidden><button id="return">回到影片</button><button id="guideBtn" aria-controls="guide" aria-expanded="false">導覽</button><span id="controlsHelp">拖曳轉向 · 雙指縮放</span><button id="walk" aria-label="按住向前，往下滑後退"><svg><use href="#walkIcon"/></svg></button></div>
 <div class="chrome" id="bottom">
 <div id="scrub"><input id="time" type="range" aria-label="播放時間" min="0" max="168" step=".01" value="0"><output id="hint" hidden></output></div>
 <div class="row"><button id="prev" aria-label="上一鏡"><svg class="flip"><use href="#next"/></svg></button><button id="playBtn" aria-label="播放"><svg><use href="#play"/></svg></button><button id="nextBtn" aria-label="下一鏡"><svg><use href="#next"/></svg></button>
@@ -86,7 +93,14 @@
 <p>選「直看沉船」可從撞擊前 5 秒開始。按下 HD 切換畫質，金色表示已選用高畫質。網路不穩時可選「完整預載後播放」。若瀏覽器限制自動播放，請在放映畫面點一下繼續。</p>
 <p>點選「回到影片」可從同一時間續播。在「鏡頭」選擇新的地點，會保留目前的放映或探索模式。右上方的連結按鈕可以複製目前時間與模式。<br>空白鍵可播放或暫停。影片中按左右鍵可跳轉五秒，按 Esc 可回首頁。</p>
 <p>船身在中央折裂，兩段靠著龍骨相連，直到觸底才分開。斷裂方式、煙囪倒塌與下沉時間都經過戲劇化處理。右側標尺顯示船首最深點到海面的模擬距離。</p>
+<p>探索時打開「導覽」，可以看到自己在船上的位置、當地的史料和出處，也能切換畫風與鏡頭、開始自動導覽，或把眼前畫面存成明信片。複製連結時會一併保留畫風與鏡頭。</p>
+<p class="extras"><button id="prologueNote">藍圖序幕</button><button id="cabinetNote">船橋儀器</button></p>
 <h3 lang="en">Across the Soundings</h3><p>〈測深線〉為這趟航程而作。海上傳來法國號的呼喚，鋼琴與小提琴在穹頂下跳起圓舞曲。穿過舷窗的光漸暗，低音弦樂接過旋律，直到船尾直立，管弦樂團再一次奏出開場的主題。</p>
 <a href="score.m4a?v=6312983c2fc4" download="Across the Soundings - Titanic 1912.m4a">下載配樂</a>　<a href="credits.txt?v=b4d3af34a43d" target="_blank" rel="noopener">製作與授權</a>　<a href="review/almanac.txt" target="_blank" rel="noopener">航海星圖</a></article></dialog>
+<dialog id="prologue" aria-label="藍圖序幕"><video id="prologueReel" src="prologue.mp4?v=620409282e72" preload="none" playsinline aria-label="白線在藍圖上描出鐵達尼號，船身轉向，海水漫上圖紙"></video><button id="prologueSkip">直接看影片</button></dialog>
+<dialog id="cabinet" aria-labelledby="cabinetLabel"><canvas id="plinth" role="img" aria-label="目前選取的儀器 3D 模型，可拖曳旋轉"></canvas>
+<header><h2 id="cabinetLabel">船橋儀器</h2><button class="exit" aria-label="關閉"><svg><use href="#close"/></svg></button></header>
+<div id="exhibits" role="group" aria-label="船橋儀器"></div>
+<section id="exhibit"><h3></h3><p></p><a target="_blank" rel="noopener"></a><div id="controls"></div><output id="readout"></output><small>依當年常見形制製作的示意模型，並非實物測繪。傳令鐘錶盤簡化為九格。</small></section></dialog>
 <audio id="music" preload="metadata" data-src="score.m4a?v=6312983c2fc4"></audio>
-<script type="module" src="app.js?v=e2861eb58cf0"></script></body></html>
+<script type="module" src="app.js?v=e1de9f6865da"></script></body></html>

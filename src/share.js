@@ -2,6 +2,7 @@ import { say } from './i18n.js'
 import { sightline } from './sightline.js'
 import { $, on, clock, S } from './base.js'
 import { high } from './playback.js'
+import { tail } from './explore.js'
 
 export function announce(message, timeout = 3200) {
   clearTimeout(S.noticeTimer)
@@ -20,7 +21,8 @@ async function shareTime() {
   const route = S.free ? 'view' : S.offline === high ? 'hd' : 'film'
   const aim = S.free && !S.pending && !S.failed ? sightline(S.film) : ''
   const link =
-    location.origin + location.pathname + '#' + route + '/' + Math.floor(S.t * 1000 + 1e-6) / 1000 + aim
+    location.origin + location.pathname + '#' + route + '/' + Math.floor(S.t * 1000 + 1e-6) / 1000 +
+    (S.free && tail() ? (aim || '/') + tail() : aim)
   try {
     await navigator.clipboard.writeText(link)
     if (S.active)

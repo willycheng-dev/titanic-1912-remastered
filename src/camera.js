@@ -7,6 +7,7 @@ import { Yard, sectors } from '../show/yard.js'
 import { daylight, sunlight } from '../show/sky.js'
 import { seaStage } from '../show/ocean.js'
 import { onCounter } from '../show/counter.mjs'
+import { Print } from '../show/looks.js'
 import { shots, shotPose, sim, clamp } from './cuts.js'
 const norm = (a) => Math.hypot(...a)
 const sub = (a, b) => a.map((x, i) => x - b[i])
@@ -22,6 +23,9 @@ export class Cinema {
       (navigator.deviceMemory || 8) > 4
     this.loaded = new Map()
     this.detail = 1
+    this.look = 0
+    this.field = 0
+    this.edge = 0
     this.reset()
   }
   reset() {
@@ -255,6 +259,19 @@ export class Cinema {
     }
     return true
   }
+  // Draws one oversized frame and hands back a copy of it.
+  still(t, edge) {
+    this.edge = edge
+    this.draw(t)
+    const from = this.s.key === 'night' ? this.night : this.day
+    const copy = document.createElement('canvas')
+    copy.width = from.width
+    copy.height = from.height
+    copy.getContext('2d').drawImage(from, 0, 0)
+    this.edge = 0
+    this.draw(t)
+    return copy
+  }
   draw(t) {
     const { s, day, night } = this
     const deep = s.key === 'night'
@@ -263,13 +280,18 @@ export class Cinema {
     if (deep) {
       const u = clamp((t - s.start) / (s.end - s.start))
       const sweep = onCounter(t) || t < 186.72 || (t >= 197.1 && t < 201) ? 0 : s.camera === 3 ? 0.22 * (u - 0.5) : s.camera === 0 && t > 165 ? 0.09 * (u - 0.5) : 0
-      return this.abyss(sim(t), s.camera, this.x + sweep, this.y, this.z, this.detail, t)
+      return this.abyss(sim(t), s.camera, this.x + sweep, this.y, this.z, this.detail, t, {
+        style: this.look,
+        fov: this.field,
+        edge: this.edge,
+      })
     }
     const width = day.clientWidth,
       height = day.clientHeight
     if (!width || !height) return
-    const r =
-      this.detail *
+    const r = this.edge
+      ? Math.min(this.edge, this.max) / Math.max(width, height)
+      : this.detail *
       Math.min(2.25, devicePixelRatio, Math.sqrt((this.hi ? 3600000 : 1750000) / (width * height)))
     const w = Math.round(width * r),
       h = Math.round(height * r)
@@ -291,7 +313,9 @@ export class Cinema {
     const camera = {
       pos,
       at,
-      fov: clamp(pose.fov * (orbit ? track.ratio : this.z), 14, 94),
+      fov: this.field
+        ? clamp(this.field * (orbit ? 1 : this.z), 8, 94)
+        : clamp(pose.fov * (orbit ? track.ratio : this.z), 14, 94),
       level: pose.level ? Math.max(0, 1 - 1.46 * Math.abs(this.y)) : 0,
       near: clamp(0.002 * d, 0.009, 0.48),
       far: orbit ? 4240 : 1050,
@@ -304,5 +328,6 @@ export class Cinema {
       focus: at,
       world: this.world,
     })
+    if (this.look) (this.print ??= new Print(this.c.g)).draw(this.c, this.world, this.look, t)
   }
 }
