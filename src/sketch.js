@@ -136,7 +136,7 @@ function mark() {
   $('styleBtn').setAttribute('aria-expanded', !$('styleList').hidden)
 }
 if (printable) {
-  S.reel = -1
+  S.reel = 0
   for (const row of rows)
     for (const [value, name] of names) {
       const b = document.createElement('button')

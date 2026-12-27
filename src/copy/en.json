@@ -88,5 +88,11 @@
   "songFrom": "Start the song at",
   "songEnd": "End with the film",
   "songSpotify": "Hear Céline Dion’s recording on Spotify",
-  "styleNotes": "The film plays as a mix by default, changing look with each chapter. Choose Film on the home page or in the player to see the untouched picture. Press L during playback to change look."
+  "styleNotes": "The film plays as it was rendered. Choose Mix on the home page or in the player to change look with each chapter. Press L during playback to change look.",
+  "theatre": "The complete tour",
+  "tourFilm": "Complete tour · 44 scenes",
+  "promoFilm": "Vertical trailer",
+  "master": "Download the master",
+  "masterTour": "https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4",
+  "masterPromo": "https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4"
 }

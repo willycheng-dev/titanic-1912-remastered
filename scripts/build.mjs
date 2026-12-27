@@ -104,7 +104,7 @@ for (const [lang, page] of [
       return esc(fields[key]).replace('MB_SIZE', Math.ceil(film.size / 1e6))
     })
     .replace(
-      /"(app\.js|style\.css|score\.m4a|icon\.svg|cover\.jpg|prologue\.mp4|vertical\.jpg|credits\.txt|fonts\/serif\.ttf)"/g,
+      /"((?:films\/\w+\.(?:mp4|jpg))|app\.js|style\.css|score\.m4a|icon\.svg|cover\.jpg|prologue\.mp4|vertical\.jpg|credits\.txt|fonts\/serif\.ttf)"/g,
       (_, name) => '"' + name + '?v=' + version(name) + '"'
     )
   save(page, html)

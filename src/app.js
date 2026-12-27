@@ -23,6 +23,7 @@ import {
 import './chapters.js'
 import './input.js'
 import './prologue.js'
+import './theatre.js'
 import { readTail } from './explore.js'
 import { announce } from './share.js'
 import { scorePanel, showScore, closeScore } from './score.js'

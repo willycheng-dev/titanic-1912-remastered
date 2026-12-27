@@ -59,7 +59,7 @@
 </div>
 <div id="styles" hidden><span>{{look}}</span><div role="group" aria-label="{{look}}"></div></div>
 </div>
-<section class="rail"><div class="head"><h2>{{chapters}}</h2><div class="line"></div><button id="prologueStart">{{prologue}} <span>00:12</span></button><button id="cabinetStart">{{cabinet}}</button><button id="all" aria-haspopup="dialog" aria-controls="list">{{all}} <svg><use href="#library"/></svg></button></div>
+<section class="rail"><div class="head"><h2>{{chapters}}</h2><div class="line"></div><button id="theatreStart">{{theatre}} <span>03:40</span></button><button id="prologueStart">{{prologue}} <span>00:12</span></button><button id="cabinetStart">{{cabinet}}</button><button id="all" aria-haspopup="dialog" aria-controls="list">{{all}} <svg><use href="#library"/></svg></button></div>
 <div id="highlights"></div></section>
 </main>
 <section id="player" hidden aria-label="{{player}}" tabindex="-1">
@@ -107,6 +107,9 @@
 <h3 lang="en">{{name}}</h3><p>{{musicNotes}}</p>
 <a href="score.m4a" download="{{track}}">{{download}}</a>　<a href="credits.txt" target="_blank" rel="noopener">{{credits}}</a>　<a href="{{almanac}}" target="_blank" rel="noopener">{{sky}}</a></article></dialog>
 <dialog id="prologue" aria-label="{{prologue}}"><video id="prologueReel" src="prologue.mp4" preload="none" playsinline aria-label="{{prologueAlt}}"></video><button id="prologueSkip">{{skip}}</button></dialog>
+<dialog id="theatre" aria-labelledby="theatreLabel"><header><h2 id="theatreLabel">{{theatre}}</h2><button class="exit" aria-label="{{close}}"><svg><use href="#close"/></svg></button></header>
+<div id="bill" role="group" aria-label="{{theatre}}"><button data-src="films/tour.mp4" data-poster="films/tour.jpg" data-master="{{masterTour}}">{{tourFilm}}</button><button data-src="films/promo.mp4" data-poster="films/promo.jpg" data-master="{{masterPromo}}">{{promoFilm}}</button><a id="master" href="{{masterTour}}">{{master}}</a></div>
+<video id="theatreReel" controls playsinline preload="none" aria-label="{{theatre}}"></video><div id="scenes" role="group" aria-label="{{chapters}}"></div></dialog>
 <dialog id="cabinet" aria-labelledby="cabinetLabel"><canvas id="plinth" role="img" aria-label="{{plinth}}"></canvas>
 <header><h2 id="cabinetLabel">{{cabinet}}</h2><button class="exit" aria-label="{{close}}"><svg><use href="#close"/></svg></button></header>
 <div id="exhibits" role="group" aria-label="{{cabinet}}"></div>

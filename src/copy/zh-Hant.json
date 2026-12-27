@@ -88,5 +88,11 @@
   "songFrom": "歌曲從這裡開始",
   "songEnd": "與影片同時結束",
   "songSpotify": "在 Spotify 聽 Céline Dion 原曲",
-  "styleNotes": "影片預設以「混合」播放，畫風會隨章節改變。在首頁或播放列選「原片」，就能看到未經處理的畫面。播放時按 L 可以切換畫風。"
+  "styleNotes": "影片預設播放「原片」，也就是算圖完成的畫面。在首頁或播放列選「混合」，畫風就會隨章節改變。播放時按 L 可以切換畫風。",
+  "theatre": "完整導覽",
+  "tourFilm": "完整導覽 · 44 個場景",
+  "promoFilm": "直式宣傳片",
+  "master": "下載最高畫質",
+  "masterTour": "https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4",
+  "masterPromo": "https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4"
 }
