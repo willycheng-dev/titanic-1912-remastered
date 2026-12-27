@@ -26,7 +26,7 @@ def wet_iron(name, rust=0.):
     s = M(name); f = s.n('ShaderNodeSeparateColor'); s.l(s.attr('Surf').outputs[0], f.inputs[0])
     c = s.tone(s.tone(s.attr('Tone').outputs[0], 3, .21, .5), 2, (1.72, .4), .35)
     if rust:
-        n = s.noise(.5, 10, (1, 1, .3), .74); drip = s.noise(2.6, 9, (1, 1, .06), .72); r = s.ramp(n, (.30, (.05, .028, .018)), (.46, (.15, .060, .024)), (.60, (.27, .115, .042)), (.74, (.085, .058, .042)))
+        n = s.noise(.5, 10, (1, 1, .55), .74); drip = s.noise(1.9, 9, (1, 1, .13), .72); r = s.ramp(n, (.28, (.012, .010, .010)), (.44, (.050, .021, .012)), (.58, (.105, .036, .015)), (.74, (.040, .034, .028)))
         r = s.mix(.75, r, s.ramp(drip, (.38, (.16, .14, .13)), (.62, (1.35, 1.1, .92))), 'MULTIPLY'); c = s.mix(rust, c, r); s.set('Roughness', .88)
         s.set('Normal', s.bump(drip, .16, .8, s.bump(s.noise(3.2, 9, rough=.7), .05, .7)))
         # sediment settles on whatever faces up
@@ -263,11 +263,10 @@ def step(i, C, t, c):
         g = np.random.default_rng(77); box = np.array([70, 70, 46.]); w = g.random((2600, 3)) * box + [t * .15, t * .05, -t * .12]; w = (w - p) % box - box / 2 + p; near = np.linalg.norm(w - p, axis=1); r = .006 + .02 * g.random(2600) ** 3; r[near < 3] = .0005; put(S['snow'], w, r)
     if 'air' in S:
         g = np.random.default_rng(8); n = 9000; life = 5.5; ph = g.random(n) * life; age = (t + ph) % life; b = t - age; x = g.uniform(-125, 125, n); y = g.choice([-1, 1], n) * g.uniform(4, 13.5, n); z = g.uniform(-2, 20, n); P = np.zeros((n, 3)); dense = {31: .0, 37: 1., 38: .7, 39: .3, 40: .12}.get(i, 0)
-        for s in range(12):
-            k = (age * 12 / life).astype(int) == s
-            if not k.any(): continue
-            M_ = poses(max(FROM, t - (s + .5) * life / 12))[0]
-            for h in (0, 1): j = k & ((x < 0) == (h == 0)); A = np.array(M_[h]); P[j] = np.column_stack([x[j], y[j], z[j]]) @ A[:3, :3].T + A[:3, 3]
+        b = np.floor(b * 4) / 4  # each bubble keeps the pose of the hull it left
+        for v in np.unique(b):
+            M_ = poses(max(FROM, v))[0]
+            for h in (0, 1): j = (b == v) & ((x < 0) == (h == 0)); A = np.array(M_[h]); P[j] = np.column_stack([x[j], y[j], z[j]]) @ A[:3, :3].T + A[:3, 3]
         P[:, 2] += age * g.uniform(2, 7, n); P[:, :2] += np.sin(age[:, None] * [3.1, 2.7] + ph[:, None] * 9) * .4 * age[:, None]; r = (.03 + .17 * g.random(n) ** 3) * (1 + age * .15); r[g.random(n) > dense] = .0001; put(S['air'], P, r)
     if 'sun' in S:
         if i == 43: aim(S['sun'], (p + [6, -10, 16]).tolist(), a.tolist()); aim(S['fill'], (a + [30, 60, 52]).tolist(), a.tolist())
