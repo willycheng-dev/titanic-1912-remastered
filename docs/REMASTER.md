@@ -19,7 +19,8 @@ Four open-source toolkits guided the work. None of them is needed to run or buil
 | `src/sketch.js`, `src/print.js`, `show/flat.glsl` | Looks for the film and home page, and the mix's cue list |
 | `src/song.js` | The viewer's own music, held to the film's clock |
 | `src/cabinet.js`, `src/instrument-sounds.js` | Bridge instruments, loaded only when opened |
-| `studio/prologue`, `studio/instruments` | Sources for the prologue and the models |
+| `studio/prologue`, `studio/instruments`, `studio/stair` | Sources for the prologue, the models and the path-traced staircase |
+| `scripts/reshoot.py` | Replaces one shot of the film without touching the others |
 
 ## Rebuild the prologue
 
@@ -45,6 +46,25 @@ npm run build
 ```
 
 The script stops with an error if a model fails its geometry check or if the exported GLB differs from its source.
+
+## Reshoot the Grand Staircase
+
+The staircase shot, film frames 466 to 577, is path traced in Blender Cycles from the ship's own mesh and camera. Scanned oak, separate bronze, ormolu and iron, daylight through the dome and moulded panels are new. The figures and stairs keep their original shapes. The live 3D view still uses the original renderer.
+
+Needs `bpy` 5.3.1, OpenCV and FFmpeg with libx264. On four processor cores a frame takes about four minutes.
+
+```sh
+node studio/stair/export.mjs work
+python studio/stair/get.py work
+python studio/stair/build.py work
+mkdir work/final
+python studio/stair/shoot.py work $(seq -s, 1 112) 1920 32 work/final/
+python studio/stair/steady.py work/final work/steady
+python scripts/reshoot.py work/steady/%04d.png --first 466 --count 112 --out media \
+  --grade "curves=all='0/0.012 0.25/0.245 0.5/0.49 1/0.98',eq=saturation=0.74,colorbalance=rs=-0.02:bs=0.05:rm=-0.03:bm=0.035:bh=0.03"
+```
+
+`shoot.py` skips finished frames, so a stopped run can carry on. `reshoot.py` stops if a picture outside the shot changes, if the seek points move or if the new shot would need a different decoder header. Copy its output over `dist`, delete the fragments no index names, then run `npm run build`.
 
 ## Publishing
 
