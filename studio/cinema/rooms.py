@@ -248,6 +248,12 @@ def simple(name, rough, tone=True, **k):
     if tone: s.set('Base_Color', s.attr('Tone').outputs[0])
     return s.m
 
+def planks():
+    """Scrubbed pine and teak decking: pale, dry, caulked."""
+    s = M('Scrubbed deck', Roughness=.62); c = s.tone(s.tone(s.attr('Tone').outputs[0], 5, (.6, 1.2), .75), 2, (.24, 1.7), .4); g = s.n('ShaderNodeHueSaturation'); g.inputs['Saturation'].default_value = .62; g.inputs['Value'].default_value = 1.12; s.l(c, g.inputs['Color'])
+    b = s.n('ShaderNodeTexBrick'); b.offset = .43; b.inputs['Scale'].default_value = 1; b.inputs['Brick Width'].default_value = 5.93; b.inputs['Row Height'].default_value = .11765; b.inputs['Mortar Size'].default_value = .0026; b.inputs['Mortar Smooth'].default_value = .1; b.inputs['Color1'].default_value = (.8, .8, .8, 1); b.inputs['Color2'].default_value = (1.1, 1.08, 1.04, 1); b.inputs['Mortar'].default_value = (.05, .045, .04, 1)
+    uv = s.n('ShaderNodeUVMap', uv_map='Metres'); s.l(uv.outputs[0], b.inputs[0]); s.set('Base_Color', s.mix(1., g.outputs[0], b.outputs['Color'], 'MULTIPLY')); s.set('Normal', s.bump(b.outputs['Fac'], -.0015, .5, s.bump(s.panel(5, 'tone', (.6, 1.2)), .002, .4))); return s.m
+
 def materials():
     clear = M('Window'); mix = clear.n('ShaderNodeMixShader'); t = clear.n('ShaderNodeBsdfTransparent'); g = clear.n('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .02
     fr = clear.n('ShaderNodeFresnel'); clear.l(fr.outputs[0], mix.inputs[0]); clear.l(t.outputs[0], mix.inputs[1]); clear.l(g.outputs[0], mix.inputs[2]); clear.l(mix.outputs[0], clear.out.inputs[0])
@@ -262,7 +268,7 @@ def materials():
     mirror = M('Mirror', Metallic=1., Roughness=.012); mirror.set('Base_Color', (.88, .89, .88))
     painted = plain('Painted woodwork', rough=.3, bump=.12)
     return {'hull': plating(),
-        'oak': oak('English oak', (.80, .66, .53)), 'oakdeep': oak('Mahogany', (.62, .33, .20)), 'teak': oak('Teak', (.80, .56, .38)), 'carved': oak('Carved oak', (.80, .62, .48), True), 'inlay': oak('Inlay', (.95, .72, .45)),
+        'oak': oak('English oak', (.80, .66, .53)), 'oakdeep': oak('Mahogany', (.62, .33, .20)), 'teak': oak('Teak', (.80, .56, .38)), 'deck': planks(), 'carved': oak('Carved oak', (.80, .62, .48), True), 'inlay': oak('Inlay', (.95, .72, .45)),
         'gilt': metal('Ormolu', (1.0, .70, .30), .16, (.22, .10, .03)), 'brass': metal('Brass', (.93, .66, .32), .2, (.2, .11, .04)), 'copper': metal('Copper', (.93, .5, .34), .2, (.2, .08, .04)),
         'bronze': metal('Statuary bronze', (.33, .20, .115), .2, (.16, .10, .06), .8), 'iron': metal('Wrought iron', (.055, .052, .05), .34, (.3, .25, .2), .5), 'silver': metal('Silver', (.93, .91, .87), .1, (.25, .2, .15), .6),
         'paint': painted, 'plaster': plain('White plaster', rough=.62, bump=.25), 'plain': plain('Fittings'), 'tile': plain('Floor', rough=.16, bump=.04), 'lino': tile.m, 'marble': stone('Marble', 1., .14), 'rug': rug.m,
@@ -271,7 +277,7 @@ def materials():
         'lamp': glow('Opal lamp', (1., .60, .27), 3.), 'shade': shade.m, 'pane': pane(), 'glass': glass.m, 'clear': clear.m, 'mirror': mirror.m, 'leaf': leaf.m, 'liquid': simple('Liquid', .02, Transmission_Weight=.6, IOR=1.33), 'ember': fire.m,
     }
 
-KIND = {15: 'teak', 14: 'teak', 59: 'teak', 16: 'oakdeep', 34: 'oak', 35: 'inlay', 68: 'carved', 69: 'oakdeep', 39: 'gilt', 32: 'gilt', 8: 'brass', 9: 'copper', 7: 'bronze', 10: 'iron', 11: 'iron', 56: 'brass', 49: 'silver',
+KIND = {15: 'teak', 14: 'deck', 59: 'deck', 16: 'oakdeep', 34: 'oak', 35: 'inlay', 68: 'carved', 69: 'oakdeep', 39: 'gilt', 32: 'gilt', 8: 'brass', 9: 'copper', 7: 'bronze', 10: 'iron', 11: 'iron', 56: 'brass', 49: 'silver',
         36: 'plaster', 2: 'paint', 0: 'paint', 1: 'hull', 4: 'hull', 26: 'hull', 12: 'hull', 25: 'hull', 66: 'plaster', 40: 'tile', 41: 'marble', 42: 'marble', 51: 'lamp', 52: 'shade', 53: 'pane', 46: 'velvet', 82: 'velvet', 75: 'velvet', 38: 'linen', 33: 'glass', 19: 'clear', 21: 'clear', 18: 'clear', 20: 'clear',
         50: 'mirror', 37: 'pile', 64: 'pile', 44: 'linen', 83: 'linen', 43: 'leather', 47: 'porcelain', 30: 'porcelain', 78: 'porcelain', 45: 'paper', 84: 'paper', 80: 'paper', 60: 'leaf', 61: 'leaf', 62: 'leaf', 48: 'liquid', 72: 'ember'}
 AUX = {(46, 20): 'damask', (46, 216): 'damask', (37, 21): 'carpet', (44, 22): 'motif', (40, 177): 'lino', (64, 219): 'rug'}

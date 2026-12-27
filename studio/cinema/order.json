@@ -1,1 +1,1 @@
-{"tag": "t1", "machines": 6, "height": 1080, "samples": 16, "still": true, "piece": 60, "work": [["promo", 1, 0]], "only": ["promo a0", "promo b1", "promo b3", "promo c1", "promo d2", "promo e2"], "cost": {}}
+{"tag": "t2", "machines": 20, "height": 540, "samples": 12, "still": true, "work": [["promo", 1, 0], ["tour", 1, 0]], "cost": {}}

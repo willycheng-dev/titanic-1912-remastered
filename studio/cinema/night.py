@@ -26,7 +26,7 @@ def wet_iron(name, rust=0.):
     s = M(name); f = s.n('ShaderNodeSeparateColor'); s.l(s.attr('Surf').outputs[0], f.inputs[0])
     c = s.tone(s.tone(s.attr('Tone').outputs[0], 3, .21, .5), 2, (1.72, .4), .35)
     if rust:
-        n = s.noise(.23, 9, rough=.68); drip = s.noise(1.1, 7, (1, 1, .16), .7); r = s.ramp(n, (.30, (.085, .05, .032)), (.46, (.21, .092, .035)), (.60, (.36, .17, .062)), (.74, (.14, .10, .075)))
+        n = s.noise(.23, 9, rough=.68); drip = s.noise(1.1, 7, (1, 1, .16), .7); r = s.ramp(n, (.30, (.05, .028, .018)), (.46, (.15, .060, .024)), (.60, (.27, .115, .042)), (.74, (.085, .058, .042)))
         r = s.mix(.75, r, s.ramp(drip, (.35, (.35, .33, .3)), (.65, (1.35, 1.2, 1.05))), 'MULTIPLY'); c = s.mix(rust, c, r); s.set('Roughness', .88)
         s.set('Normal', s.bump(drip, .16, .8, s.bump(s.noise(3.2, 9, rough=.7), .05, .7)))
         # sediment settles on whatever faces up
@@ -70,7 +70,7 @@ def ship(rust=0., whole=False):
     G = D + 'geo/'; S['m'] = np.fromfile(G + 'night.m', '<f4').reshape(-1, 7, 16); S['i'] = np.fromfile(G + 'night.i', '<f4').reshape(-1, 6); I = json.load(open(G + 'night.json')); S['mid'] = I['midship']
     mats = R.materials(); steel = wet_iron('Night steel', rust)
     for k in ('hull', 'paint', 'plain', 'plaster', 'teak', 'iron') if rust else ('hull',): mats[k] = steel
-    mats['lit'] = lit_material('Lit window', (1., .56, .20), 5.) if not rust else R.simple('Dead window', .4, False); mats['lit'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.004, .005, .006, 1)
+    mats['lit'] = lit_material('Lit window', (1., .56, .20), 7.) if not rust else R.simple('Dead window', .4, False); mats['lit'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.004, .005, .006, 1)
     if rust: mats['gilt'] = steel; mats['brass'] = steel; mats['velvet'] = steel; mats['linen'] = steel
     K = dict(R.KIND); K.update({20: 'lit', 21: 'lit', 18: 'lit', 51: 'lit', 19: 'clear', 3: 'hull'})
     pos, n, c, s, f, gid = R.load('range'); groups = R.META['range']['groups']; kind = s[f[:, 2], 0].astype(int)
@@ -123,12 +123,12 @@ def berg():
 
 def heaven(strength=1.):
     w = bpy.data.worlds.new('Night'); sc.world = w; w.use_nodes = True; t = w.node_tree; b = t.nodes['Background']; s = object.__new__(M); s.t = t; s.n = lambda k, **a: node(t, k, **a); s.l = lambda a, c: t.links.new(a, c)
-    c = s.n('ShaderNodeTexCoord').outputs['Generated']; z = s.n('ShaderNodeSeparateXYZ'); s.l(c, z.inputs[0]); sky = s.ramp(z.outputs[2], (0., (.020, .034, .060)), (.16, (.0085, .0165, .036)), (.75, (.0022, .0050, .0135)))
+    c = s.n('ShaderNodeTexCoord').outputs['Generated']; z = s.n('ShaderNodeSeparateXYZ'); s.l(c, z.inputs[0]); sky = s.ramp(z.outputs[2], (0., (.0125, .0195, .032)), (.13, (.0042, .0083, .0180)), (.75, (.0009, .0021, .0060)))
     v = s.n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 210; s.l(c, v.inputs[0]); star = s.ramp(v.outputs['Distance'], (0., (1,) * 3), (.075, (0,) * 3)); g = s.n('ShaderNodeSeparateColor'); s.l(v.outputs['Color'], g.inputs[0])
     mag = s.math('POWER', g.outputs[0], 14.); band = s.n('ShaderNodeTexNoise'); band.inputs['Scale'].default_value = 3.1; band.inputs['Detail'].default_value = 9; s.l(c, band.inputs['Vector'])
     dot = s.n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); s.l(c, dot.inputs[0]); dot.inputs[1].default_value = Vector((.62, .44, .65)).normalized(); river = s.math('MULTIPLY', s.ramp(s.math('ABSOLUTE', dot.outputs['Value']), (0., (1,) * 3), (.34, (0,) * 3)), s.ramp(band.outputs[0], (.40, (0,) * 3), (.72, (1,) * 3)))
-    sky = s.mix(1., sky, s.mix(river, (0., 0., 0.), (.026, .026, .038)), 'ADD'); sky = s.mix(1., sky, s.mix(s.math('MULTIPLY', star, mag), (0., 0., 0.), (6., 6.6, 8.)), 'ADD'); s.l(sky, b.inputs[0]); b.inputs[1].default_value = strength
-    d = bpy.data.lights.new('Moon', 'SUN'); d.energy = .42 * strength; d.angle = .012; d.color = (.55, .74, 1.); ob = bpy.data.objects.new('Moon', d); ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = (-KEY).to_track_quat('-Z', 'Y'); sc.collection.objects.link(ob); S['moon'] = ob
+    sky = s.mix(1., sky, s.mix(river, (0., 0., 0.), (.011, .011, .017)), 'ADD'); sky = s.mix(1., sky, s.mix(s.math('MULTIPLY', star, mag), (0., 0., 0.), (7., 7.6, 9.)), 'ADD'); s.l(sky, b.inputs[0]); b.inputs[1].default_value = strength
+    d = bpy.data.lights.new('Moon', 'SUN'); d.energy = .50 * strength; d.angle = .012; d.color = (.55, .74, 1.); ob = bpy.data.objects.new('Moon', d); ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = (-KEY).to_track_quat('-Z', 'Y'); sc.collection.objects.link(ob); S['moon'] = ob
 
 def dark_sea(scale=.38, wind=6):
     """Glassy ice-field water; foam gathers wherever something pierces it."""
@@ -146,11 +146,17 @@ def points(name, n, material, size):
 def put(ob, p, r):
     ob.data.vertices.foreach_set('co', np.asarray(p, 'f4').ravel()); ob.data.attributes['radius'].data.foreach_set('value', np.asarray(r, 'f4').ravel()); ob.data.update()
 
+def lift(t):
+    """Staging: hold the fracture clear of the surface while it opens, so that it can be seen."""
+    e = lambda a, b: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (t - a) / (b - a)))); return 15. * e(177.5, 182.) * (1 - e(187.2, 194.5))
+
 def pose(t):
-    m, i = poses(t); i = [float(x) for x in i]
+    m, i = poses(t); i = [float(x) for x in i]; up = lift(t)
+    for x in m[:6]: x.translation.z += up
+
     for body, x in zip(S['bodies'], m):
         for ob in body: ob.matrix_world = (x @ S['rest']) if body is not S['bodies'][6] else x
-    q = i[0]; on = 1. if q < 28.6 else (0. if q > 30.3 else (.75 if math.sin(q * 41) * math.sin(q * 17.3) > -.1 else .06))
+    q = i[0]; on = 1. if q < 28.8 else (0. if q > 30.6 else (.75 if math.sin(q * 41) * math.sin(q * 17.3) > -.1 else .06))
     for v in S.get('power', []): v.default_value = on * (.82 if q < 10 else .7)
     for ob in S.get('ribs', []): ob.hide_render = bool(q < 28.9)
     if 'ocean' in R.ROOM: R.ROOM['clock'].default_value = t; R.ROOM['ocean'].time = t * .8; bpy.context.view_layer.update(); R.spread(R.ROOM['sea'])
@@ -175,7 +181,7 @@ def seabed():
     near = np.exp(-(np.maximum(0, np.abs(Y) - 12) / 9) ** 2); inside = (X > -290) & (X < 40); z = z * (1 - .8 * near) + inside * (2.8 * np.exp(-((np.abs(Y) - 16) / 5.5) ** 2) * (.55 + .8 * noise2(X * .07, Y * .1, 8)))
     n = len(u); P = np.dstack([X, Y, z]).reshape(-1, 3); i = np.arange(n * n).reshape(n, n); F = np.dstack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]]).reshape(-1, 4)
     me = bpy.data.meshes.new('Bed'); me.vertices.add(len(P)); me.vertices.foreach_set('co', P.astype('f4').ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype('i4').ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype='i4')); me.update(calc_edges=True); me.shade_smooth()
-    ob = bpy.data.objects.new('Bed', me); ob.location.z = BED; sc.collection.objects.link(ob); s = M('Clay', Roughness=.95); s.set('Base_Color', s.ramp(s.noise(.35, 9, rough=.7), (.3, (.17, .145, .11)), (.7, (.36, .32, .255)))); s.set('Normal', s.bump(s.noise(2.4, 10, rough=.72), .12, .8)); me.materials.append(s.m)
+    ob = bpy.data.objects.new('Bed', me); ob.location.z = BED; sc.collection.objects.link(ob); s = M('Clay', Roughness=.95); s.set('Base_Color', s.ramp(s.noise(.35, 9, rough=.7), (.3, (.095, .082, .064)), (.7, (.21, .185, .145)))); s.set('Normal', s.bump(s.noise(2.4, 10, rough=.72), .12, .8)); me.materials.append(s.m)
     # scattered wreckage
     bm = R.simple('Debris', .7, False); bm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.10, .055, .03, 1)
     for k in range(420):
@@ -206,20 +212,27 @@ def stage(i, C):
     if not water: heaven(); dark_sea()
     if i in (29, 30, 31): berg()
     if C.get('bed'): seabed()
-    if not water: S['spray'] = glowdust('Spray', 14000, (.75, .85, .92), .012)
+    if not water: S['spray'] = glowdust('Spray', 40000, (.75, .85, .92), .008); S['mist'] = haze(700)
     else:
         S['snow'] = glowdust('Snow', 2600, (.5, .7, .75), .04)
         if i < 41: S['air'] = glowdust('Air', 9000, (.55, .8, .9), .05)
     if water:
         S['sun'] = spot((0, 0, 0), (0, 0, -1), {31: 6e5, 37: 7e6, 38: 5e6, 39: 3.2e6, 40: 2.6e6, 41: 2.4e6, 42: 3.2e6, 43: 3e5}[i], (.55, .86, 1.), 1.0, 5); S['fill'] = spot((0, 0, 0), (0, 0, -1), {31: 1e5, 43: 2.4e5}.get(i, 6e5), (.35, .7, 1.), 1.3, 3); flood(*water)
+    if i in (34, 35):
+        d = bpy.data.lights.new('Arc', 'POINT'); d.color = (1., .52, .20); d.shadow_soft_size = 1.2; S['arc'] = bpy.data.objects.new('Arc', d); sc.collection.objects.link(S['arc']); S['arc'].visible_camera = False
     if i in (32, 33, 34, 35, 36):
         # a rim from behind so the black hull reads against the sky
-        d = bpy.data.lights.new('Rim', 'SUN'); d.energy = .22; d.angle = .05; d.color = (.6, .78, 1.); ob = bpy.data.objects.new('Rim', d); ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector((-.5, -.8, -.33)).to_track_quat('-Z', 'Y'); sc.collection.objects.link(ob)
+        d = bpy.data.lights.new('Rim', 'SUN'); d.energy = .22; d.angle = .05; d.color = (.6, .78, 1.); ob = bpy.data.objects.new('Rim', d); ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector((-.5, -.8, -.33)).to_track_quat('-Z', 'Y'); sc.collection.objects.link(ob); ob.visible_glossy = False
+
+def haze(n):
+    """Soft puffs of spray: spheres that fade towards their rims."""
+    s = M('Mist'); f = s.n('ShaderNodeLayerWeight'); f.inputs[0].default_value = .5; a = s.math('MULTIPLY', s.math('POWER', s.math('SUBTRACT', 1., f.outputs['Facing']), 2.6), s.math('MULTIPLY', s.ramp(s.noise(.55, 6, rough=.7), (.3, (0,) * 3), (.75, (1,) * 3)), .16)); mix = s.n('ShaderNodeMixShader'); d = s.n('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (.8, .88, .93, 1); e = s.n('ShaderNodeEmission'); e.inputs[0].default_value = (.5, .7, .9, 1); e.inputs[1].default_value = .012; ad = s.n('ShaderNodeAddShader'); s.l(d.outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1])
+    s.l(a, mix.inputs[0]); s.l(s.n('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[1]); s.l(ad.outputs[0], mix.inputs[2]); s.l(mix.outputs[0], s.out.inputs[0]); ob = points('Mist', n, s.m, 0); ob.visible_shadow = False; sc.cycles.transparent_max_bounces = 40; return ob
 
 def fountain(t0, t, at, n, seed, up, out, life):
     """n drops thrown up at t0 from `at`; those alive at t, else parked below the sea."""
     g = np.random.default_rng(seed); b = g.random(n) ** 1.6 * life; a = t - t0 - b; v = np.column_stack([g.normal(0, out, n), g.normal(0, out, n), up * (.25 + .75 * g.random(n) ** 1.5)]); p = np.array(at) + g.normal(0, 1, (n, 3)) * [4, 11, .3]
-    a2 = np.maximum(a, 0)[:, None]; p = p + v * a2 * np.exp(-.12 * a2); p[:, 2] -= 4.9 * a2[:, 0] ** 2; p[(a <= 0) | (p[:, 2] < -.2)] = [0, 0, -500]; r = .03 + .16 * g.random(n) ** 3; return p, r
+    a2 = np.maximum(a, 0)[:, None]; p = p + v * a2 * np.exp(-.12 * a2); p[:, 2] -= 4.9 * a2[:, 0] ** 2; p[(a <= 0) | (p[:, 2] < -.2)] = [0, 0, -500]; r = .012 + .055 * g.random(n) ** 3; return p, r
 
 FALLS = [(171.03 + 2.63, 0), (178.76 + 2.37, 1), (188.46 + 2.71, 2), (193.51 + 2.92, 3)]
 
@@ -232,13 +245,19 @@ def step(i, C, t, c):
     water = C.get('water')
     if 'spray' in S:
         P, Z = [], []; J = m[0] @ Vector((0, 0, 0)); hx = float((m[0].translation)[0])
-        P1, r1 = fountain(181.6, t, (hx + 4, 0, .5), 7000, 3, 26, 5.5, 6.) if t > 181.6 else (np.full((7000, 3), -500.), np.full(7000, .02)); P.append(P1); Z.append(r1)
+        P1, r1 = fountain(182.0, t, (hx + 22, 0, .5), 20000, 3, 26, 5.5, 6.) if t > 182.0 else (np.full((20000, 3), -500.), np.full(20000, .02)); P.append(P1); Z.append(r1)
         near = [(b, k) for b, k in FALLS if b <= t < b + 6]
-        if near: b, k = near[0]; tip = poses(b)[0][2 + k] @ Vector(((76, 112, 147.5, 182.5)[k] + 4.5 - S['mid'], 0, 34)); P2, r2 = fountain(b - .1, t, (tip[0], tip[1], .3), 7000, 9 + k, 19, 5, 1.6)
+        if near: b, k = near[0]; tip = poses(b)[0][2 + k] @ Vector(((76, 112, 147.5, 182.5)[k] + 4.5 - S['mid'], 0, 34)); P2, r2 = fountain(b - .1, t, (tip[0], tip[1], .3), 20000, 9 + k, 19, 5, 1.6)
         elif i == 30:
-            g = np.random.default_rng(5); n = 7000; born = 151.7 + g.random(n) * 7.6; age = t - born; ice = np.array([poses(min(b_, 159))[0][6].translation[0] for b_ in np.linspace(151.7, 159.3, 60)]); x0 = np.interp(born, np.linspace(151.7, 159.3, 60), ice); A = np.maximum(age, 0); P2 = np.column_stack([x0 + g.normal(0, 7, n) + A * g.normal(2, 2, n), 13.6 + g.normal(0, .9, n) + A * g.normal(.3, 1.2, n), 2 + 11 * g.random(n) + A * g.uniform(-1, 5, n) - 4.9 * A * A]); P2[(age < 0) | (P2[:, 2] < 0)] = -500; r2 = .03 + .22 * g.random(n) ** 4
-        else: P2, r2 = np.full((7000, 3), -500.), np.full(7000, .02)
+            g = np.random.default_rng(5); n = 20000; born = 151.7 + g.random(n) * 7.6; age = t - born; ice = np.array([poses(min(b_, 159))[0][6].translation[0] for b_ in np.linspace(151.7, 159.3, 60)]); x0 = np.interp(born, np.linspace(151.7, 159.3, 60), ice); A = np.maximum(age, 0); P2 = np.column_stack([x0 + g.normal(0, 7, n) + A * g.normal(2, 2, n), 13.6 + g.normal(0, .9, n) + A * g.normal(.3, 1.2, n), 2 + 11 * g.random(n) + A * g.uniform(-1, 5, n) - 4.9 * A * A]); P2[(age < 0) | (P2[:, 2] < 0)] = -500; r2 = .015 + .15 * g.random(n) ** 5
+        else: P2, r2 = np.full((20000, 3), -500.), np.full(20000, .02)
         P.append(P2); Z.append(r2); put(S['spray'], np.vstack(P), np.concatenate(Z))
+        H = np.full((700, 3), -500.); q_ = np.full(700, .1); src = ([(hx + 24, 0, 26., 182.0, 12.)] if t > 182.0 else []) + ([(float(tip[0]), float(tip[1]), 15., b, 6.)] if near else [])
+        for w_, (x_, y_, up, b0, life) in enumerate(src):
+            g = np.random.default_rng(50 + w_); n = 350; age = t - b0 - g.random(n) ** 1.3 * life * .7; A = np.maximum(age, 0); L = 3.4; rise = up * (.2 + .5 * g.random(n)); P = np.column_stack([x_ + g.normal(0, 5, n) + g.normal(0, 3, n) * A, y_ + g.normal(0, 10, n) + g.normal(0, 3, n) * A, rise * (1 - np.exp(-A * .9)) - .9 * A * A + 1]); P[(age <= 0) | (age > L) | (P[:, 2] < -1)] = -500; H[w_ * 350:w_ * 350 + 350] = P; q_[w_ * 350:w_ * 350 + 350] = np.where((age > 0) & (age < L), 1.2 + 2.6 * np.sqrt(A) * np.clip((L - age) / 1.2, 0, 1), .01)
+        put(S['mist'], H, np.maximum(q_, .01))
+        if 'arc' in S:
+            f = 0. if not 182.3 < t < 187.5 else max(0, math.sin(t * 47) * math.sin(t * 19.7) + .25 + .5 * math.sin(t * 7.1)) * math.exp(-(t - 182.3) * .35); S['arc'].data.energy = 9e4 * f; S['arc'].location = m[1] @ Vector((-1.5, -3, 6))
         S['churn'].default_value = {32: .8, 33: 1.05, 34: 1.5, 35: 1.5, 36: 1.4}.get(i, .75)
     if 'snow' in S:
         g = np.random.default_rng(77); box = np.array([70, 70, 46.]); w = g.random((2600, 3)) * box + [t * .15, t * .05, -t * .12]; w = (w - p) % box - box / 2 + p; near = np.linalg.norm(w - p, axis=1); r = .006 + .02 * g.random(2600) ** 3; r[near < 3] = .0005; put(S['snow'], w, r)

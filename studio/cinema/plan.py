@@ -16,7 +16,7 @@ def pieces():
         for s in F.shots(f):
             if order.get('only') and f'{f} {s[0]}' not in order['only']: continue
             cost = order.get('cost', {}).get(f'{f} {s[0]}', 60); n = F.frames(s); all_ = list(range(offset, n, step))
-            if order.get('still'): all_ = [n // 2]
+            if order.get('still'): done.append((60 + 3 * cost, f, s[0], n // 25, n // 25 + 2 * (n * 23 // 50), n * 23 // 50)); continue
             k = max(1, round(PIECE / cost))
             for i in range(0, len(all_), k): part = all_[i:i + k]; done.append((cost * len(part) + 40, f, s[0], part[0], part[-1], step))
     return done
