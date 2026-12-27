@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <link rel="preload" href="fonts/serif.ttf?v=1870dc6f3add" as="font" type="font/ttf" crossorigin>
 <title>鐵達尼號 1912 ｜ 北大西洋的最後航程</title>
-<link rel="stylesheet" href="style.css?v=37a207e768ed">
+<link rel="stylesheet" href="style.css?v=79b8b95e45dd">
 </head>
 <body>
 <noscript><div class="nojs">播放影片與 3D 探索需要 JavaScript。請先在瀏覽器中開啟 JavaScript，再重新載入此頁。</div></noscript>
@@ -25,13 +25,15 @@
 <symbol id="link" viewBox="0 0 24 24"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2m1 6 8-8"/></symbol>
 <symbol id="homeIcon" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H3zM10 20v-7h4v7"/></symbol>
 <symbol id="walkIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6 8 16l4-1.8 4 1.8Z" fill="currentColor"/></symbol>
+<symbol id="brush" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM12 4v16M12 9l-9 7M12 15l-6 5M15 9h3m-3 4h3"/></symbol>
 <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="m7 17 3-7 7-3-3 7z"/></symbol>
 </defs></svg>
 <main id="home">
 <picture><source media="(max-aspect-ratio:4/5)" srcset="vertical.jpg?v=98ec5ee32eec"><img fetchpriority="high" id="cover" src="cover.jpg?v=2fa9b6eaa79c" alt="雲隙灑下銀光，鐵達尼號的黑色船首迎浪而來，四座煙囪在霧中向後延伸"></picture>
+<canvas id="sketch" hidden aria-hidden="true"></canvas><input id="divide" hidden type="range" min="0" max="100" step=".5" value="100" aria-label="拖曳比較手繪與實景">
 <header><div class="brand"><svg viewBox="0 0 72 32"><path d="M2 17h67l-8 8H11zM10 17v-5h47v5M14 11l2-6h4l-2 6m7 0 2-6h4l-2 6m7 0 2-6h4l-2 6m7 0 2-6h4l-2 6M6 29h59M7 6v11M62 4v13"/></svg>R.M.S. TITANIC</div>
 <a id="language" lang="en" hreflang="en" aria-label="View in English" title="View in English" href="en.html">EN</a>
-<button id="listen" title="試聽配樂" aria-label="試聽配樂" aria-controls="scorePlayer" aria-expanded="false"><svg><use href="#sound"/></svg><span>試聽配樂</span></button>
+<button id="listen" title="配樂" aria-label="配樂" aria-controls="scorePlayer" aria-expanded="false"><svg><use href="#sound"/></svg><span>配樂</span></button>
 <button id="about" aria-label="製作說明與操作方式" title="製作說明與操作方式" aria-haspopup="dialog" aria-controls="notes"><svg><use href="#info"/></svg></button></header>
 <section id="scorePlayer" hidden aria-label="交響配樂試聽">
 <div class="scoreLead"><button id="scorePlay" aria-label="播放配樂"><svg><use href="#play"/></svg></button>
@@ -39,11 +41,15 @@
 <button id="scoreClose" aria-label="關閉配樂"><svg><use href="#close"/></svg></button></div>
 <div class="scoreSeek"><span id="scoreAt">00:00</span><input id="scoreTime" type="range" min="0" max="168" value="0" step=".1" aria-label="配樂時間"><span>02:48</span></div>
 <div class="scoreCues"><button data-cue="0">序曲</button><button data-cue="19.4">大樓梯圓舞曲</button><button data-cue="56">入夜</button><button data-cue="109.1">主題再現</button></div>
+<div id="song"><h3>影片配樂</h3><div role="group" aria-label="影片配樂"><button id="songScore">原創配樂</button><button id="songOwn">選擇我的音檔…</button></div>
+<p id="songInfo" role="status">想用〈My Heart Will Go On〉？選你手上的音檔，影片就會用它配樂。檔案只存在這台裝置的瀏覽器裡，不會上傳。</p>
+<div id="songStart" hidden><label>歌曲從這裡開始 <output id="songAt">0:00</output><input id="songFrom" type="range" min="0" value="0" step=".5"></label><button id="songEnd">與影片同時結束</button></div>
+<a href="https://open.spotify.com/track/33LC84JgLvK2KuW43MfaNq" target="_blank" rel="noopener">在 Spotify 聽 Céline Dion 原曲</a><input id="songFile" type="file" accept="audio/*,.m4a,.mp3,.flac" hidden></div>
 <button id="scoreFilm"><svg><use href="#play"/></svg>從這裡看影片</button>
 </section>
-<div id="hero"><div class="kicker"><i></i> NORTH ATLANTIC &nbsp; / &nbsp; 1912</div>
+<div id="hero"><div class="kicker"><i></i> REMASTERED &nbsp; / &nbsp; 1912</div>
 <h1>鐵達尼號</h1>
-<p>從頭等大樓梯，到海面下 3,800 公尺。</p>
+<p>一段航程，五種影像。從藍圖上的第一條線，到海面下 3,800 公尺。</p>
 <div class="heroRoutes">
 <div class="actions"><button id="start" class="gold"><svg><use href="#play"/></svg>播放全片 <span>02:48</span></button><button id="climax" aria-label="直看沉船高潮，從撞擊前的冰海開始，約 1 分 50 秒" title="直看沉船高潮，從撞擊前的冰海開始，約 1 分 50 秒"><svg aria-hidden="true"><use href="#next"/></svg>直看沉船 <span>01:50</span></button><button id="roam"><svg><use href="#compass"/></svg>自由探索</button></div>
 <div class="preload">
@@ -51,6 +57,7 @@
 <label><input type="checkbox" id="complete">完整預載後播放 <small id="megs">約 43 MB</small></label>
 </div>
 </div>
+<div id="styles" hidden><span>畫風</span><div role="group" aria-label="畫風"></div></div>
 </div>
 <section class="rail"><div class="head"><h2>航程章節</h2><div class="line"></div><button id="prologueStart">藍圖序幕 <span>00:12</span></button><button id="cabinetStart">船橋儀器</button><button id="all" aria-haspopup="dialog" aria-controls="list">全部章節 <svg><use href="#library"/></svg></button></div>
 <div id="highlights"></div></section>
@@ -59,7 +66,7 @@
 <div id="notice" hidden role="status" aria-live="polite"></div>
 <div id="manualLink" hidden><input id="linkField" aria-label="此鏡頭的連結" readonly><button id="closeLink" aria-label="關閉連結"><svg><use href="#close"/></svg></button></div>
 <div id="stage"><canvas id="day" hidden aria-label="船上 3D 探索"></canvas><canvas id="night" hidden aria-label="沉船 3D 探索"></canvas></div>
-<div id="veil" hidden><video id="reel" aria-label="鐵達尼號最後航程，配樂無對白" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video></div>
+<div id="veil" hidden><video id="reel" aria-label="鐵達尼號最後航程，配樂無對白" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><canvas id="print" hidden aria-hidden="true"></canvas></div>
 <div id="waiting" hidden role="status"><div class="spin"></div><span></span><progress id="progress" max="100" value="0" hidden aria-label="影片預載進度"></progress><button id="fallback">播放影片</button><button id="retry" hidden>重新播放</button></div>
 <div id="topbar" class="chrome"><button id="back" aria-label="返回首頁"><svg><use href="#homeIcon"/></svg></button><div id="title"><small></small><b></b></div>
 <button id="quality" hidden aria-pressed="false" aria-label="全片高畫質" title="全片高畫質">HD</button>
@@ -82,6 +89,7 @@
 <div class="row"><button id="prev" aria-label="上一鏡"><svg class="flip"><use href="#next"/></svg></button><button id="playBtn" aria-label="播放"><svg><use href="#play"/></svg></button><button id="nextBtn" aria-label="下一鏡"><svg><use href="#next"/></svg></button>
 <time>00:00</time><span class="duration"> / 02:48</span>
 <button id="free" title="自由探索" aria-label="自由探索"><svg><use href="#compass"/></svg><span>探索</span></button>
+<div id="stylebox" hidden><button id="styleBtn" aria-label="畫風" aria-expanded="false" aria-controls="styleList"><svg><use href="#brush"/></svg><span></span></button><div id="styleList" hidden role="group" aria-label="畫風"></div></div>
 <button id="rate" title="播放速度">1×</button>
 <button id="mute" aria-label="配樂"><svg><use href="#sound"/></svg></button>
 <button id="fullscreen" aria-label="全螢幕"><svg><use href="#full"/></svg></button></div>
@@ -93,6 +101,7 @@
 <p>選「直看沉船」可從撞擊前 5 秒開始。按下 HD 切換畫質，金色表示已選用高畫質。網路不穩時可選「完整預載後播放」。若瀏覽器限制自動播放，請在放映畫面點一下繼續。</p>
 <p>點選「回到影片」可從同一時間續播。在「鏡頭」選擇新的地點，會保留目前的放映或探索模式。右上方的連結按鈕可以複製目前時間與模式。<br>空白鍵可播放或暫停。影片中按左右鍵可跳轉五秒，按 Esc 可回首頁。</p>
 <p>船身在中央折裂，兩段靠著龍骨相連，直到觸底才分開。斷裂方式、煙囪倒塌與下沉時間都經過戲劇化處理。右側標尺顯示船首最深點到海面的模擬距離。</p>
+<p>影片預設以「混合」播放，畫風會隨章節改變。在首頁或播放列選「原片」，就能看到未經處理的畫面。播放時按 L 可以切換畫風。</p>
 <p>探索時打開「導覽」，可以看到自己在船上的位置、當地的史料和出處，也能切換畫風與鏡頭、開始自動導覽，或把眼前畫面存成明信片。複製連結時會一併保留畫風與鏡頭。</p>
 <p class="extras"><button id="prologueNote">藍圖序幕</button><button id="cabinetNote">船橋儀器</button></p>
 <h3 lang="en">Across the Soundings</h3><p>〈測深線〉為這趟航程而作。海上傳來法國號的呼喚，鋼琴與小提琴在穹頂下跳起圓舞曲。穿過舷窗的光漸暗，低音弦樂接過旋律，直到船尾直立，管弦樂團再一次奏出開場的主題。</p>
@@ -103,4 +112,4 @@
 <div id="exhibits" role="group" aria-label="船橋儀器"></div>
 <section id="exhibit"><h3></h3><p></p><a target="_blank" rel="noopener"></a><div id="controls"></div><output id="readout"></output><small>依當年常見形制製作的示意模型，並非實物測繪。傳令鐘錶盤簡化為九格。</small></section></dialog>
 <audio id="music" preload="metadata" data-src="score.m4a?v=6312983c2fc4"></audio>
-<script type="module" src="app.js?v=e1de9f6865da"></script></body></html>
+<script type="module" src="app.js?v=6b0ec7b62693"></script></body></html>
