@@ -26,8 +26,8 @@ def wet_iron(name, rust=0.):
     s = M(name); f = s.n('ShaderNodeSeparateColor'); s.l(s.attr('Surf').outputs[0], f.inputs[0])
     c = s.tone(s.tone(s.attr('Tone').outputs[0], 3, .21, .5), 2, (1.72, .4), .35)
     if rust:
-        n = s.noise(.23, 9, rough=.68); drip = s.noise(1.1, 7, (1, 1, .16), .7); r = s.ramp(n, (.30, (.05, .028, .018)), (.46, (.15, .060, .024)), (.60, (.27, .115, .042)), (.74, (.085, .058, .042)))
-        r = s.mix(.75, r, s.ramp(drip, (.35, (.35, .33, .3)), (.65, (1.35, 1.2, 1.05))), 'MULTIPLY'); c = s.mix(rust, c, r); s.set('Roughness', .88)
+        n = s.noise(.5, 10, (1, 1, .3), .74); drip = s.noise(2.6, 9, (1, 1, .06), .72); r = s.ramp(n, (.30, (.05, .028, .018)), (.46, (.15, .060, .024)), (.60, (.27, .115, .042)), (.74, (.085, .058, .042)))
+        r = s.mix(.75, r, s.ramp(drip, (.38, (.16, .14, .13)), (.62, (1.35, 1.1, .92))), 'MULTIPLY'); c = s.mix(rust, c, r); s.set('Roughness', .88)
         s.set('Normal', s.bump(drip, .16, .8, s.bump(s.noise(3.2, 9, rough=.7), .05, .7)))
         # sediment settles on whatever faces up
         g = s.n('ShaderNodeNewGeometry'); z = s.n('ShaderNodeSeparateXYZ'); s.l(g.outputs['Normal'], z.inputs[0]); c = s.mix(s.math('MULTIPLY', s.ramp(z.outputs[2], (.55, (0,) * 3), (.92, (1,) * 3)), .55 * rust), c, (.15, .125, .095))
@@ -198,7 +198,7 @@ def flood(colour, reach, light=1.):
     fog_all(colour, reach)
 
 def spot(at, to, power, colour, size=.35, soft=1.5):
-    d = bpy.data.lights.new('Lamp', 'SPOT'); d.energy = power; d.color = colour; d.spot_size = size; d.spot_blend = .7; d.shadow_soft_size = soft; ob = bpy.data.objects.new('Lamp', d); ob.rotation_mode = 'QUATERNION'; sc.collection.objects.link(ob); aim(ob, at, to); ob.visible_camera = False; return ob
+    d = bpy.data.lights.new('Lamp', 'SPOT'); d.energy = power; d.color = colour; d.spot_size = size; d.spot_blend = .7; d.shadow_soft_size = soft; ob = bpy.data.objects.new('Lamp', d); ob.rotation_mode = 'QUATERNION'; sc.collection.objects.link(ob); aim(ob, at, to); ob.visible_camera = False; ob.visible_glossy = False; return ob
 
 def aim(ob, at, to): ob.location = at; ob.rotation_quaternion = (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y')
 
@@ -217,7 +217,7 @@ def stage(i, C):
         S['snow'] = glowdust('Snow', 2600, (.5, .7, .75), .04)
         if i < 41: S['air'] = glowdust('Air', 9000, (.55, .8, .9), .05)
     if water:
-        S['sun'] = spot((0, 0, 0), (0, 0, -1), {31: 6e5, 37: 7e6, 38: 5e6, 39: 3.2e6, 40: 2.6e6, 41: 2.4e6, 42: 3.2e6, 43: 3e5}[i], (.55, .86, 1.), 1.0, 5); S['fill'] = spot((0, 0, 0), (0, 0, -1), {31: 1e5, 43: 2.4e5}.get(i, 6e5), (.35, .7, 1.), 1.3, 3); flood(*water)
+        S['sun'] = spot((0, 0, 0), (0, 0, -1), {31: 1.6e5, 37: 7e6, 38: 5e6, 39: 3.4e6, 40: 3e6, 41: 2.8e6, 42: 3.4e6, 43: 5e5}[i], (.55, .86, 1.), 1.0, 5); S['fill'] = spot((0, 0, 0), (0, 0, -1), {31: 2.5e4, 43: 5e5}.get(i, 6e5), (.35, .7, 1.), 1.3, 3); flood(*water)
     if i in (34, 35):
         d = bpy.data.lights.new('Arc', 'POINT'); d.color = (1., .52, .20); d.shadow_soft_size = 1.2; S['arc'] = bpy.data.objects.new('Arc', d); sc.collection.objects.link(S['arc']); S['arc'].visible_camera = False
     if i in (32, 33, 34, 35, 36):
@@ -249,7 +249,7 @@ def step(i, C, t, c):
         near = [(b, k) for b, k in FALLS if b <= t < b + 6]
         if near: b, k = near[0]; tip = poses(b)[0][2 + k] @ Vector(((76, 112, 147.5, 182.5)[k] + 4.5 - S['mid'], 0, 34)); P2, r2 = fountain(b - .1, t, (tip[0], tip[1], .3), 20000, 9 + k, 19, 5, 1.6)
         elif i == 30:
-            g = np.random.default_rng(5); n = 20000; born = 151.7 + g.random(n) * 7.6; age = t - born; ice = np.array([poses(min(b_, 159))[0][6].translation[0] for b_ in np.linspace(151.7, 159.3, 60)]); x0 = np.interp(born, np.linspace(151.7, 159.3, 60), ice); A = np.maximum(age, 0); P2 = np.column_stack([x0 + g.normal(0, 7, n) + A * g.normal(2, 2, n), 13.6 + g.normal(0, .9, n) + A * g.normal(.3, 1.2, n), 2 + 11 * g.random(n) + A * g.uniform(-1, 5, n) - 4.9 * A * A]); P2[(age < 0) | (P2[:, 2] < 0)] = -500; r2 = .015 + .15 * g.random(n) ** 5
+            g = np.random.default_rng(5); n = 20000; keep_ = g.random(n) < .3; born = 151.7 + g.random(n) * 7.6; age = t - born; ice = np.array([poses(min(b_, 159))[0][6].translation[0] for b_ in np.linspace(151.7, 159.3, 60)]); x0 = np.interp(born, np.linspace(151.7, 159.3, 60), ice); A = np.maximum(age, 0); P2 = np.column_stack([x0 + g.normal(0, 7, n) + A * g.normal(2, 2, n), 13.6 + g.normal(0, .9, n) + A * g.normal(.3, 1.2, n), 2 + 11 * g.random(n) + A * g.uniform(-1, 5, n) - 4.9 * A * A]); P2[(age < 0) | (P2[:, 2] < 0) | ~keep_] = -500; r2 = .012 + .11 * g.random(n) ** 6
         else: P2, r2 = np.full((20000, 3), -500.), np.full(20000, .02)
         P.append(P2); Z.append(r2); put(S['spray'], np.vstack(P), np.concatenate(Z))
         H = np.full((700, 3), -500.); q_ = np.full(700, .1); src = ([(hx + 24, 0, 26., 182.0, 12.)] if t > 182.0 else []) + ([(float(tip[0]), float(tip[1]), 15., b, 6.)] if near else [])

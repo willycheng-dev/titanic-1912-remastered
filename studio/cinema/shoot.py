@@ -13,7 +13,7 @@ todo = [k for k in range(first, min(last, n - 1) + 1, step) if not os.path.exist
 if not todo: sys.exit()
 t0 = time.time(); eye = F.camera(shot, .5, poses); Q = None; expose = 0.; stop = 2.8
 if i in F.OUT:
-    sky, bearing, _ = F.OUT[i]; near = i == 3; R.outside(sky, eye['at'], bearing); stop = 8 if near else 16; expose = {'day': .15, 'dusk': .55, 'twilight': .5}[sky]
+    sky, bearing, _ = F.OUT[i]; near = i == 3; R.outside(sky, eye['at'], bearing); stop = 8 if near else 16; expose = {'day': .15, 'dusk': -.75, 'twilight': -1.5}[sky]
 elif i in F.DEEP:
     import night as Q; C = F.DEEP[i]; Q.ship(rust=C.get('rust', 0.)); stop = 11; Q.stage(i, C); expose = Q.EXPOSE.get(i, 2.2)
 else:

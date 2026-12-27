@@ -327,6 +327,9 @@ def daylight(direction, power=14, sky=3., colour=(1., .87, .70)):
     ob = bpy.data.objects.new('Sun', d); ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector([-x for x in direction]).to_track_quat('-Z', 'Y'); sc.collection.objects.link(ob)
     w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True; t = w.node_tree
     e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(D + 'tex/' + ROOM.get('sky', 'kloofendal_overcast_puresky_hdri_1k.hdr')); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = sky
+    # Through the windows the lens sees a clear day and the sea, stopped down as a print would be.
+    v = t.nodes.new('ShaderNodeTexEnvironment'); v.image = bpy.data.images.load(D + 'tex/' + SKIES['day'][0]); g = t.nodes.new('ShaderNodeBackground'); t.links.new(v.outputs[0], g.inputs[0]); g.inputs[1].default_value = .9; p = t.nodes.new('ShaderNodeLightPath'); m = t.nodes.new('ShaderNodeMixShader'); t.links.new(p.outputs['Is Camera Ray'], m.inputs[0]); t.links.new(t.nodes['Background'].outputs[0], m.inputs[1]); t.links.new(g.outputs[0], m.inputs[2]); t.links.new(m.outputs[0], t.nodes['World Output'].inputs[0])
+    me = bpy.data.meshes.new('Offing'); me.from_pydata([(-9e3, a, 0) if i < 2 else (9e3, a, 0) for i, a in enumerate((-9e3, 9e3, 9e3, -9e3))], [], [(0, 3, 2, 1)]); ob = bpy.data.objects.new('Offing', me); ob.location.z = -O[2]; sc.collection.objects.link(ob); s = M('Offing', Roughness=.12); s.set('Base_Color', (.012, .05, .085)); s.set('Normal', s.bump(s.noise(.35, 8, rough=.65), .5, .8)); me.materials.append(s.m)
 
 def setup(width, height, samples):
     sc.render.engine = 'CYCLES'; sc.render.resolution_x, sc.render.resolution_y = width, height
@@ -429,7 +432,7 @@ def outside(sky, eye, bearing, parts=SHIP, power=1.):
     mp.inputs['Rotation'].default_value = (0, 0, -math.radians(az) - bearing); t.links.new(c.outputs['Generated'], mp.inputs[0]); t.links.new(mp.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = gain * power
     sea()
 
-EXPOSE = {'prom': 1.0, 'passage': -.1, 'cafe': -.15, 'dine': -.1, 'lounge': .25, 'arrival': .1}
+EXPOSE = {'prom': .65, 'passage': -.1, 'cafe': -.15, 'dine': -.1, 'lounge': .25, 'arrival': .1}
 
 def look(c):
     """Point the one camera; no keyframes, so any frame can be rendered alone."""
