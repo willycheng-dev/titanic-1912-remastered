@@ -1,0 +1,66 @@
+# Titanic 1912
+
+[Play the sinking](https://titanic-bell-1912.ywcheng.chatgpt.site/en#climax) · [Look around the Grand Staircase](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/39.5) · [See the wreck](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/247)
+
+The links open the hosted edition. This repository includes the original score *Across the Soundings* and its own player build.
+
+[繁體中文](README.zh-Hant.md) · [Inside the renderer](docs/MAKING.md) · [Credits and rights](RIGHTS.md)
+
+**Follow the bow wave, step into the Grand Staircase, then descend 3,800 metres into the Atlantic.** Pause the film anywhere to look around the 3D scene. Return to the same moment and the orchestra picks up where you left it.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./art/first-light.jpg">
+  <img width="100%" alt="Titanic seen from the waterline, the Grand Staircase, first-class interiors, the ice and the sinking" src="./art/crossing.webp">
+</picture>
+
+**02:48** · 30 chapters · 40 moving shots · 44 live viewpoints · Three.js r187 and WebGL 2 · English and Traditional Chinese
+
+## Watch locally
+
+Download and extract the repository ZIP, or clone the project. From the folder with `package.json`, run the following command with [Node.js](https://nodejs.org/) 22.14 or newer.
+
+```sh
+npm start
+```
+
+Open [English](http://127.0.0.1:4173/en.html) or [繁體中文](http://127.0.0.1:4173/) in your browser. The finished site includes its film, music and models. Running it needs no API keys, package installation or external asset servers. Press Ctrl+C to stop the server.
+
+If you have Python 3, you can also use `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Use the HTTP address so your browser can fetch media and 3D assets.
+
+## Six views to try
+
+The links work while your server runs. On another host, keep the fragment that starts with `#`. Press play if prompted.
+
+| Time | Local link | What to look for |
+| --- | --- | --- |
+| 00:08 | [Bow wave](http://127.0.0.1:4173/en.html#hd/8.38) | Follow the silver reflections up to the spray beneath the name on the hull. |
+| 00:19 | [Grand Staircase](http://127.0.0.1:4173/en.html#view/39.5) | Look up through the ironwork at the dome, walk to the landing and return to the film. |
+| 00:37 | [Crystal](http://127.0.0.1:4173/en.html#hd/37.1) | Watch the window lattice bend through the glass. |
+| 00:58 | [Jump to the iceberg](http://127.0.0.1:4173/en.html#climax) | Start five seconds before impact. Look down the starboard side as ice scrapes the hull. |
+| 01:49 | [Orchestral reprise](http://127.0.0.1:4173/en.html#score/109.1) | Listen for the horn theme, then choose **Watch from here** to see the stern rise. |
+| 02:31 | [Seabed](http://127.0.0.1:4173/en.html#hd/151) | Follow the depth gauge to the first contact with the ocean floor. |
+
+**Play film** Select HD for 1920 × 816. The lighter stream is 960 × 408. On slow connections, choose **Preload entire film**. Press Space to pause or resume, use ← and → to move five seconds or pick a chapter. Movie playback works without a WebGL context.
+
+**Explore** Drag to look, pinch or scroll to zoom. Indoors, use WASD or the arrows to move and Q or E for eye height. On a touchscreen, hold the compass to go forward and slide down to reverse. The link button remembers the time, mode and exterior viewing angle. Choose **Back to film** to continue.
+
+The table follows the film clock. Explore links retain a separate clock for all 44 views, so a location can appear at a different time in a link.
+
+## How it works
+
+- The film uses 4,032 frames rendered from 3D geometry. A separate WebGL 2 renderer lets you explore the same spaces with a free camera. It loads the current model packs on demand.
+- Waves move at different speeds according to wavelength. Peaks interrupt the line of light across the ocean. At night, the flare lights the low clouds and the surface below it. Underwater, the hull blocks the light and sediment rolls away from the point of impact.
+- [Across the Soundings](dist/score.m4a) moves from a horn call through a waltz, piano and solo strings to a full orchestral reprise. The [recording credits](src/music.txt) cover the instruments used here.
+
+This is an independent historical interpretation. The empty rooms, rougher water, illuminated depths and connected descent serve the story. The model breaks at its midpoint and separates on the seabed. The historical breakup and the distribution of the wreck differ from this staging.
+
+## Develop
+
+```sh
+npm ci
+npm run build
+npm test
+npm run test:all
+```
+
+The repository includes the player, real-time 3D engine, shaders, tests, packed geometry and finished media. The offline renderer and raw modelling files are maintained separately. See the [technical guide](docs/MAKING.md) for MP4 export, score replacement, validation and static hosting. Check [rights and attribution](RIGHTS.md) before redistribution.

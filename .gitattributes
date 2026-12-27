@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.bin binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.mp4 binary
+*.m4a binary
+*.ttf binary
+dist/* linguist-generated=true
+dist/** linguist-generated=true
+show/vendor/* linguist-vendored=true
+show/starlog.json linguist-generated=true
+src/models.json linguist-generated=true
+# Generated bundles can contain multiline shader strings. Review their sources instead.
+dist/*.js -diff
+dist/style.css -diff

@@ -1,0 +1,21 @@
+{
+  "name": "titanic-1912",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 168-second film about RMS Titanic and 44 original 3D viewpoints.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/check.mjs",
+    "test:all": "node scripts/check.mjs --all"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "jsdom": "26.1.0",
+    "three": "0.187.0"
+  }
+}

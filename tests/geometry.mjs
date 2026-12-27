@@ -1,0 +1,100 @@
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import * as zlib from 'node:zlib'
+import { decompress } from '../show/vendor/fzstd.mjs'
+import { build } from 'esbuild'
+const { chunks, hashes, zstd } = JSON.parse(fs.readFileSync('src/models.json'))
+const meta = await build({
+  stdin: {
+    contents: "export {decode} from './show/yard.js';export {binary,decoded} from './show/io.js'",
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  write: false,
+  format: 'esm',
+  loader: { '.glsl': 'text', '.frag': 'text', '.vert': 'text' },
+  define: { __BELL_VERSIONS__: JSON.stringify(hashes), __PACKETS__: JSON.stringify(chunks) },
+})
+const { binary, decoded, decode } = await import(
+  'data:text/javascript;base64,' + Buffer.from(meta.outputFiles[0].contents).toString('base64')
+)
+const DS = global.DecompressionStream
+new Response('a')
+global.WebAssembly = undefined
+const root = process.argv[2] || 'dist'
+let retry = 0,
+  attempts = 0,
+  vertices = 0,
+  triangles = 0
+global.fetch = async (url, opts) => {
+  url = url.split('?')[0]
+  assert.match(url, /^mesh\/[\da-f]+\.bin$/)
+  if (opts.cache === 'reload') retry++
+  const b = fs.readFileSync(root + '/' + url)
+  assert(b.length <= 1800004)
+  if (!attempts++) return new Response(b.subarray(0, 11))
+  if (attempts === 3) {
+    b[b.length - 1] ^= 1
+    return new Response(b)
+  }
+  return new Response(b)
+}
+for (const ds of [undefined, DS]) {
+  global.DecompressionStream = ds
+  for (const key of Object.keys(chunks)) {
+    const data = await binary(key + '?v=' + hashes[key], true)
+    const packed = Buffer.concat(
+      chunks[key].map(([name, size]) => {
+        const bytes = fs.readFileSync(root + '/' + name)
+        assert.equal(bytes.length, size)
+        assert.equal(
+          'mesh/' + createHash('sha256').update(bytes).digest('hex').slice(0, 24) + '.bin',
+          name
+        )
+        return bytes.subarray(4)
+      })
+    )
+    assert.equal(createHash('sha256').update(packed).digest('hex').slice(0, 12), hashes[key])
+    // zstdDecompressSync was added after the minimum supported Node 22.14.
+    const original = zstd[key]
+      ? zlib.zstdDecompressSync?.(packed) ?? decompress(new Uint8Array(packed))
+      : zlib.gunzipSync(packed)
+    assert.equal(Buffer.compare(Buffer.from(data), original), 0, key)
+    if (zstd[key]) assert.equal(original.length, zstd[key])
+    if (!ds && key.endsWith('.geo.gz')) {
+      const { info, verts, faces } = await decode(key.split('/').pop().split('.')[0])
+      assert.equal(verts.length, 24 * info.vertices)
+      assert.equal(faces.length, info.indices)
+      vertices += info.vertices
+      triangles += info.indices / 3
+      assert(!faces.some((v) => v >= info.vertices), key + ' out-of-range face')
+      const floats = new Float32Array(verts.buffer)
+      for (let v = 0; v < info.vertices; v++) {
+        const idx = v * 6
+        assert(
+          Number.isFinite(floats[idx] + floats[idx + 1] + floats[idx + 2]),
+          key + ' invalid position'
+        )
+      }
+    }
+  }
+  console.log('matches', Object.keys(chunks).length, ds ? 'native' : 'JS')
+}
+assert.equal(retry, 2)
+console.log('Decoded', vertices, 'vertices and', triangles, 'triangles across all geometry packs')
+let loaded = 0
+global.Image = class {
+  set src(s) {
+    this.width = 120
+    this.height = 80
+    queueMicrotask(() => (loaded++ ? this.onload() : this.onerror()))
+  }
+}
+assert.equal((await decoded('test.webp')).height, 80)
+assert.equal(loaded, 2)
+console.log(
+  'requests',
+  attempts,
+  'truncated and same-size corrupt packets recovered and image retry passed'
+)

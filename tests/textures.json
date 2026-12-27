@@ -1,0 +1,66 @@
+{
+  "day.webp": [
+    4096,
+    1024
+  ],
+  "dayM.webp": [
+    2048,
+    512
+  ],
+  "dusk.webp": [
+    3584,
+    896
+  ],
+  "duskM.webp": [
+    1536,
+    384
+  ],
+  "looking-glass.webp": [
+    1920,
+    1920
+  ],
+  "madder2048.webp": [
+    2048,
+    2048
+  ],
+  "panels192.webp": [
+    192,
+    3072
+  ],
+  "panels384.webp": [
+    384,
+    6144
+  ],
+  "panels768.webp": [
+    768,
+    12288
+  ],
+  "prism.webp": [
+    960,
+    1152
+  ],
+  "squall.webp": [
+    3072,
+    768
+  ],
+  "stemShade.webp": [
+    1536,
+    1024
+  ],
+  "twilight.webp": [
+    3072,
+    768
+  ],
+  "twilightM.webp": [
+    1536,
+    384
+  ],
+  "weave256.webp": [
+    512,
+    256
+  ],
+  "weave512.webp": [
+    1024,
+    512
+  ]
+}

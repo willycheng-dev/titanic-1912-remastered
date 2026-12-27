@@ -1,0 +1,36 @@
+Titanic 1912 · The night sky over the North Atlantic
+
+At 41°43′57″ N, 49°56′49″ W around 05:18 GMT on 15 April 1912, the Moon was
+approximately 29° below the horizon and the Sun about 32° below it. The Moon
+would still be down 40 minutes on either side of the chosen time.
+
+We used 266° as a reference heading for the camera. The weather, ship's
+heading, exact time and mechanics of the breakup are uncertain. The sky
+brightness and underwater lighting were adjusted for legibility.
+
+The sky contains 5,529 stars and one planet. Stellar positions and proper
+motion from HYG 4.1 were projected back to the voyage, then transformed
+to apparent positions using PyEphem. Atmospheric refraction and the roll
+of the ship were omitted. Altitude and azimuth are in degrees, with azimuth
+measured eastwards from north.
+
+Polaris   40.733°  /    0.789°
+Spica     29.697°  /  217.317°
+Arcturus  62.337°  /  222.969°
+Antares   20.896°  /  167.090°
+Vega      55.203°  /   79.373°
+Altair    24.992°  /  101.182°
+Jupiter   23.444°  /  158.356°
+
+The catalogue and adapted star data are licensed under CC BY-SA 4.0.
+David Nash / Astronexus, HYG 4.1
+https://codeberg.org/astronexus/hyg
+https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The data in sky1912.json represents a selection of the original catalogue,
+with a planet added and all positions recalculated. Each row contains the
+aft, starboard and zenith components (divide by 32767), visual magnitude and
+B−V colour (divide by 100) and the HYG identifier. A negative ID denotes a
+planet. PyEphem 4.2.1 was used for astronomical calculations.
+https://rhodesmill.org/pyephem/

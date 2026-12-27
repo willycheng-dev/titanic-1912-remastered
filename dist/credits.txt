@@ -1,0 +1,135 @@
+鐵達尼號 1912 ｜ 北大西洋的最後航程
+
+全片 2 分 48 秒，分為 30 章。從白天的浪頭、黃昏的艙燈，到冰山旁的碎沫，使用同一艘三維船體逐格渲染。終章由 25 個鏡頭連成，水面的反光隨光源和浪形變化，船體入水後能看見折射、遮光與捲起的沉積物。為了讓觀眾看清輪廓，夜間雲隙、海浪與深海側光都做了戲劇化處理。
+
+電影共 4,032 格。網頁高畫質為 1,920 × 816，標準播放為 960 × 408。播放至下潛段落時，畫面右方的深度表會隨船身下降。自由探索使用 WebGL 2 即時繪製，完整保留原先的 44 個地點與時刻。
+
+The 168-second film contains 30 chapters and 4,032 frames. The 25-shot finale follows the collision through a 3,800-metre descent. Water, lighting and the breakup are cinematic interpretations. The player adds a depth gauge as the ship descends. The site plays at 1,920 × 816 or 960 × 408. Live exploration retains all 44 viewpoints in WebGL 2.
+
+Across the Soundings
+Original instrumental score made for the historical reconstruction of RMS Titanic.
+Running time 02:48.000 · 48 kHz stereo · AAC-LC
+《測深線》由法國號在海面奏出主題。大樓梯下，鋼琴和獨奏小提琴以圓舞曲回應。
+舷窗邊，四小節新寫的長笛、豎琴和弦樂將旋律帶入日落。船尾直立時法國號回歸。
+
+Music, arrangement and production
+The original orchestral score was rearranged for the 168-second cut. Eight bars
+of the horn call lead into eight bars of a waltz. A four-bar transition brings
+the theme back at sunset. Low strings take over at night. The horns return at
+01:49, then give way to piano and strings above the seabed.
+This arrangement uses no existing song melody or commercial recording.
+The instruments were performed with the following sample libraries, with
+individual articulations, tempo changes, room reflections and stereo placement.
+
+Sample credits
+“Salamander Grand Piano” by Alexander Holm, licensed under Creative Commons Attribution 3.0 (CC BY 3.0). Individual Yamaha C5 note samples were sourced from the Tone.js audio collection, decoded, tuned, resampled, filtered, reverberated and arranged into the original performance.
+https://github.com/Tonejs/audio/tree/master/salamander
+https://creativecommons.org/licenses/by/3.0/
+
+“VS Chamber Orchestra 2 Community Edition” (VSCO 2 CE) by Versilian Studios. Recorded by Sam Gossner and Simon Dalzell. Sample editing by Elan Hickler, Soundemote. CC0 1.0 public domain dedication. Individual samples were retuned, enveloped and mixed into this performance.
+https://github.com/sgossner/VSCO-2-CE
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Please retain the piano attribution, source and licence link with public releases of the soundtrack or film.
+
+斷裂與下沉
+
+船殼縱向長度採 269.10 公尺，兩段交界取半長 134.55 公尺。先折起再由相連的龍骨拖入深海，觸底時分開。鏡頭跨越約 3,800 公尺，片長與下沉速度依戲劇需要壓縮。本片沒有重現實際殘骸的分布，也無法據此推斷歷史上的斷裂角度或先後。
+https://www.archives.gov/publications/prologue/2012/spring/titanic.html
+https://www.titanicinquiry.org/BOTInq/BOTReport/botRepCollision.php
+https://commons.wikimedia.org/wiki/File:Titanic_side_plan_annotated_English.png
+https://commons.wikimedia.org/wiki/File:Titanic-Cobh-Harbour-1912.JPG
+
+天空與艙室
+
+本版的海上天光來自四組立體雲層。即時場景依視線讀取雲層的透光與散射量，再計算水面與船體反光。早期天空照明曾使用 Kloofendal 48d Partly Cloudy 與 Belfast Sunset。艙室木材、金屬、大理石、石膏、織物與皮革等素材來自 Poly Haven，依 CC0 1.0 使用。布面與艙室材質經裁切、縮放及重組，補入塗層、雕刻與使用痕跡。
+https://polyhaven.com/license
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/a/belfast_sunset_puresky
+https://polyhaven.com/a/teak_veneer
+https://polyhaven.com/a/rosewood_veneer_02
+https://polyhaven.com/a/rough_linen
+https://polyhaven.com/a/crepe_satin
+
+壁毯引用克里夫蘭藝術博物館藏品《五月節景象》的圖樣，另製皺褶、包邊與繫繩。法國，1723–1774 年，館藏號 1944.133。The Cleveland Museum of Art, The Elisabeth Severance Prentiss Collection，CC0 1.0。
+https://www.clevelandart.org/art/1944.133
+
+星空
+
+使用 David Nash 的 HYG v4.1 恆星資料計算當時當地的可見方位。轉換後的星表隨附於 review/sky1912.json，沿用 CC BY-SA 4.0，資料來源和推算假設詳見 review/almanac.txt。
+https://github.com/astronexus/HYG-Database
+https://creativecommons.org/licenses/by-sa/4.0/
+
+
+WebGL 2 · Three.js · meshoptimizer · fflate · fzstd
+字型與程式庫授權詳見 fonts/OFL.txt、three-license.txt 及以下各項。
+
+meshoptimizer · JavaScript reference decoder by Jasper St. Pierre
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+fflate 0.8.3
+https://github.com/101arrowz/fflate
+MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+fzstd v0.1.1 — https://www.npmjs.com/package/fzstd/v/0.1.1
+MIT License
+
+Copyright (c) 2020 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

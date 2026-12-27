@@ -1,0 +1,25 @@
+Across the Soundings
+Original instrumental score made for the historical reconstruction of RMS Titanic.
+Running time 02:48.000 · 48 kHz stereo · AAC-LC
+《測深線》由法國號在海面奏出主題。大樓梯下，鋼琴和獨奏小提琴以圓舞曲回應。
+舷窗邊，四小節新寫的長笛、豎琴和弦樂將旋律帶入日落。船尾直立時法國號回歸。
+
+Music, arrangement and production
+The original orchestral score was rearranged for the 168-second cut. Eight bars
+of the horn call lead into eight bars of a waltz. A four-bar transition brings
+the theme back at sunset. Low strings take over at night. The horns return at
+01:49, then give way to piano and strings above the seabed.
+This arrangement uses no existing song melody or commercial recording.
+The instruments were performed with the following sample libraries, with
+individual articulations, tempo changes, room reflections and stereo placement.
+
+Sample credits
+“Salamander Grand Piano” by Alexander Holm, licensed under Creative Commons Attribution 3.0 (CC BY 3.0). Individual Yamaha C5 note samples were sourced from the Tone.js audio collection, decoded, tuned, resampled, filtered, reverberated and arranged into the original performance.
+https://github.com/Tonejs/audio/tree/master/salamander
+https://creativecommons.org/licenses/by/3.0/
+
+“VS Chamber Orchestra 2 Community Edition” (VSCO 2 CE) by Versilian Studios. Recorded by Sam Gossner and Simon Dalzell. Sample editing by Elan Hickler, Soundemote. CC0 1.0 public domain dedication. Individual samples were retuned, enveloped and mixed into this performance.
+https://github.com/sgossner/VSCO-2-CE
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Please retain the piano attribution, source and licence link with public releases of the soundtrack or film.
