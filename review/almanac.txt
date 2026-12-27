@@ -1,0 +1,29 @@
+鐵達尼號｜1912 年首航   ·   北大西洋的星空
+
+沉船當夜，月亮在地平線下。以北緯 41°43′57″、西經 49°56′49″ 和 1912 年 4 月 15 日約 05:18 GMT 推算，月球高度約 -29.0°，太陽高度約 -31.9°。即使取前後 40 分鐘，月亮仍未升起。
+
+攝影時以 266° 為船首方位的參考。真實最後艏向、氣象、船上鐘錶的誤差和斷裂情形都有不確定性。光線、雲霧、海下的能見度與時間尺度是為了敘事設計的。畫面保留天光和冷色側光，讓觀眾看得清船體。
+
+星圖收錄 5,529 顆恆星，另有 1 顆行星。恆星以 HYG v4.1 的位置及空間速度回推，配合 PyEphem 的視位置變換。下表以角度列出地平高度和方位角，由北向東量起。
+
+Polaris   40.733°  /  0.789°
+Spica   29.697°  /  217.317°
+Arcturus   62.337°  /  222.969°
+Antares   20.896°  /  167.09°
+Vega   55.203°  /  79.373°
+Altair   24.992°  /  101.182°
+Jupiter   23.444°  /  158.356°
+
+星表改編與授權
+David Nash / Astronexus, HYG v4.1
+https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT
+https://codeberg.org/astronexus/hyg
+原始星表與此星圖資料皆採 Creative Commons Attribution-ShareAlike 4.0 International 授權。
+https://creativecommons.org/licenses/by-sa/4.0/
+
+下載星表資料   sky1912.json
+選星、加入行星、推算觀測方向，並以定點數儲存。每筆資料依序是指向船尾、右舷和天頂的三軸分量（除以 32767），視星等與 B−V 色指數（除以 100），以及 HYG 編號。負編號表示行星。可依上列授權自用、分享和改編此資料。
+
+星曆工具  PyEphem 4.2.1
+https://rhodesmill.org/pyephem/
+星圖按上述時間與約略位置重建。未計大氣折射及船身橫搖。
