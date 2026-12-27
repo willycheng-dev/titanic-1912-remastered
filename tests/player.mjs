@@ -249,6 +249,9 @@ global.fetch = async (url, opt = {}) => {
   return new Response(fs.readFileSync(base + '/' + part))
 }
 new Response('1')
+// Node's own fetch compiles its HTTP parser on first use. Let that finish
+// before hiding WebAssembly from the player.
+await new Promise((done) => setTimeout(done, 60))
 global.WebAssembly = undefined
 vm.runInThisContext(fs.readFileSync(base + '/app.js', 'utf8'), {
   filename: resolve(base, 'app.js'),

@@ -21,6 +21,9 @@ const { binary, decoded, decode } = await import(
 )
 const DS = global.DecompressionStream
 new Response('a')
+// Node's own fetch compiles its HTTP parser on first use. Let that finish
+// before hiding WebAssembly from the player.
+await new Promise((done) => setTimeout(done, 60))
 global.WebAssembly = undefined
 const root = process.argv[2] || 'dist'
 let retry = 0,
