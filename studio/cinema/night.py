@@ -226,8 +226,8 @@ def stage(i, C):
 
 def haze(n):
     """Soft puffs of spray: spheres that fade towards their rims."""
-    s = M('Mist'); f = s.n('ShaderNodeLayerWeight'); f.inputs[0].default_value = .5; a = s.math('MULTIPLY', s.math('POWER', s.math('SUBTRACT', 1., f.outputs['Facing']), 2.6), s.math('MULTIPLY', s.ramp(s.noise(.55, 6, rough=.7), (.3, (0,) * 3), (.75, (1,) * 3)), .16)); mix = s.n('ShaderNodeMixShader'); d = s.n('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (.8, .88, .93, 1); e = s.n('ShaderNodeEmission'); e.inputs[0].default_value = (.5, .7, .9, 1); e.inputs[1].default_value = .012; ad = s.n('ShaderNodeAddShader'); s.l(d.outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1])
-    s.l(a, mix.inputs[0]); s.l(s.n('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[1]); s.l(ad.outputs[0], mix.inputs[2]); s.l(mix.outputs[0], s.out.inputs[0]); ob = points('Mist', n, s.m, 0); ob.visible_shadow = False; sc.cycles.transparent_max_bounces = 40; return ob
+    s = M('Mist'); f = s.n('ShaderNodeLayerWeight'); f.inputs[0].default_value = .5; a = s.math('MULTIPLY', s.math('POWER', s.math('SUBTRACT', 1., f.outputs['Facing']), 1.9), s.math('MULTIPLY', s.ramp(s.noise(.4, 7, rough=.74), (.3, (0,) * 3), (.72, (1,) * 3)), .2)); mix = s.n('ShaderNodeMixShader'); d = s.n('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (.12, .14, .16, 1); e = s.n('ShaderNodeEmission'); e.inputs[0].default_value = (.52, .70, .9, 1); e.inputs[1].default_value = .05; ad = s.n('ShaderNodeAddShader'); s.l(d.outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1])
+    s.l(a, mix.inputs[0]); s.l(s.n('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[1]); s.l(ad.outputs[0], mix.inputs[2]); s.l(mix.outputs[0], s.out.inputs[0]); ob = points('Mist', n, s.m, 0); ob.visible_shadow = False; sc.cycles.transparent_max_bounces = 400; return ob
 
 def fountain(t0, t, at, n, seed, up, out, life):
     """n drops thrown up at t0 from `at`; those alive at t, else parked below the sea."""
@@ -254,7 +254,8 @@ def step(i, C, t, c):
         P.append(P2); Z.append(r2); put(S['spray'], np.vstack(P), np.concatenate(Z))
         H = np.full((700, 3), -500.); q_ = np.full(700, .1); src = ([(hx + 24, 0, 26., 182.0, 12.)] if t > 182.0 else []) + ([(float(tip[0]), float(tip[1]), 15., b, 6.)] if near else [])
         for w_, (x_, y_, up, b0, life) in enumerate(src):
-            g = np.random.default_rng(50 + w_); n = 350; age = t - b0 - g.random(n) ** 1.3 * life * .7; A = np.maximum(age, 0); L = 3.4; rise = up * (.2 + .5 * g.random(n)); P = np.column_stack([x_ + g.normal(0, 5, n) + g.normal(0, 3, n) * A, y_ + g.normal(0, 10, n) + g.normal(0, 3, n) * A, rise * (1 - np.exp(-A * .9)) - .9 * A * A + 1]); P[(age <= 0) | (age > L) | (P[:, 2] < -1)] = -500; H[w_ * 350:w_ * 350 + 350] = P; q_[w_ * 350:w_ * 350 + 350] = np.where((age > 0) & (age < L), 1.2 + 2.6 * np.sqrt(A) * np.clip((L - age) / 1.2, 0, 1), .01)
+            g = np.random.default_rng(50 + w_); n = 350; age = t - b0 - g.random(n) ** 1.3 * life * .7; A = np.maximum(age, 0); L = 3.4; rise = up * (.08 + .85 * g.random(n) ** 2.2); P = np.column_stack([x_ + g.normal(0, 6, n) + g.normal(0, 4.5, n) * A, y_ + g.normal(0, 10, n) + g.normal(0, 3, n) * A, rise * (1 - np.exp(-A * .9)) - .9 * A * A + 1]); P[(age <= 0) | (age > L) | (P[:, 2] < -1)] = -500; r_ = np.where((age > 0) & (age < L), 1.2 + 2.6 * np.sqrt(A) * np.clip((L - age) / 1.2, 0, 1), .01); P[:, 1] = np.where(P[:, 1] < 0, -1, 1) * np.maximum(np.abs(P[:, 1]), 14.6 + r_ * (1 + .5 * g.random(n)))  # clear of the plating, or the hull would cut the puffs into discs
+            H[w_ * 350:w_ * 350 + 350] = P; q_[w_ * 350:w_ * 350 + 350] = r_
         put(S['mist'], H, np.maximum(q_, .01))
         if 'arc' in S:
             f = 0. if not 182.3 < t < 187.5 else max(0, math.sin(t * 47) * math.sin(t * 19.7) + .25 + .5 * math.sin(t * 7.1)) * math.exp(-(t - 182.3) * .35); S['arc'].data.energy = 9e4 * f; S['arc'].location = m[1] @ Vector((-1.5, -3, 6))

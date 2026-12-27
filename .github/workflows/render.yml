@@ -23,10 +23,10 @@ jobs:
       - run: gh release view render-work || gh release create render-work --prerelease --latest=false --target "$GITHUB_SHA" --title "Render work" --notes "Temporary pieces of the films. Removed when they are finished."
       - run: npm ci && pip install -q numpy pillow
       - run: mkdir work && node studio/cinema/ship.mjs work && node studio/cinema/night.mjs work && python studio/cinema/surfaces.py work .
+      - id: plan
+        run: echo "machines=$(python studio/cinema/plan.py matrix work)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: scene, path: work, retention-days: 3, compression-level: 3 }
-      - id: plan
-        run: echo "machines=$(python studio/cinema/plan.py matrix)" >> "$GITHUB_OUTPUT"
   render:
     needs: plan
     runs-on: ubuntu-latest

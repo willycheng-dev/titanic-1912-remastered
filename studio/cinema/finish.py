@@ -1,6 +1,6 @@
 """Finish one shot, or join the finished shots into a film.
 
-  python finish.py shot <film> <shot> <pieces> <out> [tag]   steady the noise, grade, set the captions
+  python finish.py shot <film> <shot> <pieces> <out>        steady the noise, grade, set the captions
   python finish.py cards <film> <out>                        the end card
   python finish.py join <film> <out> <sound.wav> <file.mp4> [crf] [preset] [width]
 
@@ -67,20 +67,23 @@ def steady(files, w, h, radius=2):
 def look(film, shot):
     s = next(s for s in F.shots(film) if s[0] == shot); i = s[1]
     if i in F.IN or 5 <= i <= 26: return dict(gain=(1.075, 1.0, .985), curve=.16, bloom=.20, edge=.20)
+    if i == 43: return dict(gain=(1.03, 1.0, .95), curve=.22, bloom=.30, edge=.26, colour=.74)
     if i >= 37 or i == 31: return dict(gain=(1.0, 1.0, 1.0), curve=.22, bloom=.30, edge=.26)
     if i >= 29: return dict(gain=(1.02, 1.0, 1.0), curve=.14, bloom=.42, edge=.22)
     return dict(gain=(.985, 1.0, 1.015), curve=.18, bloom=.12, edge=.14)
 def grade(a, L, edge, rng):
-    a = a * np.array(L['gain'], np.float32); h, w = a.shape[:2]; q = cv2.resize(a, (w // 4, h // 4), interpolation=cv2.INTER_AREA); hot = np.maximum(q - .72, 0) * 1.6; glow = cv2.GaussianBlur(hot, (0, 0), 5) * .6 + cv2.GaussianBlur(hot, (0, 0), 22) * .8; glow = cv2.resize(glow, (w, h), interpolation=cv2.INTER_CUBIC); a = np.clip(a, 0, 1); a = 1 - (1 - a) * (1 - np.clip(glow * L['bloom'], 0, 1)); a += L['curve'] * (a * a * (3 - 2 * a) - a); y = a.mean(2, keepdims=True); a = y + (a - y) * 1.05; a *= edge
+    a = a * np.array(L['gain'], np.float32); h, w = a.shape[:2]; q = cv2.resize(a, (w // 4, h // 4), interpolation=cv2.INTER_AREA); hot = np.maximum(q - .72, 0) * 1.6; glow = cv2.GaussianBlur(hot, (0, 0), 5) * .6 + cv2.GaussianBlur(hot, (0, 0), 22) * .8; glow = cv2.resize(glow, (w, h), interpolation=cv2.INTER_CUBIC); a = np.clip(a, 0, 1); a = 1 - (1 - a) * (1 - np.clip(glow * L['bloom'], 0, 1)); a += L['curve'] * (a * a * (3 - 2 * a) - a); y = a.mean(2, keepdims=True); a = y + (a - y) * L.get('colour', 1.05); a *= edge
     n = rng.standard_normal((h, w), np.float32); n = cv2.GaussianBlur(n, (0, 0), .6)[..., None]; a += n * .009 * (.35 + np.sqrt(np.clip(y, 0, 1)) * (1 - .55 * y)); return a
 def vignette(w, h, k): y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j].astype(np.float32); r = np.sqrt((x * x + y * y) / 2); return (1 - k * np.clip((r - .35) / .65, 0, 1) ** 2)[..., None]
 def ease(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 
-def pieces(folder, film, shot, tag, step=1): return sorted(glob.glob(f'{folder}/{tag}-{film}-{shot}-*-{step}.mkv'), key=lambda f: int(f.split('-')[-3]))
+def pieces(folder, film, shot, step=1):
+    """The newest tag rendered for this shot."""
+    f = glob.glob(f'{folder}/*-{film}-{shot}-*-{step}.mkv'); tag = max((os.path.basename(x).split('-')[0] for x in f), default=''); return sorted((x for x in f if os.path.basename(x).startswith(tag + '-')), key=lambda x: int(x.split('-')[-3]))
 if __name__ == '__main__':
     job, film = sys.argv[1:3]; w, h = SIZE[film]
     if job == 'shot':
-        shot, folder, out = sys.argv[3:6]; tag = sys.argv[6] if len(sys.argv) > 6 else 'v1'; need = F.frames(next(s for s in F.shots(film) if s[0] == shot)); files = pieces(folder, film, shot, tag); L = look(film, shot); edge = vignette(w, h, L['edge']); caps = captions(film, shot); fi, fo = IN_[film].get(shot, 0), OUT_[film].get(shot, 0); rng = np.random.default_rng(sum(map(ord, film + shot))); p = writer(f'{out}/{film}-{shot}.mkv.part.mkv', w, h); n = 0
+        shot, folder, out = sys.argv[3:6]; need = F.frames(next(s for s in F.shots(film) if s[0] == shot)); files = pieces(folder, film, shot); L = look(film, shot); edge = vignette(w, h, L['edge']); caps = captions(film, shot); fi, fo = IN_[film].get(shot, 0), OUT_[film].get(shot, 0); rng = np.random.default_rng(sum(map(ord, film + shot))); p = writer(f'{out}/{film}-{shot}.mkv.part.mkv', w, h); n = 0
         for a in steady(files, w, h):
             t = n / 60; a = grade(a, L, edge, rng); v = (ease((t + .017) / fi) if fi else 1) * (ease((need / 60 - t - .017) / fo) if fo else 1); a = a * v
             for (rgb, alpha), t0, t1 in caps:
