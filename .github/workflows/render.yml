@@ -1,0 +1,45 @@
+name: Render
+on:
+  push:
+    branches: [render]
+permissions:
+  contents: write
+concurrency: render
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      machines: ${{ steps.plan.outputs.machines }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: gh release view render-work || gh release create render-work --prerelease --latest=false --target "$GITHUB_SHA" --title "Render work" --notes "Temporary pieces of the films. Removed when they are finished."
+      - run: npm ci && pip install -q numpy pillow
+      - run: mkdir work && node studio/cinema/ship.mjs work && node studio/cinema/night.mjs work && python studio/cinema/surfaces.py work .
+      - uses: actions/upload-artifact@v4
+        with: { name: scene, path: work, retention-days: 3, compression-level: 3 }
+      - id: plan
+        run: echo "machines=$(python studio/cinema/plan.py matrix)" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(needs.plan.outputs.machines) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: sudo apt-get update -q && sudo apt-get install -qy ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 && pip install -q bpy==5.3.1 numpy
+      - uses: actions/download-artifact@v4
+        with: { name: scene, path: work }
+      - run: nproc; lscpu | grep 'Model name'; python studio/cinema/plan.py run ${{ matrix.machine }} "$PWD/work" 2>&1 | grep -v 'WARNING\|^$\|Saved\|Deprec'
