@@ -38,5 +38,5 @@ jobs:
           if [ "$tree" = "$(git rev-parse FETCH_HEAD^{tree})" ]; then echo "Site is current"; exit 0; fi
           commit=$(git commit-tree "$tree" -p FETCH_HEAD -m "Publish the site from ${GITHUB_SHA::7}")
           git push origin "$commit:refs/heads/gh-pages"
-          # A push made with the workflow's own token does not start a Pages build.
+          # Usually the push starts a build too. GitHub cancels the duplicate.
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
