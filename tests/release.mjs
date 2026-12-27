@@ -67,7 +67,7 @@ for (const entry of ['index.html', 'en.html']) {
   }
   const cues = [...d.querySelectorAll('[data-cue]')].map((b) => Number(b.dataset.cue))
   assert.deepEqual(cues, [0, 19.4, 56, 109.1])
-  for (const range of d.querySelectorAll('input[type=range]')) assert.equal(range.max, '168')
+  for (const range of d.querySelectorAll('#time, #scoreTime')) assert.equal(range.max, '168')
   for (const key of ['#scorePlayer h2', '#notes h3[lang=en]'])
     assert(
       checked('credits.txt')
