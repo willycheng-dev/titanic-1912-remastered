@@ -41,7 +41,7 @@ def captions(film, shot):
     P = {'a0': [('一九一二年四月', 'APRIL 1912')], 'a1': [('當代最大的郵輪', 'THE LARGEST SHIP AFLOAT')], 'b1': [('走進她的輝煌', 'STEP INSIDE')], 'c0': [('駛向最後的夕陽', 'HER LAST SUNSET')], 'c1': [('四月十四日 深夜', '14 APRIL · 11:40 P.M.')], 'd0': [('兩小時四十分', 'TWO HOURS, FORTY MINUTES')], 'e1': [('三千八百公尺之下', '3,800 METRES DOWN')]}
     return [(plate(film, [(z, 'tc', 62, 500, 12, IVORY, 0), (e, 'cinzel', 27, 500, 7, GOLD, 62)], (w / 2, 1500), 'm'), .35, F.frames(next(s for s in F.shots(film) if s[0] == shot)) / 60 - .25) for z, e in P.get(shot, [])]
 
-def writer(path, w, h, crf=8): return subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr48le', '-s', f'{w}x{h}', '-r', '60', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-g', '60', '-pix_fmt', 'yuv420p10le', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', path], stdin=subprocess.PIPE)
+def writer(path, w, h, crf=8, fps=60): return subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr48le', '-s', f'{w}x{h}', '-r', str(fps), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-g', '60', '-pix_fmt', 'yuv420p10le', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', path], stdin=subprocess.PIPE)
 def reader(files, w, h):
     for f in files:
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-vf', 'scale=in_color_matrix=bt709:flags=accurate_rnd+full_chroma_int', '-f', 'rawvideo', '-pix_fmt', 'bgr48le', '-'], stdout=subprocess.PIPE)
@@ -78,19 +78,46 @@ def grade(a, L, edge, rng):
 def vignette(w, h, k): y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j].astype(np.float32); r = np.sqrt((x * x + y * y) / 2); return (1 - k * np.clip((r - .35) / .65, 0, 1) ** 2)[..., None]
 def ease(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 
+# The site's film: the same pictures without captions, 1920 x 816 at 24 frames a second, on its own clock.
+def site_times(i):
+    t = 0.
+    for k, (j, d) in enumerate(F.OLD):
+        if j == i: return [(n / 24 - t) * 60 for n in range(round(t * 24), round((t + d) * 24))]
+        t += d
+    return []
+class Site:
+    def __init__(self, path, i, need): self.times = [min(max(x, 0), need - 1) for x in site_times(i)]; self.p = writer(path, 1920, 816, fps=24) if self.times else None; self.last = None; self.k = 0; self.flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
+    def add(self, n, a):
+        if not self.p: return
+        a = a[132:948]; b = self.last; h, w = a.shape[:2]
+        while self.k < len(self.times) and self.times[self.k] <= n + 1e-3:
+            u = self.times[self.k] - (n - 1); self.k += 1
+            if u > .999 or b is None: out = a
+            else:
+                g = [small((np.clip(x, 0, 1) * 65535).astype(np.uint16)) for x in (b, a)]; f = cv2.resize(self.flow.calc(*g, None), (w, h)) * 2; gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); fx, fy = f[..., 0], f[..., 1]
+                out = (1 - u) * cv2.remap(b.astype(np.float32), gx - u * fx, gy - u * fy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE) + u * cv2.remap(a.astype(np.float32), gx + (1 - u) * fx, gy + (1 - u) * fy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+            self.p.stdin.write((np.clip(out, 0, 1) * 65535 + .5).astype(np.uint16).tobytes())
+        self.last = a
+    def close(self):
+        if self.p: self.p.stdin.close(); self.p.wait(); assert self.k == len(self.times), 'site film'
+
 def pieces(folder, film, shot, step=1):
     """The newest tag rendered for this shot."""
     f = glob.glob(f'{folder}/*-{film}-{shot}-*-{step}.mkv'); tag = max((os.path.basename(x).split('-')[0] for x in f), default=''); return sorted((x for x in f if os.path.basename(x).startswith(tag + '-')), key=lambda x: int(x.split('-')[-3]))
 if __name__ == '__main__':
     job, film = sys.argv[1:3]; w, h = SIZE[film]
     if job == 'shot':
-        shot, folder, out = sys.argv[3:6]; need = F.frames(next(s for s in F.shots(film) if s[0] == shot)); files = pieces(folder, film, shot); L = look(film, shot); edge = vignette(w, h, L['edge']); caps = captions(film, shot); fi, fo = IN_[film].get(shot, 0), OUT_[film].get(shot, 0); rng = np.random.default_rng(sum(map(ord, film + shot))); p = writer(f'{out}/{film}-{shot}.mkv.part.mkv', w, h); n = 0
+        shot, folder, out = sys.argv[3:6]; need = F.frames(next(s for s in F.shots(film) if s[0] == shot)); files = pieces(folder, film, shot); L = look(film, shot); edge = vignette(w, h, L['edge']); caps = captions(film, shot); fi, fo = IN_[film].get(shot, 0), OUT_[film].get(shot, 0); rng = np.random.default_rng(sum(map(ord, film + shot))); p = writer(f'{out}/{film}-{shot}.mkv.part.mkv', w, h); n = 0; need = int(os.environ.get('LIMIT', need)); site = Site(f'{out}/site-{shot}.mkv', int(shot[1:]), need) if film == 'tour' else None
         for a in steady(files, w, h):
             t = n / 60; a = grade(a, L, edge, rng); v = (ease((t + .017) / fi) if fi else 1) * (ease((need / 60 - t - .017) / fo) if fo else 1); a = a * v
+            if site:
+                site.add(n, a)
+                if n == need // 2: cv2.imwrite(f'{out}/still-{shot}.png', (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
             for (rgb, alpha), t0, t1 in caps:
                 k = ease((t - t0) / .7) * ease((t1 - t) / .6)
                 if k > 0: a = a * (1 - alpha * k) + rgb * alpha * k
             p.stdin.write((np.clip(a, 0, 1) * 65535 + .5).astype(np.uint16).tobytes()); n += 1
+        if site: site.close()
         p.stdin.close(); p.wait(); assert n == need, f'{shot}: {n} frames, not {need}'; os.replace(f'{out}/{film}-{shot}.mkv.part.mkv', f'{out}/{film}-{shot}.mkv'); print(film, shot, n)
     elif job == 'all':
         # On hosted runners: this machine's share of the shots, from the release and back to it. Four at a time.
@@ -101,7 +128,7 @@ if __name__ == '__main__':
         bad = 0
         for name, p in jobs:
             if p.wait(): bad += 1; continue
-            os.rename(f'cut/{film}-{name}.mkv', f'cut-{film}-{name}.mkv'); subprocess.run(['gh', 'release', 'upload', 'render-work', f'cut-{film}-{name}.mkv', '--clobber'], check=True)
+            os.rename(f'cut/{film}-{name}.mkv', f'cut-{film}-{name}.mkv'); more = [f for f in (f'cut/site-{name}.mkv', f'cut/still-{name}.png') if os.path.exists(f)]; subprocess.run(['gh', 'release', 'upload', 'render-work', *more, f'cut-{film}-{name}.mkv', '--clobber'], check=True)
         sys.exit(bad)
     elif job == 'cards':
         out = sys.argv[3]; big = film == 'promo'; m = h * (.45 if big else .46)
