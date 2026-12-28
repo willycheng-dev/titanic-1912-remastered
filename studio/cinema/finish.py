@@ -1,12 +1,13 @@
 """Finish one shot, or join the finished shots into a film.
 
   python finish.py shot <film> <shot> <pieces> <out>        steady the noise, grade, set the captions
+  python finish.py all <film> <machine> <machines>            the same, on hosted runners
   python finish.py cards <film> <out>                        the end card
   python finish.py join <film> <out> <sound.wav> <file.mp4> [crf] [preset] [width]
 
 Needs numpy, opencv-python-headless, pillow, ffmpeg and FONTS (Noto Serif TC, Cinzel).
 """
-import glob, math, os, re, subprocess, sys
+import glob, json, math, os, re, subprocess, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import film as F
@@ -28,7 +29,7 @@ def plate(film, lines, at, anchor, rule=None):
     w, h = SIZE[film]; k = 2; im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); x, y = at
     for text, name, size, weight, gap, colour, down in lines: y += down; spaced(d, x, y, text, font(name, size, weight), gap, colour, anchor)
     if rule: d.rectangle(rule, fill=(222, 190, 128, 255))
-    a = np.asarray(im).astype(np.float32) / 255; alpha = a[..., 3:]; shade = cv2.GaussianBlur(alpha, (0, 0), 9)[..., None] * .75; total = alpha + shade * (1 - alpha); rgb = a[..., :3] * alpha / np.maximum(total, 1e-4); return rgb[..., ::-1].copy(), total
+    a = np.asarray(im).astype(np.float32) / 255; alpha = a[..., 3:]; broad = cv2.GaussianBlur(cv2.resize(alpha, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), 15); shade = 1 - (1 - np.minimum(cv2.GaussianBlur(alpha, (0, 0), 7) * 1.3, .8)) * (1 - np.minimum(cv2.resize(broad, (w, h)) * 3.4, .5)); shade = shade[..., None]; total = alpha + shade * (1 - alpha); rgb = a[..., :3] * alpha / np.maximum(total, 1e-4); return rgb[..., ::-1].copy(), total
 IVORY, GOLD = (246, 240, 226, 255), (222, 190, 128, 255)
 def captions(film, shot):
     w, h = SIZE[film]
@@ -91,6 +92,17 @@ if __name__ == '__main__':
                 if k > 0: a = a * (1 - alpha * k) + rgb * alpha * k
             p.stdin.write((np.clip(a, 0, 1) * 65535 + .5).astype(np.uint16).tobytes()); n += 1
         p.stdin.close(); p.wait(); assert n == need, f'{shot}: {n} frames, not {need}'; os.replace(f'{out}/{film}-{shot}.mkv.part.mkv', f'{out}/{film}-{shot}.mkv'); print(film, shot, n)
+    elif job == 'all':
+        # On hosted runners: this machine's share of the shots, from the release and back to it. Four at a time.
+        m, n = map(int, sys.argv[3:5]); os.makedirs('pieces', exist_ok=True); os.makedirs('cut', exist_ok=True); names = json.loads(subprocess.check_output(['gh', 'release', 'view', 'render-work', '--json', 'assets', '-q', '[.assets[].name]'])); todo = sorted(F.shots(film), key=lambda s: -F.frames(s))[m::n]; jobs = []
+        for s in todo:
+            if f'cut-{film}-{s[0]}.mkv' in names: continue
+            subprocess.run(['gh', 'release', 'download', 'render-work', '-D', 'pieces', '--skip-existing', '-p', f'v*-{film}-{s[0]}-*'], check=True); jobs.append((s[0], subprocess.Popen([sys.executable, __file__, 'shot', film, s[0], 'pieces', 'cut'])))
+        bad = 0
+        for name, p in jobs:
+            if p.wait(): bad += 1; continue
+            os.rename(f'cut/{film}-{name}.mkv', f'cut-{film}-{name}.mkv'); subprocess.run(['gh', 'release', 'upload', 'render-work', f'cut-{film}-{name}.mkv', '--clobber'], check=True)
+        sys.exit(bad)
     elif job == 'cards':
         out = sys.argv[3]; big = film == 'promo'; m = h * (.45 if big else .46)
         rgb, alpha = plate(film, [('TITANIC', 'cinzel', 122 if big else 132, 500, 26 if big else 38, IVORY, 0), ('1912', 'cinzel', 46, 400, 26, GOLD, 92), ('線上走進她的每一個房間' if big else '一段航程，一千五百個未竟的人生', 'tc', 38 if big else 32, 400, 9, IVORY, 128), ('willycheng-dev.github.io/titanic-1912-remastered', 'cinzel' if 0 else 'tc', 27, 400, 1.5, GOLD, 78)], (w / 2, m), 'm'); p = writer(f'{out}/{film}-zz.mkv', w, h)

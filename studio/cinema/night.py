@@ -156,7 +156,7 @@ def pose(t):
 
     for body, x in zip(S['bodies'], m):
         for ob in body: ob.matrix_world = (x @ S['rest']) if body is not S['bodies'][6] else x
-    q = i[0]; on = 1. if q < 28.8 else (0. if q > 30.6 else (.75 if math.sin(q * 41) * math.sin(q * 17.3) > -.1 else .06))
+    q = i[0]; on = float(np.interp(q, [28.8, 29.0, 29.25, 29.7, 29.95, 30.6], [1., .3, .8, .12, .4, 0.]))  # two slow dips, never a strobe
     for v in S.get('power', []): v.default_value = on * (.82 if q < 10 else .7)
     for ob in S.get('ribs', []): ob.hide_render = bool(q < 28.9)
     if 'ocean' in R.ROOM: R.ROOM['clock'].default_value = t; R.ROOM['ocean'].time = t * .8; bpy.context.view_layer.update(); R.spread(R.ROOM['sea'])
@@ -258,7 +258,7 @@ def step(i, C, t, c):
             H[w_ * 350:w_ * 350 + 350] = P; q_[w_ * 350:w_ * 350 + 350] = r_
         put(S['mist'], H, np.maximum(q_, .01))
         if 'arc' in S:
-            f = 0. if not 182.3 < t < 187.5 else max(0, math.sin(t * 47) * math.sin(t * 19.7) + .25 + .5 * math.sin(t * 7.1)) * math.exp(-(t - 182.3) * .35); S['arc'].data.energy = 9e4 * f; S['arc'].location = m[1] @ Vector((-1.5, -3, 6))
+            f = 0. if not 182.3 < t < 187.5 else sum(a * min(1, max(0, t - b) / .08) * math.exp(-max(0, t - b) / .4) for b, a in ((182.4, 1.), (183.7, .8), (185.1, .55), (186.3, .25))); S['arc'].data.energy = 9e4 * f; S['arc'].location = m[1] @ Vector((-1.5, -3, 6))
         S['churn'].default_value = {32: .8, 33: 1.05, 34: 1.5, 35: 1.5, 36: 1.4}.get(i, .75)
     if 'snow' in S:
         g = np.random.default_rng(77); box = np.array([70, 70, 46.]); w = g.random((2600, 3)) * box + [t * .15, t * .05, -t * .12]; w = (w - p) % box - box / 2 + p; near = np.linalg.norm(w - p, axis=1); r = .006 + .02 * g.random(2600) ** 3; r[near < 3] = .0005; put(S['snow'], w, r)
