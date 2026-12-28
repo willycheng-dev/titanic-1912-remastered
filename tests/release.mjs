@@ -144,12 +144,17 @@ if (readdirSync(dir).includes('finale.json')) {
   assert.equal(hash(local), hd.flat)
   console.log('Verified full-length HD, streamed and local formats, audio sample', Math.round(hd.origin * 48000))
 }
+const trailer = checked('trailer.html').toString()
+for (const name of readdirSync(join(dir, 'films'))) checked('films/' + name)
+for (const [, name] of trailer.matchAll(/(?:src|poster|content)="(?:https:[^"]*remastered\/)?(films\/[^"]+)"/g))
+  assert(seen.has(name), 'Trailer page needs ' + name)
 for (const name of readdirSync(dir, { recursive: true })) {
   const stat = lstatSync(join(dir, name))
   assert(!stat.isSymbolicLink(), name)
   if (stat.isDirectory()) continue
   assert(seen.has(name.split('\\').join('/')), 'Unused file: ' + name)
-  assert(stat.size > 0 && stat.size < 25 * 1024 * 1024, name)
+  // The films are single files. GitHub refuses anything over 100 MB.
+  assert(stat.size > 0 && stat.size < (/^films.\w+\.mp4$/.test(name) ? 95 : 25) * 1024 * 1024, name)
 }
 console.log(
   'Verified both pages, links, names, texture keys, star catalogue and both media layouts. Files:',

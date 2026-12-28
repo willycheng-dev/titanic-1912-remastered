@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <link rel="preload" href="fonts/serif.ttf?v=1870dc6f3add" as="font" type="font/ttf" crossorigin>
 <title>鐵達尼號 1912 ｜ 北大西洋的最後航程</title>
-<link rel="stylesheet" href="style.css?v=79b8b95e45dd">
+<link rel="stylesheet" href="style.css?v=419345967c93">
 </head>
 <body>
 <noscript><div class="nojs">播放影片與 3D 探索需要 JavaScript。請先在瀏覽器中開啟 JavaScript，再重新載入此頁。</div></noscript>
@@ -59,7 +59,7 @@
 </div>
 <div id="styles" hidden><span>畫風</span><div role="group" aria-label="畫風"></div></div>
 </div>
-<section class="rail"><div class="head"><h2>航程章節</h2><div class="line"></div><button id="prologueStart">藍圖序幕 <span>00:12</span></button><button id="cabinetStart">船橋儀器</button><button id="all" aria-haspopup="dialog" aria-controls="list">全部章節 <svg><use href="#library"/></svg></button></div>
+<section class="rail"><div class="head"><h2>航程章節</h2><div class="line"></div><button id="theatreStart">直式宣傳片 <span>01:21</span></button><button id="prologueStart">藍圖序幕 <span>00:12</span></button><button id="cabinetStart">船橋儀器</button><button id="all" aria-haspopup="dialog" aria-controls="list">全部章節 <svg><use href="#library"/></svg></button></div>
 <div id="highlights"></div></section>
 </main>
 <section id="player" hidden aria-label="鐵達尼號 3D 放映室" tabindex="-1">
@@ -107,9 +107,12 @@
 <h3 lang="en">Across the Soundings</h3><p>〈測深線〉為這趟航程而作。海上傳來法國號的呼喚，鋼琴與小提琴在穹頂下跳起圓舞曲。穿過舷窗的光漸暗，低音弦樂接過旋律，直到船尾直立，管弦樂團再一次奏出開場的主題。</p>
 <a href="score.m4a?v=6312983c2fc4" download="Across the Soundings - Titanic 1912.m4a">下載配樂</a>　<a href="credits.txt?v=2d4aa069c7f2" target="_blank" rel="noopener">製作與授權</a>　<a href="review/almanac.txt" target="_blank" rel="noopener">航海星圖</a></article></dialog>
 <dialog id="prologue" aria-label="藍圖序幕"><video id="prologueReel" src="prologue.mp4?v=620409282e72" preload="none" playsinline aria-label="白線在藍圖上描出鐵達尼號，船身轉向，海水漫上圖紙"></video><button id="prologueSkip">直接看影片</button></dialog>
+<dialog id="theatre" aria-labelledby="theatreLabel"><header><h2 id="theatreLabel">直式宣傳片</h2><button class="exit" aria-label="關閉"><svg><use href="#close"/></svg></button></header>
+<div id="bill" role="group" aria-label="直式宣傳片"><button data-src="films/promo.mp4?v=de4ac2b10018" data-poster="films/promo.jpg?v=36ec8a44de5d" data-master="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4">直式宣傳片</button><a href="trailer.html">分享宣傳片</a></div>
+<video id="theatreReel" controls playsinline preload="none" aria-label="直式宣傳片"></video><div id="scenes" role="group" aria-label="航程章節"></div></dialog>
 <dialog id="cabinet" aria-labelledby="cabinetLabel"><canvas id="plinth" role="img" aria-label="目前選取的儀器 3D 模型，可拖曳旋轉"></canvas>
 <header><h2 id="cabinetLabel">船橋儀器</h2><button class="exit" aria-label="關閉"><svg><use href="#close"/></svg></button></header>
 <div id="exhibits" role="group" aria-label="船橋儀器"></div>
 <section id="exhibit"><h3></h3><p></p><a target="_blank" rel="noopener"></a><div id="controls"></div><output id="readout"></output><small>依當年常見形制製作的示意模型，並非實物測繪。傳令鐘錶盤簡化為九格。</small></section></dialog>
 <audio id="music" preload="metadata" data-src="score.m4a?v=6312983c2fc4"></audio>
-<script type="module" src="app.js?v=6b0ec7b62693"></script></body></html>
+<script type="module" src="app.js?v=f3f3505275df"></script></body></html>

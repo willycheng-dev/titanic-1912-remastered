@@ -30,11 +30,11 @@ function follow() {
 }
 function put(tab) {
   for (const t of tabs) t.setAttribute('aria-pressed', String(t === tab))
-  scenes.hidden = tab !== tabs[0]
+  scenes.hidden = !tab.dataset.src.includes('tour')
   hall.classList.toggle('tall', scenes.hidden)
   reel.poster = tab.dataset.poster
   reel.src = tab.dataset.src
-  $('master').href = tab.dataset.master
+  if ($('master')) $('master').href = tab.dataset.master
   reel.play().catch(() => {})
 }
 for (const t of tabs) t.onclick = () => put(t)

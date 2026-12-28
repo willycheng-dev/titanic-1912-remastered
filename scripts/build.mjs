@@ -98,7 +98,11 @@ for (const [lang, page] of [
   const { english, ...base } = edition
   const { about: musicNotes, ...album } = lang === 'en' ? { ...base, ...english } : base
   const fields = { ...text, ...album, musicNotes }
+  // Until the tour is rendered the screen shows the trailer alone.
+  const toured = existsSync(join(dest, 'films/tour.mp4'))
+  if (!toured) Object.assign(fields, { theatre: fields.promoFilm, theatreTime: '01:21' })
   const html = read('src/index.html')
+    .replace(/<button data-src="films\/tour[^]*?<\/button>|<a id="master"[^]*?<\/a>/g, (x) => (toured ? x : ''))
     .replace(/{{(\w+)}}/g, (_, key) => {
       if (!(key in fields)) throw Error('Unfilled programme field ' + key)
       return esc(fields[key]).replace('MB_SIZE', Math.ceil(film.size / 1e6))
@@ -109,6 +113,7 @@ for (const [lang, page] of [
     )
   save(page, html)
 }
+save('trailer.html', read('src/trailer.html').replaceAll('{{site}}', 'https://willycheng-dev.github.io/titanic-1912-remastered/'))
 console.log(
   'Built',
   relative(root, dest),

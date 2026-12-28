@@ -2259,7 +2259,8 @@ html[lang='en'] #title b {
 #theatre header { background: none; border: 0; padding: max(14px, env(safe-area-inset-top)) var(--edge) 0 }
 #bill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--edge) }
 #bill button, #bill a { min-height: 40px; display: inline-flex; align-items: center; padding: 4px 14px; font-size: .875rem; border: var(--fine); border-radius: 5px }
-#bill a { margin-left: auto; border-color: transparent }
+#bill a { border-color: transparent }
+#bill a:first-of-type { margin-left: auto }
 #bill button[aria-pressed='true'] { color: #0b1a26; background: var(--gold); border-color: var(--gold) }
 #theatreReel { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000 }
 #scenes { display: flex; gap: 10px; overflow-x: auto; position: relative; padding: 12px var(--edge) max(14px, env(safe-area-inset-bottom)) }
