@@ -8,7 +8,7 @@ from pathlib import Path
 import json
 import subprocess
 
-from rescore import (VIDEO_SCALE, box, children, duration, encode, get, load, numbers,
+from rescore import (LENGTH, VIDEO_SCALE, box, children, duration, encode, get, load, numbers,
                      pack_media, probe, read_film, require, track_header, u32)
 
 TICK = VIDEO_SCALE // 24
@@ -49,7 +49,7 @@ def splice(root, manifest, frames, first, count, grade):
     inside = [p for p in video if first * TICK <= p['pts'] < last * TICK]
     keys = [p['pts'] // TICK for p in inside if 'K' in p['flags']]
     require(len(inside) == count and keys[0] == first, 'The shot must start on a keyframe')
-    require(any(p['pts'] == last * TICK and 'K' in p['flags'] for p in video), 'The shot must end at a keyframe')
+    require(last == 24 * LENGTH or any(p['pts'] == last * TICK and 'K' in p['flags'] for p in video), 'The shot must end at a keyframe')
     clip = shoot(frames, first, manifest, info, keys, grade)
     new = [p for p in probe(clip)['packets'] if p['stream_index'] == 0]
     require(len(new) == count, f'Expected {count} pictures, found {len(new)}')
