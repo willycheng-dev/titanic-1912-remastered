@@ -20,7 +20,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - run: gh release view render-work || gh release create render-work --prerelease --latest=false --target "$GITHUB_SHA" --title "Render work" --notes "Temporary pieces of the films. Removed when they are finished."
+      - run: for r in render-work render-work-2; do gh release view $r || gh release create $r --prerelease --latest=false --target "$GITHUB_SHA" --title "Render work" --notes "Temporary pieces of the films. Removed when they are finished."; done
       - run: npm ci && pip install -q numpy pillow
       - run: mkdir work && node studio/cinema/ship.mjs work && node studio/cinema/night.mjs work && python studio/cinema/surfaces.py work .
       - id: plan
@@ -49,4 +49,5 @@ jobs:
           try pip install -q bpy==5.3.1 numpy
       - uses: actions/download-artifact@v4
         with: { name: scene, path: work }
-      - run: nproc; lscpu | grep 'Model name'; python studio/cinema/plan.py run ${{ matrix.machine }} "$PWD/work" 2>&1 | grep -v 'WARNING\|^$\|Saved\|Deprec'
+      - shell: bash # stops on a failure inside the pipe
+        run: nproc; lscpu | grep 'Model name'; python studio/cinema/plan.py run ${{ matrix.machine }} "$PWD/work" 2>&1 | grep -v 'WARNING\|^$\|Saved\|Deprec'

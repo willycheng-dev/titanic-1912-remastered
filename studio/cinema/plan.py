@@ -22,7 +22,9 @@ def pieces():
     return done
 
 def target(p): _, f, name, first, last, step = p; return f"{order.get('tags', {}).get(f'{f} {name}', order['tag'])}-{f}-{name}-{first:04d}-{last:04d}-{step}.mkv"
-def assets(): return json.loads(subprocess.check_output(['gh', 'release', 'view', 'render-work', '--json', 'assets', '-q', '[.assets[].name]']))
+# GitHub holds at most 1,000 files in one release, so new pieces go to the last of these.
+STORES = ['render-work', 'render-work-2']
+def assets(): return [n for r in STORES for n in json.loads(subprocess.check_output(['gh', 'release', 'view', r, '--json', 'assets', '-q', '[.assets[].name]']))]
 def share(have=()):
     # Films are dealt out in their order of work, so the first is finished first.
     bins = [[0, []] for _ in range(N)]; rank = {f: k for k, (f, _, _) in reversed(list(enumerate(order['work'])))}
@@ -44,4 +46,4 @@ else:
         except subprocess.TimeoutExpired: print('out of time in', goal); break
         if code: print('failed', goal); continue
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '60', '-pattern_type', 'glob', '-i', out + '/*.png', '-c:v', 'libx264', '-preset', 'medium', '-crf', str(order.get('crf', 9)), '-pix_fmt', 'yuv420p10le', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int', f'{work}/{goal}'], check=True)
-        subprocess.run(['gh', 'release', 'upload', 'render-work', f'{work}/{goal}', '--clobber'], check=True); print('done', goal, round(time.time() - began), 's', flush=True); subprocess.run(['rm', '-r', out])
+        subprocess.run(['gh', 'release', 'upload', STORES[-1], f'{work}/{goal}', '--clobber'], check=True); print('done', goal, round(time.time() - began), 's', flush=True); subprocess.run(['rm', '-r', out])

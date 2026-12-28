@@ -121,14 +121,15 @@ if __name__ == '__main__':
         p.stdin.close(); p.wait(); assert n == need, f'{shot}: {n} frames, not {need}'; os.replace(f'{out}/{film}-{shot}.mkv.part.mkv', f'{out}/{film}-{shot}.mkv'); print(film, shot, n)
     elif job == 'all':
         # On hosted runners: this machine's share of the shots, from the release and back to it. Four at a time.
-        m, n = map(int, sys.argv[3:5]); os.makedirs('pieces', exist_ok=True); os.makedirs('cut', exist_ok=True); names = json.loads(subprocess.check_output(['gh', 'release', 'view', 'render-work', '--json', 'assets', '-q', '[.assets[].name]'])); todo = sorted(F.shots(film), key=lambda s: -F.frames(s))[m::n]; jobs = []
+        m, n = map(int, sys.argv[3:5]); os.makedirs('pieces', exist_ok=True); os.makedirs('cut', exist_ok=True); stores = ['render-work', 'render-work-2']; names = [x for r in stores for x in json.loads(subprocess.check_output(['gh', 'release', 'view', r, '--json', 'assets', '-q', '[.assets[].name]']))]; todo = sorted(F.shots(film), key=lambda s: -F.frames(s))[m::n]; jobs = []
         for s in todo:
             if f'cut-{film}-{s[0]}.mkv' in names: continue
-            subprocess.run(['gh', 'release', 'download', 'render-work', '-D', 'pieces', '--skip-existing', '-p', f'v*-{film}-{s[0]}-*'], check=True); jobs.append((s[0], subprocess.Popen([sys.executable, __file__, 'shot', film, s[0], 'pieces', 'cut'])))
+            for r in stores: subprocess.run(['gh', 'release', 'download', r, '-D', 'pieces', '--skip-existing', '-p', f'v*-{film}-{s[0]}-*'])
+            jobs.append((s[0], subprocess.Popen([sys.executable, __file__, 'shot', film, s[0], 'pieces', 'cut'])))
         bad = 0
         for name, p in jobs:
             if p.wait(): bad += 1; continue
-            os.rename(f'cut/{film}-{name}.mkv', f'cut-{film}-{name}.mkv'); more = [f for f in (f'cut/site-{name}.mkv', f'cut/still-{name}.png') if os.path.exists(f)]; subprocess.run(['gh', 'release', 'upload', 'render-work', *more, f'cut-{film}-{name}.mkv', '--clobber'], check=True)
+            os.rename(f'cut/{film}-{name}.mkv', f'cut-{film}-{name}.mkv'); more = [f for f in (f'cut/site-{name}.mkv', f'cut/still-{name}.png') if os.path.exists(f)]; subprocess.run(['gh', 'release', 'upload', stores[-1], *more, f'cut-{film}-{name}.mkv', '--clobber'], check=True)
         sys.exit(bad)
     elif job == 'cards':
         out = sys.argv[3]; big = film == 'promo'; m = h * (.45 if big else .46)
