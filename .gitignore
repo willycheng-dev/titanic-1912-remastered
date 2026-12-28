@@ -29,3 +29,4 @@ node_modules
 !dist/prologue.mp4
 *.bundle
 *.partial
+!dist/films/*.mp4
