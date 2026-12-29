@@ -109,9 +109,9 @@ if __name__ == '__main__':
     if job == 'shot':
         shot, folder, out = sys.argv[3:6]; need = F.frames(next(s for s in F.shots(film) if s[0] == shot)); files = pieces(folder, film, shot); L = look(film, shot); edge = vignette(w, h, L['edge']); caps = captions(film, shot); fi, fo = IN_[film].get(shot, 0), OUT_[film].get(shot, 0); rng = np.random.default_rng(sum(map(ord, film + shot))); p = writer(f'{out}/{film}-{shot}.mkv.part.mkv', w, h); n = 0; need = int(os.environ.get('LIMIT', need)); site = Site(f'{out}/site-{shot}.mkv', int(shot[1:]), need) if film == 'tour' else None
         for a in steady(files, w, h):
-            t = n / 60; a = grade(a, L, edge, rng); v = (ease((t + .017) / fi) if fi else 1) * (ease((need / 60 - t - .017) / fo) if fo else 1); a = a * v
+            t = n / 60; a = grade(a, L, edge, rng); v = (ease((t + .017) / fi) if fi else 1) * (ease((need / 60 - t - .017) / fo) if fo else 1); open_ = a; a = a * v
             if site:
-                site.add(n, a)
+                site.add(n, open_ if shot == 's00' else a) # the site's prologue leads straight into the first picture
                 if n == need // 2: cv2.imwrite(f'{out}/still-{shot}.png', (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
             for (rgb, alpha), t0, t1 in caps:
                 k = ease((t - t0) / .7) * ease((t1 - t) / .6)
@@ -123,7 +123,7 @@ if __name__ == '__main__':
         # On hosted runners: this machine's share of the shots, from the release and back to it. Four at a time.
         m, n = map(int, sys.argv[3:5]); os.makedirs('pieces', exist_ok=True); os.makedirs('cut', exist_ok=True); stores = ['render-work', 'render-work-2']; names = [x for r in stores for x in json.loads(subprocess.check_output(['gh', 'release', 'view', r, '--json', 'assets', '-q', '[.assets[].name]']))]; todo = sorted(F.shots(film), key=lambda s: -F.frames(s))[m::n]; jobs = []
         for s in todo:
-            if f'cut-{film}-{s[0]}.mkv' in names: continue
+            if f'cut-{film}-{s[0]}.mkv' in names and f'{film}-{s[0]}' not in os.environ.get('REDO', '').split(): continue
             for r in stores: subprocess.run(['gh', 'release', 'download', r, '-D', 'pieces', '--skip-existing', '-p', f'v*-{film}-{s[0]}-*'])
             jobs.append((s[0], subprocess.Popen([sys.executable, __file__, 'shot', film, s[0], 'pieces', 'cut'])))
         bad = 0
