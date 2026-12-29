@@ -169,7 +169,7 @@ class M:
         g = s.n('ShaderNodeNewGeometry'); mp = s.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch
         s.l(at or g.outputs['Position'], mp.inputs[0]); x = s.n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = scale; x.inputs['Detail'].default_value = detail; x.inputs['Roughness'].default_value = rough
         s.l(mp.outputs[0], x.inputs['Vector']); return x.outputs[0]
-    def bevel(s, r=.004, k=4):
+    def bevel(s, r=.004, k=2):
         b = s.n('ShaderNodeBevel', samples=k); b.inputs[0].default_value = r; return b.outputs[0]
     def bump(s, h, dist, strength=1., normal=None):
         b = s.n('ShaderNodeBump'); b.inputs['Strength'].default_value = strength; b.inputs['Distance'].default_value = dist
@@ -331,10 +331,39 @@ def daylight(direction, power=14, sky=3., colour=(1., .87, .70)):
     v = t.nodes.new('ShaderNodeTexEnvironment'); v.image = bpy.data.images.load(D + 'tex/' + SKIES['day'][0]); g = t.nodes.new('ShaderNodeBackground'); t.links.new(v.outputs[0], g.inputs[0]); g.inputs[1].default_value = .9; p = t.nodes.new('ShaderNodeLightPath'); m = t.nodes.new('ShaderNodeMixShader'); t.links.new(p.outputs['Is Camera Ray'], m.inputs[0]); t.links.new(t.nodes['Background'].outputs[0], m.inputs[1]); t.links.new(g.outputs[0], m.inputs[2]); t.links.new(m.outputs[0], t.nodes['World Output'].inputs[0])
     me = bpy.data.meshes.new('Offing'); me.from_pydata([(-9e3, a, 0) if i < 2 else (9e3, a, 0) for i, a in enumerate((-9e3, 9e3, 9e3, -9e3))], [], [(0, 3, 2, 1)]); ob = bpy.data.objects.new('Offing', me); ob.location.z = -O[2]; sc.collection.objects.link(ob); s = M('Offing', Roughness=1., Specular_IOR_Level=0.); s.set('Base_Color', (.01, .04, .07)); s.set('Emission_Color', s.ramp(s.noise(.07, 9, (1, 2.2, 1), .72), (.35, (.045, .125, .21)), (.7, (.16, .30, .42)))); s.set('Emission_Strength', 1.3); me.materials.append(s.m)
 
+def device():
+    # Never mix a slower CPU into an accelerator queue. Fall back on CPU-only builds.
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    for backend in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try:
+            prefs.compute_device_type = backend
+            prefs.refresh_devices()
+            if any(g.type == backend for g in prefs.devices):
+                for g in prefs.devices: g.use = g.type == backend
+                print('Cycles GPU', backend, flush=True)
+                return 'GPU'
+        except (TypeError, RuntimeError, ValueError):
+            continue
+    print('Cycles CPU', flush=True)
+    return 'CPU'
+
 def setup(width, height, samples):
     sc.render.engine = 'CYCLES'; sc.render.resolution_x, sc.render.resolution_y = width, height
-    c = sc.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.use_animated_seed = True
+    c = sc.cycles; c.device = device(); c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.use_animated_seed = False
     c.max_bounces = 7; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 6; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .6; c.use_light_tree = True
+    sc.render.resolution_percentage = 100
+    sc.render.fps = 60
+    sc.render.fps_base = 1
+    sc.render.image_settings.compression = 5
+    sc.render.image_settings.color_depth = '16'
+    c.max_bounces = 4
+    c.diffuse_bounces = 2
+    c.glossy_bounces = 2
+    c.transmission_bounces = 4
+    c.volume_bounces = 0
+    c.min_light_bounces = 0
+    c.sample_clamp_indirect = 3.0
+    c.denoising_prefilter = 'ACCURATE'
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.render.image_settings.file_format = 'PNG'; sc.render.use_persistent_data = True
 
 def camera(poses, height=18):
@@ -397,10 +426,6 @@ def sea(t=0., level=0., wind=11, chop=1., scale=1.35, calm=False):
     deep = s.mix(s.math('MULTIPLY', wake, .55), (.006, .032, .050), (.05, .24, .27)); s.set('Base_Color', s.mix(foam, deep, (.82, .87, .88))); s.set('Roughness', s.math('ADD', s.math('MULTIPLY', foam, .6), .05)); s.set('Specular_IOR_Level', .5)
     s.set('Normal', s.bump(s.noise(2.6, 7, rough=.62, at=co.outputs[0]), .11, .55, s.bump(foam, .10, .5))); me.materials.append(s.m)
     ob.location = (0, 0, level - O[2]); ROOM['sea'] = ob
-    for i in range(-14, 15):
-        for j in range(-14, 15):
-            if i or j:
-                c = bpy.data.objects.new('Sea', me); m = c.modifiers.new('Ocean', 'OCEAN') if False else None
     return ob
 
 def spread(ob, ring=16):
@@ -440,3 +465,28 @@ def look(c):
     p, a = np.array(c['pos']) - O, np.array(c['at']) - O; q = Vector(a - p); ob.location = p; ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = q.to_track_quat('-Z', 'Y')
     if c.get('roll'): ob.rotation_quaternion = ob.rotation_quaternion @ __import__('mathutils').Quaternion((0, 0, 1), math.radians(c['roll']))
     cd.lens = 9 / math.tan(math.radians(c['fov']) / 2); cd.dof.focus_distance = float(np.linalg.norm(a - p)); cd.dof.aperture_fstop = c['stop']; cd.clip_end = 30000
+
+def shutter(pose, before, after):
+    # Trace actual sub-frame camera transforms, including roll, over 150 degrees.
+    # Reuse three local keys to avoid accumulating f-curves across a resumable piece.
+    if 'cam' not in ROOM: camera([pose])
+    sc.render.use_motion_blur = True
+    sc.render.motion_blur_shutter = 150/360
+    cam = sc.camera
+    cam.animation_data_clear()
+    cam.data.animation_data_clear()
+    for frame, key in [(0,before),(1,pose),(2,after)]:
+        p,a = np.asarray(key['pos'])-O,np.asarray(key['at'])-O
+        q = Vector(a-p)
+        cam.location = p
+        cam.rotation_mode = 'QUATERNION'
+        cam.rotation_quaternion = q.to_track_quat('-Z','Y')
+        if key.get('roll'): cam.rotation_quaternion = cam.rotation_quaternion @ __import__('mathutils').Quaternion((0,0,1),math.radians(key['roll']))
+        cam.keyframe_insert('location', frame=frame)
+        cam.keyframe_insert('rotation_quaternion', frame=frame)
+        cam.data.lens = 9/math.tan(math.radians(key['fov'])/2)
+        cam.data.keyframe_insert('lens', frame=frame)
+    cam.data.dof.focus_distance = float(np.linalg.norm(np.array(pose['at'])-pose['pos']))
+    cam.data.dof.aperture_fstop = pose.get('stop', 11)
+    cam.data.clip_end = 30000
+    sc.frame_set(1)

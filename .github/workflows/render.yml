@@ -1,61 +1,74 @@
-name: Cycles 2K benchmark
+name: Native 2K film assets
 on:
   push:
     branches: [render]
 permissions:
-  contents: read
+  contents: write
 concurrency:
-  group: cinema-benchmark
-  cancel-in-progress: true
-env:
-  OMP_NUM_THREADS: 4
-  OPENBLAS_NUM_THREADS: 1
+  group: native-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
-  scene:
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      machines: ${{ steps.plan.outputs.machines }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - run: npm ci && pip install -q numpy pillow
+      - run: |
+          tag=$(jq -r .tag studio/cinema/dispatch.json)
+          gh release view "$tag" || gh release create "$tag" --prerelease --latest=false --target "$GITHUB_SHA" --title "2K source · $tag" --notes "Intermediate 10-bit picture segments for the remastered site. No sound."
+      - run: npm ci --no-audit && pip install -q numpy pillow
       - run: mkdir work && node studio/cinema/ship.mjs work && node studio/cinema/night.mjs work && python studio/cinema/surfaces.py work .
+      - id: plan
+        shell: bash
+        run: |
+          machines=$(python studio/cinema/batch.py plan work)
+          echo "machines=$machines" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: scene, path: work, retention-days: 3, compression-level: 3 }
   render:
-    needs: scene
+    needs: plan
+    if: needs.plan.outputs.machines != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 355
     strategy:
       fail-fast: false
+      max-parallel: 19
       matrix:
-        machine: [s01, s07, "04", "18"]
+        machine: ${{ fromJSON(needs.plan.outputs.machines) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - name: Install
         run: |
-          try() { for i in 1 2 3; do timeout 240 "$@" && return; sleep 5; done; return 1; }
+          try() { for i in 1 2 3; do timeout 180 "$@" && return; sleep 5; done; return 1; }
           try sudo apt-get update -q
           try sudo apt-get install -qy ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
           try pip install -q bpy==5.3.1 numpy
       - uses: actions/download-artifact@v4
         with: { name: scene, path: work }
-      - name: Render native frames
+      - name: Trace contiguous frames and verify each segment
         shell: bash
-        env:
-          SHOT: ${{ matrix.machine }}
         run: |
           set -euo pipefail
-          args=(sink.py "$PWD/work" "$SHOT" 36 37)
-          if [[ $SHOT == s* ]]; then args=(shoot.py "$PWD/work" tour "$SHOT" 97 98); fi
-          cd studio/cinema
-          python "${args[@]}" 1 1440 8 frames | tee log.txt
-          grep '^frame ' log.txt >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: native-${{ matrix.machine }}
-          path: studio/cinema/frames
-          retention-days: 1
+          python -u studio/cinema/batch.py run "$PWD/work" ${{ matrix.machine }} 2>&1 | grep --line-buffered -vE 'WARNING|^$|Saved|Deprec'
+  verify:
+    if: always() && needs.plan.result == 'success'
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install -q numpy && python studio/cinema/batch.py check .
+        env:
+          GH_TOKEN: ${{ github.token }}
