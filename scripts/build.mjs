@@ -66,10 +66,31 @@ const cabinet = await build({
   },
 })
 save('cabinet.js', cabinet.outputFiles[0].contents)
+// VOD movies are a separate download. Keep the homepage independent of HLS.
+const present = (name) => existsSync(join(dest, name))
+const enable = (film) => ['.m3u8', '-fx.m3u8', '.jpg'].every((suffix) => present('films/' + film + suffix))
+const trailer = enable('promo'), toured = enable('tour')
+const baseURL = 'https://willycheng-dev.github.io/titanic-1912-remastered/'
+const share = present('films/share.jpg') ? 'films/share.jpg' : 'cover.jpg'
+const hashed = (name) => present(name) ? name + '?v=' + version(name) : ''
+save('hls.js', read('node_modules/hls.js/dist/hls.min.mjs').replace(/\/\/# sourceMappingURL=.*$/, ''))
+save('hls-license.txt', read('node_modules/hls.js/LICENSE'))
+const cinema = {
+  __CINEMA_PLATES__: JSON.stringify(Object.fromEntries(JSON.parse(read('src/tour.json'))
+    .flatMap(([, , key]) => key ? [[key, hashed('films/' + key + '.jpg')]] : []))),
+  __HLS_BUNDLE__: JSON.stringify('./' + hashed('hls.js')),
+  __CINEMA_POSTERS__: JSON.stringify({ tour: hashed('films/tour.jpg'), promo: hashed('films/promo.jpg') }),
+  __CINEMA_URLS__: JSON.stringify(Object.fromEntries(['tour', 'promo'].map(k => [k, {
+    score: hashed('films/' + k + '.m3u8'), fx: hashed('films/' + k + '-fx.m3u8'),
+  }]))),
+}
+const reel = await build({ ...common, entryPoints: ['src/trailer.js'], define: cinema })
+save('trailer.js', reel.outputFiles[0].contents)
 const app = await build({
   ...common,
   entryPoints: ['src/app.js'],
   define: {
+    ...cinema,
     __CAMERA__: JSON.stringify('./camera.js?v=' + version('camera.js')),
     __CABINET__: JSON.stringify('./cabinet.js?v=' + version('cabinet.js')),
     __FILM__: JSON.stringify(film),
@@ -89,7 +110,8 @@ save(
   'credits.txt',
   read('src/credits.txt').replace('{SOUNDTRACK}', () => read(join(media, 'music.txt')).trim())
 )
-const trailer = existsSync(join(dest, 'films/promo.mp4'))
+const screen = (html) => html.replace('{{screenOptions}}', read('src/screen-options.html'))
+  .replace('{{screenStatus}}', read('src/screen-status.html'))
 save('review/night-sky.txt', read('src/night-sky.txt'))
 for (const [lang, page] of [
   ['zh-Hant', 'index.html'],
@@ -98,14 +120,20 @@ for (const [lang, page] of [
   const text = JSON.parse(read('src/copy/' + lang + '.json'))
   const { english, ...base } = edition
   const { about: musicNotes, ...album } = lang === 'en' ? { ...base, ...english } : base
-  const fields = { ...text, ...album, musicNotes }
-  // The tour and trailer are optional: without films the button is hidden, without the tour the screen shows the trailer alone.
-  const toured = existsSync(join(dest, 'films/tour.mp4'))
-  if (!toured) Object.assign(fields, { theatre: fields.promoFilm, theatreTime: '01:21' })
-  const html = read('src/index.html')
+  const fields = {
+    ...text, ...album, musicNotes,
+    site: baseURL + (lang === 'en' ? 'en.html' : ''),
+    previewURL: baseURL + hashed(share),
+  }
+  if (!toured) Object.assign(fields, { theatre: fields.promoFilm, theatreTime: '01:20' })
+  const html = screen(read('src/index.html'))
+    .replace('{{imageSize}}', share === 'cover.jpg' ? '' :
+      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+    .replace('id="screenings"', (x) => (toured || trailer ? x : x + ' hidden'))
     .replace('id="theatreStart"', (x) => (toured || trailer ? x : x + ' hidden'))
-    .replace(/<button data-src="films\/promo[^]*?<\/button>/, (x) => (trailer ? x : ''))
-    .replace(/<button data-src="films\/tour[^]*?<\/button>|<a id="master"[^]*?<\/a>/g, (x) => (toured ? x : ''))
+    .replace('id="trailerStart"', (x) => (toured && trailer ? x : x + ' hidden'))
+    .replace(/<button data-film="promo"[^]*?<\/button>/, (x) => (trailer ? x : ''))
+    .replace(/<button data-film="tour"[^]*?<\/button>/, (x) => (toured ? x : ''))
     .replace(/{{(\w+)}}/g, (_, key) => {
       if (!(key in fields)) throw Error('Unfilled programme field ' + key)
       return esc(fields[key]).replace('MB_SIZE', Math.ceil(film.size / 1e6))
@@ -116,17 +144,17 @@ for (const [lang, page] of [
     )
   save(page, html)
 }
-save(
-  'trailer.html',
-  (trailer
-    ? read('src/trailer.html')
-    : read('src/trailer.html')
-        .replace(/<meta property="og:video[^\n]*\n/, '')
-        .replace('films/share.jpg', 'cover.jpg')
-        .replace(/<video [^]*?<\/video>/, '<p>新版宣傳片製作中</p>')
-        .replace(/<a href="films\/promo.mp4"[^]*?<\/a>/, '')
-  ).replaceAll('{{site}}', 'https://willycheng-dev.github.io/titanic-1912-remastered/')
-)
+const tc = JSON.parse(read('src/copy/zh-Hant.json'))
+const trailerPage = screen(read('src/trailer.html'))
+  .replaceAll('{{site}}', baseURL)
+  .replaceAll('{{previewURL}}', baseURL + hashed(share))
+  .replace(/{{(\w+)}}/g, (_, key) => {
+    if (!(key in tc)) throw Error('Unfilled trailer field ' + key)
+    return esc(tc[key])
+  })
+  .replace(/"(trailer\.js|icon\.svg|style\.css|films\/promo\.jpg)"/g, (_, name) => '"' + hashed(name) + '"')
+save('trailer.html', trailer ? trailerPage :
+  '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>TITANIC 1912</title><a href="./">新版宣傳片製作中 · 返回首頁</a></html>\n')
 console.log(
   'Built',
   relative(root, dest),

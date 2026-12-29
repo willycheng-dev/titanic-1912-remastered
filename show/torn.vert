@@ -12,7 +12,7 @@ uniform float part;
 // tails first sag and then stream outboard in the upward flow.
 vec3 cable(vec3 x){
  if(x.z<47.7||tm<=29.03)return x;
- float r=clamp(1.-abs(x.x)/(part<0.?83.1:90.2),0.,1.);
+ float r=clamp(1.-abs(x.x-28.)/(part<0.?111.1:62.2),0.,1.);
  if(r<=0.)return x;
  float arm=x.y<0.?-1.:1.;
  float wave=.077*x.y+.079*arm;
@@ -137,6 +137,15 @@ void main(){
   pt.x+=(chords-y2*(.102+.00134*y2))*fit;
  }
  if(raw.z>20.5||steel.x==29.)pt=rig(pt,N);
+ if(pt.y>.12&&pt.x< -36.&&pt.x> -127.&&pt.z<3.9&&pt.z> -9.35) {
+  float d=depression(pt);
+  if(d>.00001){
+   vec3 x=vec3(.09,0.,0.),z=vec3(0.,0.,.09);
+   vec2 slope=vec2(depression(pt+x)-depression(pt-x),depression(pt+z)-depression(pt-z))/.18;
+   N=normalize(vec3(N.x+N.y*slope.x,N.y,N.z+N.y*slope.y));
+   pt.y-=d;
+  }
+ }
  #endif
  n=normalize(mat3(modelMatrix)*N);
  c=tint;alloy=steel.x;

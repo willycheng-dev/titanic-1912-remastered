@@ -26,9 +26,9 @@ const mix = [
   [40, 0, 1.1],
   [48, 4, 1.1],
   [58.22, 3, 1.1],
-  [63.22, 0, 1.1],
-  [98.72, 1, 1.1],
-  [104.72, 0, 1.1],
+  [65.95833333, 0, 1.1],
+  [97.95833333, 1, 1.1],
+  [105.95833333, 0, 1.1],
 ]
 export function lookAt(t, choice = S.reel, drawn = S.drawn) {
   if (choice >= 0) return { style: choice }
@@ -70,7 +70,7 @@ $('print').addEventListener('webglcontextlost', () => {
 const cover = $('cover'),
   sketch = $('sketch'),
   divide = $('divide')
-let drawn, etch, sweep
+let etch, sweep
 function cut(value) {
   divide.value = value
   // The thumb is 44 px wide and stops at the edges of its track.
@@ -93,20 +93,27 @@ function slide(to) {
 const rest = () => (S.reel > 0 ? 100 : S.reel < 0 ? (innerWidth < innerHeight ? 50 : innerHeight < 500 ? 74 : 63) : 0)
 // The home picture shows the chosen look, or a half-drawn ship for the mix.
 function pose() {
+  // A cached responsive image can be both complete on boot and emit load.
+  // Until a look is actually chosen, do not allocate WebGL or reveal a
+  // half-empty comparison canvas on reload or device rotation.
+  if (!S.reel) {
+    if (sweep !== undefined) cancelAnimationFrame(sweep)
+    sketch.hidden = divide.hidden = true
+    return
+  }
   if (!cover.naturalWidth) return
   const style = S.reel > 0 ? S.reel : 1
   try {
     etch ??= printer(sketch)
-    if (S.reel && !etch?.(cover, { style, still: 1 })) return
+    if (!etch?.(cover, { style, still: 1 })) return
   } catch (e) {
     console.warn(e)
     etch = () => false
     return
   }
   sketch.style.objectPosition = getComputedStyle(cover).objectPosition
-  sketch.hidden = divide.hidden = !drawn && !S.reel
+  sketch.hidden = divide.hidden = false
   slide(rest())
-  drawn = true
 }
 divide.oninput = () => {
   cancelAnimationFrame(sweep)

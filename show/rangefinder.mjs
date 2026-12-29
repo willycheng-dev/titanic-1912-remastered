@@ -1,4 +1,4 @@
-import { joint, midship, rad } from './descent.mjs'
+import { joint, midship, rad, fracture } from './descent.mjs'
 import { silhouette } from './frame-water.js'
 const { sin, cos, min, max, tan, abs } = Math
 export function typography(width, height) {
@@ -19,7 +19,7 @@ export function profilePoints(poses, w, h) {
         corners.push([x + u * c - k * s, z + u * s + k * c, y * side, 0, 0])
       }
     const [x0, z0] = joint(poses[i])
-    const reach = i ? midship : -midship
+    const reach = (i ? midship : -midship) - fracture
     // Enclose endpoints, ticks and up to 10 em of type. The short labels
     // hide automatically if the available length falls below 5.2 em.
     for (const u of [0, reach]) {

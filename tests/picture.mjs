@@ -7,6 +7,7 @@ const sourceCode = (await build({
 const { feature, length, ocean, roll, runtime, cut, source, moment, toFilm, neighbor } =
   await import('data:text/javascript;base64,' + Buffer.from(sourceCode).toString('base64'))
 const close = (a,b,tolerance=.000001) => assert(Math.abs(a-b)<tolerance, [a,b])
+const legacyWorld = JSON.parse(readFileSync('tests/timeline.json'))
 const expected = JSON.parse(readFileSync('tests/feature.json'))
 assert.equal(length,168)
 assert.equal(ocean,58.22)
@@ -29,7 +30,10 @@ for (let i=0;i<expected.length;i++) {
    const u=source(t)
    assert.equal(cut(u,true).id,id)
    close(toFilm(u),t,1/22000)
-   if(t>=ocean) close(u,t+88)
+   if(t>=ocean) {
+      const [from,to]=legacyWorld[id]
+      close(u,from+(to-from)*(t-a)/(b-a))
+   }
  }
 }
 for (const s of roll(true)) {
@@ -39,7 +43,7 @@ for (const s of roll(true)) {
     if(feature.find(k=>k.id===s.id))assert.equal(cut(jump).id,s.id)
  }
 }
-for (const [at,world] of [[63.22,151.22],[75.22,163.22],[91.22,179.22],[109.1,197.1],[151,239]]) {
+for (const [at,world] of [[1583/24,151.22],[2243/24,163.22],[128,179.22],[142.73460145,197.1],[3858/24,239]]) {
   close(source(at),world)
   close(toFilm(world),at)
   assert(Number.isFinite(moment(at)))

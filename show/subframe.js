@@ -4,13 +4,15 @@ import { peeledShell } from './strakes.mjs'
 import shadow from './key-shadow.glsl'
 import tear from './tear.glsl'
 import * as T from 'three'
-import { midship, keel } from './descent.mjs'
+import { midship, keel, fracture } from './descent.mjs'
 import water from './water.js'
 import plates from './saltplate.glsl'
 import torn from './torn.frag'
 import plate from './torn.vert'
+import press from './pressure.glsl'
+import { fairing, gridWidth, gridHeight } from './plating.mjs'
 import snell from './snell.glsl'
-const vertexShader = snell + '\n' + plate
+const vertexShader = snell + '\n' + press + plate
 const hull = (shared, side, ribs = false) =>
   new T.ShaderMaterial({
     vertexShader,
@@ -20,7 +22,14 @@ const hull = (shared, side, ribs = false) =>
     uniforms: { ...shared, span: { value: midship }, ribs: { value: ribs }, part: { value: side } },
   })
 // Split the index list only. Both sides use the same mask in the tear band.
-export function sections({ verts, faces }, shared, stacks) {
+export function sections(data, shared, stacks) {
+  const {faces}=data
+  const {verts,refined,survey}=fairing(data)
+  const chart=new T.DataTexture(survey,gridWidth,gridHeight,T.RedFormat,T.FloatType)
+  chart.needsUpdate=true
+  shared.beamTable.value=chart
+  let extra=0
+  for (const row of refined.values()) extra+=row.length-3
   const p = new T.InterleavedBuffer(
     new Float32Array(verts.buffer, verts.byteOffset, verts.length / 4),
     6
@@ -31,7 +40,7 @@ export function sections({ verts, faces }, shared, stacks) {
     attr = new T.InterleavedBufferAttribute(n, 2, 6, true)
   const pigment = new T.InterleavedBufferAttribute(rgba, 4, 16, true),
     steel = new T.InterleavedBufferAttribute(rgba, 4, 20)
-  const parts = [new Uint32Array(faces.length), new Uint32Array(faces.length)],
+  const parts = [new Uint32Array(faces.length+extra), new Uint32Array(faces.length)],
     t = [0, 0]
   const vs = p.array
   function send(i, x, y, z) {
@@ -67,8 +76,14 @@ export function sections({ verts, faces }, shared, stacks) {
     const x = vs[a * 6],
       y = vs[b * 6],
       z = vs[c * 6]
-    if (Math.min(x, y, z) <= midship + 1.26) send(0, a, b, c)
-    if (Math.max(x, y, z) >= midship - 1.26) send(1, a, b, c)
+    if (Math.min(x, y, z) <= midship + fracture + 1.26) {
+      const row = refined.get(j)
+      if (row) {
+        parts[0].set(row,t[0])
+        t[0]+=row.length
+      } else send(0,a,b,c)
+    }
+    if (Math.max(x, y, z) >= midship + fracture - 1.26) send(1, a, b, c)
   }
   const mesh = (index, side) => {
     const geo = new T.BufferGeometry()
@@ -83,7 +98,7 @@ export function sections({ verts, faces }, shared, stacks) {
   }
   if(!exits.length || outlet !== exits.length || tubes.some(v=>!v.length))
     throw Error('Unexpected hull face layout')
-  tubes.forEach((v,i)=>stacks.push(mesh(new Uint32Array(v), i<2 ? -1 : 1)))
+  tubes.forEach((v,i)=>stacks.push(mesh(new Uint32Array(v), i<3 ? -1 : 1)))
   return parts.map((indices,i)=>mesh(indices.slice(0,t[i]),i ? 1 : -1))
 }
 // Backing behind exposed decks, bent stanchions and torn structural frames.
@@ -180,6 +195,7 @@ export function framework(shared, sign) {
   box.dispose()
   strut.dispose()
   const g = new T.BufferGeometry()
+  for (let i = 0; i < positions.length; i += 3) positions[i] += fracture
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
   g.setAttribute('tint', new T.Uint8BufferAttribute(colours, 4, true))

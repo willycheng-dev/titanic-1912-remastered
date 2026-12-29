@@ -30,7 +30,11 @@ export function seaLenses(t, aspect, orbit, tilt, zoom, stern, bow=stern, bank=0
   else if(a===179.22){
     eye[1]+=18*arc
     eye[2]+=7*arc
-    at[2]+=8.8*arc
+    // The keel opens 28 m aft of the centre. Track the exposed plating
+    // as it submerges, with an offset towards the lanterns on the aft lip.
+    const c=Math.cos(stern[2]*rad),h=Math.sin(stern[2]*rad)
+    at[0]=stern[0]+28*c-8*h+3.6*arc
+    at[2]=stern[1]+28*h+8*c+1.55*arc
     roll-=.65*arc
   } else if(a===197.1){
     at[0]=stern[0]+132.45*Math.cos(stern[2]*rad)-7*Math.sin(stern[2]*rad)-4

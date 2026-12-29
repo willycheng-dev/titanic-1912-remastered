@@ -4,6 +4,47 @@ import assert from 'node:assert/strict'
 import * as zlib from 'node:zlib'
 import { decompress } from '../show/vendor/fzstd.mjs'
 import { build } from 'esbuild'
+import { fairing, gridWidth, gridHeight } from '../show/plating.mjs'
+import { disaster, fracture, joint, opening, touchdown } from '../show/descent.mjs'
+
+// Both meshes share one material-space hinge between uptakes 3 and 4.
+// Inspect every native sample from first loading to contact with the bed.
+assert.equal(fracture, 28)
+for (let i = 0; i <= 60 * touchdown; i++) {
+  const t = i / 60
+  const { bow, stern } = disaster(t)
+  const [x, z] = joint(bow)
+  const [u, v] = joint(stern)
+  assert(Math.hypot(x - u, z - v) < 1e-6, 'keel disconnected at ' + t)
+  if (t < opening) assert.deepEqual(bow, stern)
+}
+assert(Math.abs(disaster(36).bow[2] - disaster(36).stern[2]) > 30)
+assert(disaster(touchdown + 5).release > 0)
+const shells = new Set()
+function surveyHull(name, verts, faces) {
+  const patch = fairing({ verts, faces })
+  const count = patch.verts.byteLength / 24
+  assert(count > verts.byteLength / 24 && Number.isInteger(count))
+  assert.equal(patch.survey.length, gridWidth * gridHeight)
+  // Every sample along the actual rubbing strake can be addressed on
+  // both mobile and full LODs, without a zero-width gap at the seams.
+  for (let z = -8; z <= 2; z += .25) {
+    for (let x = -125; x <= -37; x += .25) {
+      const d = patch.survey[4 * ((z + 10) * gridWidth + x + 129)]
+      assert(d > .03 && d < 15, name + ' missing shell ' + [x, z, d])
+    }
+  }
+  let triangles = 0
+  for (const [source, patchFaces] of patch.refined) {
+    assert(source % 3 === 0 && source + 2 < faces.length)
+    assert(patchFaces.length % 3 === 0)
+    assert(patchFaces.every((id) => Number.isInteger(id) && id >= 0 && id < count))
+    triangles += patchFaces.length / 3
+  }
+  assert(triangles > 30000 && triangles < 120000)
+  shells.add(name)
+  console.log(name, triangles, 'contact triangles at the starboard bow')
+}
 const { chunks, hashes, zstd } = JSON.parse(fs.readFileSync('src/models.json'))
 const meta = await build({
   stdin: {
@@ -69,6 +110,7 @@ for (const ds of [undefined, DS]) {
       const { info, verts, faces } = await decode(key.split('/').pop().split('.')[0])
       assert.equal(verts.length, 24 * info.vertices)
       assert.equal(faces.length, info.indices)
+      if (/\/(range|offing)\.geo\.gz$/.test(key)) surveyHull(key, verts, faces)
       vertices += info.vertices
       triangles += info.indices / 3
       assert(!faces.some((v) => v >= info.vertices), key + ' out-of-range face')
@@ -84,6 +126,7 @@ for (const ds of [undefined, DS]) {
   }
   console.log('matches', Object.keys(chunks).length, ds ? 'native' : 'JS')
 }
+assert.equal(shells.size, 2)
 assert.equal(retry, 2)
 console.log('Decoded', vertices, 'vertices and', triangles, 'triangles across all geometry packs')
 let loaded = 0

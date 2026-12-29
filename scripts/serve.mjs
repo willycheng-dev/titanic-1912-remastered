@@ -15,6 +15,7 @@ const types = {
   '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.m4a': 'audio/mp4',
+  '.m3u8': 'application/vnd.apple.mpegurl',
   '.mp4': 'video/mp4',
   '.glb': 'model/gltf-binary',
   '.jpg': 'image/jpeg',

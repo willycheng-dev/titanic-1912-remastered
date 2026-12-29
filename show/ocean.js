@@ -175,6 +175,8 @@ export async function seaStage(canvas, quality, sim) {
     distress: value(new T.Vector4()),
     fault: value(new T.Vector4()),
     iceGuide: value(new T.Vector3()),
+    beamTable: value(null),
+    bearingLoad: value(new T.Vector3(-200,0,0)),
     sluice: value(new T.Vector4(0,0,0,0)),
     focusWater: value(new T.Vector3()),
     plumb: value(10.5),
@@ -206,9 +208,9 @@ export async function seaStage(canvas, quality, sim) {
   const [base, block] = await Promise.all([decode(quality ? 'range' : 'offing'), readIce()])
   if (!U.skyReady.value)
     await Promise.race([cloudJob, new Promise(done => setTimeout(done, 210))])
-  const ice = floe(U, scene, eclipse, block)
   const stacks = []
   const parts = sections(base, U, stacks)
+  const ice = floe(U, scene, eclipse, block)
   const scored = seams(U, quality)
   parts[0].add(scored)
   const poseUptakes = rigUptakes(stacks, parts, scene, sim, U, flotsam(U, 0x292e33, .51))
@@ -314,11 +316,12 @@ export async function seaStage(canvas, quality, sim) {
       at = time + leadIn
     ice?.pose(pre ? at : -1)
     jet.visible=pre && at>=5.5 && at<16.27
-    scored.visible = pre && at >= 5.49
+    scored.visible = !pre || at >= 6.08
+    scored.children[0].visible = pre
     const { look, range, bow, stern, depth, release, bank = 0 } = pre ? inbound(at) : disaster(time)
     const dark = fade(depth, 68, 485)
     const connection = joint(bow)
-    U.hinge.value.set(connection[0], 0, -depth)
+    U.hinge.value.set(connection[0], 0, connection[1])
     U.watch.value.set(...look)
     U.fwd.value.set(bow[0], bow[1], bow[2] * rad)
     U.aft.value.set(stern[0], stern[1], stern[2] * rad)
@@ -332,6 +335,10 @@ export async function seaStage(canvas, quality, sim) {
     }
     U.tm.value = time
     if (pre) U.iceGuide.value.set(...envelope(at))
+    else U.iceGuide.value.set(41, 127, 9)
+    const impactTime = at - 6.39
+    U.bearingLoad.value.set(pre ? -126 + 11.3*impactTime : 25,
+      pre ? fade(impactTime,-.05,.25)*(1-fade(impactTime,7.55,8.2)) : 0, bank*rad)
     const strip=U.iceGuide.value.y
     if(pre && at>4.77 && at<14.65){
       const k=clamp(strip,1,99)
@@ -386,7 +393,7 @@ export async function seaStage(canvas, quality, sim) {
       for (const [i, [r, q, l, k, v, b]] of chips.entries()) {
         const age = max(0, time - 29 - 4 * r)
         obj.position.set(
-          (q - 0.46) * (8 + age * 2.84),
+          connection[0] + (q - 0.46) * (8 + age * 2.84),
           (l - 0.5) * (25 + age * 2),
           max(-bed + 2, -8 - age * (1.6 + 8 * k) - max(0, depth - 160) * (0.49 + 0.39 * k))
         )

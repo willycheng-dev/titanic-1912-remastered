@@ -4,9 +4,11 @@ import { path, binary } from './io.js'
 import water from './water.js'
 import shadow from './key-shadow.glsl'
 import ice from './ice.frag'
+import press from './pressure.glsl'
+import contact from './ice-contact.glsl'
 import { layers } from './firn.mjs'
 
-const front = `
+const front = press + contact + `
 attribute vec4 face;
 uniform highp sampler2D glacial;
 uniform int detailStep;
@@ -33,7 +35,7 @@ void main(){
    transfer=vec4(clamp(.52*occlusion,0.,1.),k,.1+.64*k,.19+.51*k);
  }
  raw=position;
- v=(modelMatrix*vec4(raw,1.)).xyz;
+ v=bearOnShell((modelMatrix*vec4(raw,1.)).xyz);
  gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);
 }`
 const shardVS = `
@@ -96,7 +98,11 @@ export function floe(U, scene, shade, [data, transport]) {
   )
   body.layers.enable(2)
   body.name = 'Floating ice'
-  const proxy = new T.Mesh(geo, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }))
+  const proxy = new T.Mesh(geo, new T.ShaderMaterial({
+    uniforms: body.material.uniforms, vertexShader: front,
+    fragmentShader: 'void main(){gl_FragColor=vec4(0.);}',
+    colorWrite: false, side: T.DoubleSide
+  }))
   proxy.matrixAutoUpdate = false
   shade.scene.add(proxy)
   shade.casters.push([body, proxy])

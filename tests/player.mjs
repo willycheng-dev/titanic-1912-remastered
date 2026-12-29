@@ -10,6 +10,8 @@ const { window: w } = new JSDOM(fs.readFileSync(base + (en ? '/en.html' : '/inde
   url: 'https://example.com' + path + '?check',
 })
 const $ = (id) => w.document.getElementById(id)
+// The optional user's recording is created off-DOM; visibilitychange pauses it.
+w.HTMLAudioElement.prototype.pause = function () { this.dispatchEvent(new w.Event('pause')) }
 const audio = $('music'),
   vids = [$('reel')]
 let resolveTrack
@@ -17,7 +19,8 @@ const trackReady = new Promise((resolve) => {
   resolveTrack = resolve
 })
 let requests = [],
-  frames = [],
+  nextFrame = 0,
+  frames = new Map(),
   now = 1,
   webgl = 0,
   retried = false,
@@ -31,7 +34,11 @@ Object.assign(global, {
   devicePixelRatio: 2,
   innerWidth: process.argv[3] === 'large' ? 1536 : 390,
   innerHeight: 844,
-  requestAnimationFrame: (f) => frames.push(f),
+  requestAnimationFrame: (f) => {
+    frames.set(++nextFrame, f)
+    return nextFrame
+  },
+  cancelAnimationFrame: (id) => frames.delete(id),
   addEventListener: w.addEventListener.bind(w),
   performance: { now: () => now },
 })
@@ -272,8 +279,8 @@ async function step(ms, freeze = false) {
       }
     }
   const a = frames
-  frames = []
-  for (const f of a) f(now)
+  frames = new Map()
+  for (const f of a.values()) f(now)
   await flush()
 }
 async function settle() {
@@ -331,8 +338,11 @@ if (mode === 'climax' || mode === 'climax-hd') {
   assert(ice>0)
   assert(requests.some(x=>x.includes(start.parts[ice][1])))
   for(let i=6;i<ice-1;i++)assert(!requests.some(x=>x.includes(start.parts[i][1])))
-  await step(5200)
-  assert(Math.abs(state().audio-63.42)<.001)
+  // Exercise every buffered interval. Advancing eight seconds in one tick
+  // prevented the simulated MSE source from appending its next fragment.
+  for (let i = 0; i < 80; i++) await step(100)
+  await step(21.66666)
+  assert(Math.abs(state().audio-66.24166666)<.001)
   assert.equal($('title').querySelector('b').textContent, shots[30].name)
   $('openList').click()
   assert.equal($('chapters').children.length,30)
@@ -350,13 +360,13 @@ if (mode === 'climax' || mode === 'climax-hd') {
   $('return').click()
   await settle()
   assert.equal($('time').max,'168')
-  assert(Math.abs(state().audio-63.42)<.001)
+  assert(Math.abs(state().audio-66.24166666)<.001)
   w.location.hash = '#climax'
   await new Promise(r=>setTimeout(r,25))
   await settle()
   assert.equal(state().t,58.22)
   assert(state().playing && !state().failed)
-  console.log('PASS',mode, 'home, ice jump, 5s to impact, 3D transfer and #climax')
+  console.log('PASS',mode, 'home, ice jump, new collision timing, 3D transfer and #climax')
   process.exit(0)
 }
 // Exercise user interaction before the background fetch is complete.
@@ -431,21 +441,21 @@ if (mode.startsWith('hd')) {
   assert(!state().failed && !state().playing && !webgl && mounts === 1)
   assert.equal($('depth').textContent, '3,800')
   assert.equal($('gauge').style.opacity, '0')
-  for (const [at, alpha] of [[167.215, .5], [145.5, 1], [75.73, .5], [75.22, 0]]) {
+  for (const [at, alpha] of [[167.63657407, .5], [145.5, 1], [95.04942708, .5], [93.45833333, 0]]) {
     open(at, false)
     await settle()
     assert(Math.abs(Number($('gauge').style.opacity) - alpha) < .001)
     assert.equal($('boost').style.visibility, 'hidden')
     assert.equal($('needle').style.top, $('bar').style.height)
   }
-  open(125.2, false)
+  open(152.06134259, false)
   await settle()
   assert.equal($('boost').style.visibility, 'visible')
   assert.equal($('gauge').style.opacity, '1')
   $('back').click()
   cards[5].click()
   await settle()
-  assert.equal(state().t, 113)
+  assert.equal(state().t, 146.20833333)
   assert(state().hd)
   $('back').click()
   w.location.hash = '#hd/58.22'
@@ -794,7 +804,7 @@ if (mode === 'review') {
   assert.equal($('chapters').children.length, 30)
   $('chapters').children[29].click()
   await settle()
-  assert(state().playing && state().t === 159)
+  assert(state().playing && state().t === 163.83333333)
   Object.defineProperty(w.document, 'hidden', { value: true, configurable: true })
   w.document.dispatchEvent(new w.Event('visibilitychange'))
   assert(!state().playing && front().paused)

@@ -23,7 +23,7 @@ import {
 import './chapters.js'
 import './input.js'
 import './prologue.js'
-import './theatre.js'
+import { screen as screening, dismiss } from './theatre.js'
 import { readTail } from './explore.js'
 import { announce } from './share.js'
 import { scorePanel, showScore, closeScore } from './score.js'
@@ -124,6 +124,12 @@ function invert(v) {
 }
 function route() {
   const [path, a, b, c] = location.hash.slice(1).split('/')
+  if (path === 'watch' && (a === 'tour' || a === 'promo')) {
+    if (S.active) stop(true)
+    const t = Number(b)
+    return screening(a, false, Number.isFinite(t) && t > 0 ? Math.min(t, a === 'promo' ? 79.9 : 203.7) : 0)
+  }
+  dismiss()
   S.wantHD = path === 'hd' && !!high
   if (!path) {
     if (S.active) stop(true)
@@ -149,7 +155,7 @@ function route() {
 }
 syncUI()
 route()
-if (!S.active && scorePanel.hidden) preferred().warm()
+if (!S.active && scorePanel.hidden && !$('theatre').open) preferred().warm()
 addEventListener('hashchange', route)
 if (new URLSearchParams(location.search).has('check')) {
   window.testFilm = {

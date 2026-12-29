@@ -39,7 +39,7 @@ void main(){
   // Gases escaping from each half, advected up in Z, not ship space.
   bool side=z>.5;
   float age=fract(x+tm*(.153+.167*k));
-  float along=(side?1.:-1.)*(drift.x<.48?floor(y*7.)*20.+3.+3.*drift.y:y*126.);
+  float along=28.+(side?98.:-154.)*(drift.x<.48?(floor(y*7.)*20.+3.+3.*drift.y)/126.:y);
   along+=.73*cos(17.*age+k*4.32);
 
   float h=drift.x*24.-5.;
@@ -94,7 +94,7 @@ void main(){
   float h=-6.66+drift.x*25.37;
   float along=(-ship.y-h*c)/max(.087,s);
   float u=along*signHalf;
-  float edge=ramp(-6.,2.31,u)*(1.-ramp(130.,138.,u));
+  float edge=ramp(-6.,2.31,u-signHalf*28.)*(1.-ramp(130.,138.,u));
   float beam=(1.-ramp(67.,136.,u))*8.+6.;
   beam*=1.-.94*ramp(113.,135.,u);
   if(!fore)beam+=2.9*ramp(113.,123.,u);
@@ -121,8 +121,8 @@ void main(){
   bool mainLine=x<.48;
   int i=mainLine?0:1+int(y*5.);
   float u=fract(z+take*.22);
-  float delta=mainLine?0.:54.+26.*float(i)-134.55;
-  vec3 root=point(delta<0.?fwd:aft,delta,i%2==1?6.45:-4.91,mainLine?23.61:24.23);
+  float delta=mainLine?28.:54.+26.*float(i)-134.55;
+  vec3 root=point(delta<28.?fwd:aft,delta,i%2==1?6.45:-4.91,mainLine?23.61:24.23);
   float impulse=mainLine?ramp(182.02,184.87,take):1.;
   float gain=mainLine?ramp(182.,182.24,take)*(1.-ramp(183.34,186.81,take)):1.-ramp(181.4,184.1,take);
   float scale=mainLine?1.617:1.09;

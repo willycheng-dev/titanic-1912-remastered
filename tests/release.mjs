@@ -6,6 +6,27 @@ import { build } from 'esbuild'
 import { JSDOM } from 'jsdom'
 import { disaster, joint, reach, touchdown, bed, midship } from '../show/descent.mjs'
 
+import { pictureCap, featureHD } from '../src/quality.js'
+
+const panels = [720, 1080, 1440].map(height => ({ width: height * 16 / 9, height }))
+const upright = panels.map(({width,height}) => ({width:height, height:width}))
+assert.equal(pictureCap(panels, 360, 725, 3, false), 0)
+assert.equal(pictureCap(panels, 412, 812, 3.5, false), 1)
+assert.equal(pictureCap(upright, 412, 812, 3.5, false), 2)
+assert.equal(pictureCap(upright, 412, 630, 3, false), 1)
+assert.equal(pictureCap(panels, 880, 412, 3.5, false), 2)
+assert.equal(pictureCap(panels, 1920, 1080, 1, false), 1)
+assert.equal(pictureCap(panels, 3840, 2160, 2, true), 0)
+assert.equal(pictureCap([], 400, 700, 3, false), -1)
+
+assert.equal(featureHD(412, 892, 3.5, { effectiveType: '4g', downlink: 10 }), true)
+assert.equal(featureHD(412, 892, 3.5, { saveData: true }), false)
+assert.equal(featureHD(412, 892, 3.5, { downlink: 4.2 }), false)
+assert.equal(featureHD(412, 892, 3.5, { effectiveType: '3g' }), false)
+assert.equal(featureHD(960, 320, 1), false)
+assert.equal(featureHD(360, 760, 2), false)
+assert.equal(featureHD(360, 760, 3), true)
+
 const dir = resolve(process.argv[2] || 'dist')
 const file = (name) => readFileSync(join(dir, name))
 const hash = (b) => createHash('sha256').update(b).digest('hex')
@@ -35,6 +56,15 @@ for (const entry of ['index.html', 'en.html']) {
   const en = entry === 'en.html'
   assert(!html.includes('{{') && !html.includes('MB_SIZE'))
   const { document: d } = new JSDOM(html).window
+  assert.equal(d.querySelector('[name="twitter:card"]').content, 'summary_large_image')
+  assert.equal(d.querySelector('[property="og:url"]').content,
+    'https://willycheng-dev.github.io/titanic-1912-remastered/' + (en ? 'en.html' : ''))
+  const social = d.querySelector('[property="og:image"]').content
+  assert.equal(d.querySelector('[name="twitter:image"]').content, social)
+  const share = new URL(social)
+  const imageName = share.pathname.split('titanic-1912-remastered/')[1]
+  assert(['films/share.jpg', 'cover.jpg'].includes(imageName))
+  assert.equal(share.searchParams.get('v'), hash(checked(imageName)).slice(0, 12))
   const ids = [...d.querySelectorAll('[id]')].map((el) => el.id)
   assert.equal(new Set(ids).size, ids.length)
   assert.equal(d.documentElement.lang, en ? 'en' : 'zh-Hant')
@@ -145,16 +175,86 @@ if (readdirSync(dir).includes('finale.json')) {
   console.log('Verified full-length HD, streamed and local formats, audio sample', Math.round(hd.origin * 48000))
 }
 const trailer = checked('trailer.html').toString()
-for (const name of readdirSync(dir).includes('films') ? readdirSync(join(dir, 'films')) : []) checked('films/' + name)
-for (const [, name] of trailer.matchAll(/(?:src|poster|content)="(?:https:[^"]*remastered\/)?(films\/[^"]+)"/g))
+const trailerJS = checked('trailer.js').toString()
+assert(checked('hls-license.txt').toString().includes('Apache License'))
+const library = hash(checked('hls.js')).slice(0, 12)
+for (const bundle of [trailerJS, code]) assert(bundle.includes('hls.js?v=' + library))
+const names = readdirSync(dir).includes('films') ? readdirSync(join(dir, 'films')) : []
+const programme60 = JSON.parse(readFileSync('src/tour.json'))
+assert.equal(programme60.length, 55)
+assert.equal(new Set(programme60.map(([i]) => i)).size, 44)
+for (const [n, [, at, key]] of programme60.entries()) {
+  if (n > 0) assert(at > programme60[n - 1][1])
+  assert(Math.abs(at * 60 - Math.round(at * 60)) < 0.0001)
+  if (n >= 29) assert.equal(key, 'n' + String(n - 28).padStart(2, '0'))
+}
+const filmFile = (path) => {
+  assert.match(path, /^[-a-z0-9]+\.(?:m3u8|mp4|jpg)$/)
+  return checked('films/' + path)
+}
+const jpeg = (path) => assert.equal(filmFile(path).readUInt16BE(), 0xffd8)
+const seconds = (d, n) => Math.abs(d - n / 60)
+function inspectPlaylist(key, frames, visual) {
+  const text = filmFile(key + '.m3u8').toString()
+  assert.match(text, /#EXT-X-PLAYLIST-TYPE:VOD/)
+  assert.match(text, /#EXT-X-ENDLIST/)
+  const init = /#EXT-X-MAP:URI="([^"]+)"/.exec(text)[1]
+  assert.equal(init, key + '-init.mp4')
+  const header = filmFile(init)
+  assert(header.includes('moov') && header.includes(visual ? 'avc1' : 'mp4a'))
+  const rows = [...text.matchAll(/#EXTINF:([\d.]+),\n([^\n]+)/g)]
+  let duration = 0, count = 0
+  for (const [i, [, seconds, name]] of rows.entries()) {
+    assert.equal(name, key + '-' + String(i).padStart(3, '0') + '.mp4')
+    const data = filmFile(name)
+    const trun = data.indexOf('trun')
+    assert(data.includes('moof') && trun > 0 && data.includes('mdat'))
+    const samples = data.readUInt32BE(trun + 8)
+    assert(samples > 0)
+    if (visual) {
+      assert.equal(samples, Math.min(120, frames - count))
+      assert(Math.abs(samples - seconds * 60) < 0.01)
+    }
+    count += samples
+    duration += Number(seconds)
+  }
+  if (visual) assert.equal(count, frames)
+  assert(seconds(duration, frames) < (visual ? 0.0001 : 0.036), key + ' length ' + duration)
+}
+for (const [v, frames] of [['tour', 12229], ['promo', 4800]]) {
+  const exists = names.includes(v + '.m3u8')
+  const home = new JSDOM(file('index.html').toString()).window.document
+  assert.equal(Boolean(home.querySelector('[data-film=' + v + ']')), exists)
+  if (!exists) continue
+  jpeg(v + '.jpg')
+  if (v === 'tour') for (const [, , key] of programme60) { if (key) jpeg(key + '.jpg') }
+  if (v === 'promo') jpeg('share.jpg')
+  const audio = ['score', 'effects']
+  for (const n of audio) inspectPlaylist(v + '-' + n, frames, false)
+  assert.notEqual(hash(filmFile(v + '-score-000.mp4')), hash(filmFile(v + '-effects-000.mp4')))
+  for (const tier of [720, 1080, 1440]) inspectPlaylist(v + '-' + tier, frames, true)
+  for (const k of [0, 1]) {
+    const name = v + (k ? '-fx' : '') + '.m3u8'
+    const manifest = filmFile(name)
+    const text = manifest.toString()
+    assert.equal(text.match(/#EXT-X-STREAM-INF:/g).length, 3)
+    assert(text.includes('URI="' + v + '-' + audio[k] + '.m3u8"'))
+    for (const u of [720, 1080, 1440]) {
+      const w = u * 16 / 9
+      assert(text.includes('RESOLUTION=' + (v === 'tour' ? w + 'x' + u : u + 'x' + w) + ',FRAME-RATE=60.000'))
+      assert(text.includes('\n' + v + '-' + u + '.m3u8\n'))
+    }
+    assert(code.includes(name + '?v=' + hash(manifest).slice(0, 12)))
+  }
+}
+for (const [, name] of trailer.matchAll(/(?:src|poster|content)="(?:https:[^"]*remastered\/)?(films\/[^"?]+)/g))
   assert(seen.has(name), 'Trailer page needs ' + name)
 for (const name of readdirSync(dir, { recursive: true })) {
   const stat = lstatSync(join(dir, name))
   assert(!stat.isSymbolicLink(), name)
   if (stat.isDirectory()) continue
   assert(seen.has(name.split('\\').join('/')), 'Unused file: ' + name)
-  // The films are single files. GitHub refuses anything over 100 MB.
-  assert(stat.size > 0 && stat.size < (/^films.\w+\.mp4$/.test(name) ? 95 : 25) * 1024 * 1024, name)
+  assert(stat.size > 0 && stat.size < 25 * 1024 * 1024, name)
 }
 console.log(
   'Verified both pages, links, names, texture keys, star catalogue and both media layouts. Files:',
@@ -214,4 +314,4 @@ for (let n = 0; n <= 25600; n++) {
 }
 assert(Math.abs(firstContact - 239) < 0.06)
 assert.equal(Math.round(prev), 3800)
-console.log('44 chapter boundaries, six aspect ratios, centre hinge and 3,800 m landing verified.')
+console.log('44 chapter boundaries, six aspect ratios, aft hinge and 3,800 m landing verified.')

@@ -14,8 +14,8 @@ void main(){
  kind=mist?1.:0.;
  float clock=take-201.;
  float s=position.x*.374+position.y*.37+position.z*.46;
- bool aft=position.x>0.;
- bool crack=abs(position.x)<1.5;
+ bool aft=position.x>28.;
+ bool crack=abs(position.x-28.)<1.5;
  bool end=position.x>115.;
  float fall=smoothstep(202.1,211.,take);
  float unseal=(1.-smoothstep(213.,242.6,take))*smoothstep(201.,202.6,take);

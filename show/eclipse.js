@@ -1,5 +1,7 @@
 import * as T from 'three'
-import vertexShader from './torn.vert'
+import plate from './torn.vert'
+import press from './pressure.glsl'
+const vertexShader=press+plate
 import tear from './tear.glsl'
 
 // A backlit rim above water, a tracing key below it. The depth pass uses
@@ -33,14 +35,14 @@ export class Eclipse {
   register(objects) {
     for (const piece of objects) {
       const { defines, uniforms } = piece.material
-      const { tm, part, ribs, span } = uniforms
+      const { tm, part, ribs, span, bearingLoad } = uniforms
       const proxy = new T.Mesh(
         piece.geometry,
         new T.ShaderMaterial({
           defines,
           vertexShader,
           fragmentShader,
-          uniforms: { tm, part, ribs, span },
+          uniforms: { tm, part, ribs, span, bearingLoad },
           colorWrite: false,
           side: T.DoubleSide,
         })

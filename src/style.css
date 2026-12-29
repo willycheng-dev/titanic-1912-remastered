@@ -98,14 +98,14 @@ b {
 }
 #cover {
   z-index: -2;
-  object-position: 52% 50%;
+  object-position: 76% 45%;
 }
 #home:before {
   content: '';
   z-index: -1;
   background:
-    linear-gradient(0deg, #050e18 1%, #061320e6 12%, #07142435 46%, transparent 72%, #06112460),
-    linear-gradient(90deg, #050f1ddd, #0517278c 25%, transparent 60%);
+    linear-gradient(0deg, #050e18 1%, #061320e6 12%, #07142435 46%, transparent 72%, #0611248c),
+    linear-gradient(90deg, #050f1de5, #051727b0 27%, #07152580 44%, transparent 64%);
 }
 header,
 .brand,
@@ -1409,6 +1409,7 @@ dialog {
   #hero p {
     font-size: clamp(0.875rem, 3.9vw, 1.0625rem);
   }
+  #cover { object-position: 50% 27% }
   #home:before {
     background: linear-gradient(#020b1873, transparent 23%, #0614231a 33%, #061424d9 56%, #05101d 88%);
   }
@@ -2244,6 +2245,25 @@ html[lang='en'] #title b {
 @media (max-width: 760px) { #styleBtn span { display: none } }
 @media (max-height: 500px) and (orientation: landscape) { .rail { position: static } #divide { height: 72%; bottom: auto } #styles { margin-top: 8px } #styles button { min-height: 32px; padding-inline: 9px } }
 
+/* Allow for the portrait ship's waterline on short phones. */
+@media (max-aspect-ratio: 4/5) and (max-height: 810px) {
+  #hero .kicker { display: none }
+  #home:before {
+    background: linear-gradient(#020b1873, transparent 22%, #06142312 30%, #061424c9 45%, #05101d 81%);
+  }
+}
+@media (min-aspect-ratio: 801/1000) {
+  #hero p { max-width: min(38em, 44vw); text-wrap: pretty; text-shadow: 0 1px 5px #041424 }
+  #home .preload label { text-shadow: 0 1px 5px #041424,0 0 8px #000b }
+}
+@media (min-aspect-ratio: 801/1000) and (max-aspect-ratio: 11/8) {
+  #home:before {
+    background:
+      linear-gradient(0deg,#050e18 2%,#061320ed 14%,#07142436 50%,transparent 75%,#0611248c),
+      linear-gradient(90deg,#050f1dec,#051727bc 31%,#07152565 53%,transparent 70%);
+  }
+}
+
 /* The two rendered films */
 #theatre {
   width: 100vw;
@@ -2255,22 +2275,249 @@ html[lang='en'] #title b {
   background: #02060a;
   overflow: hidden;
 }
-#theatre[open] { display: flex; flex-direction: column }
-#theatre header { background: none; border: 0; padding: max(14px, env(safe-area-inset-top)) var(--edge) 0 }
-#bill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--edge) }
-#bill button, #bill a { min-height: 40px; display: inline-flex; align-items: center; padding: 4px 14px; font-size: .875rem; border: var(--fine); border-radius: 5px }
-#bill a { border-color: transparent }
-#bill a:first-of-type { margin-left: auto }
-#bill button[aria-pressed='true'] { color: #0b1a26; background: var(--gold); border-color: var(--gold) }
-#theatreReel { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000 }
-#scenes { display: flex; gap: 10px; overflow-x: auto; position: relative; padding: 12px var(--edge) max(14px, env(safe-area-inset-bottom)) }
-#scenes[hidden] { display: none }
-#scenes button { flex: 0 0 148px; display: block; height: auto; min-height: 0; overflow: visible; text-align: left; border: 0; padding: 0; background: none; opacity: .66; font-size: .8125rem }
-#scenes button:hover, #scenes button[aria-current] { opacity: 1 }
-#scenes img { width: 100%; aspect-ratio: 40 / 17; object-fit: cover; display: block; border-radius: 4px; border: 1px solid transparent }
+#theatre[open], #trailerPage {
+  display: flex;
+  flex-direction: column;
+  background: #03090f;
+  color: var(--paper);
+  --inset: clamp(12px, 3vw, 52px);
+}
+#theatre header, #trailerPage header {
+  position: static;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(10px, env(safe-area-inset-top)) var(--inset) 10px;
+  background: transparent;
+  border-bottom: 1px solid #eadcc41c;
+}
+#theatreLabel { font: 17px Ocean, Georgia, serif; color: var(--gold); letter-spacing: .07em }
+#theatre header .exit { width: 44px; min-height: 44px }
+#bill { display: flex; align-items: center; gap: .4rem }
+#bill button {
+  min-height: 42px;
+  padding: 6px 15px;
+  font-size: .9rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #d9d8d2;
+}
+#bill small { font: .84em Georgia, serif; font-variant-numeric: tabular-nums }
+#bill button[aria-pressed='true'] { background: #ead1a21a; color: var(--gold); border-color: #ead1a282 }
+.cinemaScreen { position: relative; min-height: 0; flex: 1; background: #000 }
+#theatreReel { display: block; width: 100%; height: 100%; object-fit: contain; margin: auto; background: #000 }
+.screenMessage {
+  position: absolute;
+  pointer-events: none;
+  top: 8%; left: 50%; transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+  border: var(--fine);
+  background: #03090ee0;
+  border-radius: 5px;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+#cinemaRetry { pointer-events: auto; margin-left: 12px; color: var(--gold) }
+.screenTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(6px, 1vw, 18px);
+  padding: 6px var(--inset);
+  border-top: 1px solid #eadcc421;
+  font-size: .85rem;
+}
+.tall .screenTools { padding-bottom: max(8px, env(safe-area-inset-bottom)) }
+.screenTools select {
+  max-width: min(27vw, 205px);
+  color: var(--paper);
+  padding: 5px 7px;
+  min-height: 42px;
+  font: inherit;
+  background: #0e1822;
+  border: 1px solid #d5b78549;
+  border-radius: 4px;
+}
+.screenTools select:focus-visible { outline: 2px solid var(--gold) }
+.screenTools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  text-decoration: none;
+}
+.screenTools a:hover { text-decoration: underline }
+.screenTools a:first-of-type { margin-left: auto }
+#scenes {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  position: relative;
+  padding: 5px var(--inset) max(14px, env(safe-area-inset-bottom));
+}
+#scenes button {
+  flex: 0 0 clamp(122px, 13vw, 170px);
+  position: relative;
+  display: block;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  text-align: left;
+  border: 0;
+  padding: 0;
+  background: none;
+  opacity: .72;
+  font-size: .81rem;
+}
+#scenes button:hover, #scenes button[aria-current] { opacity: 1; color: var(--gold) }
+#scenes img { width: 100%; aspect-ratio: 40 / 19; object-fit: cover; display: block; border-radius: 4px; border: 1px solid transparent }
 #scenes [aria-current] img { border-color: var(--gold) }
 #scenes span { display: block; position: static; padding: 0; color: inherit; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-#scenes small { position: static; display: block; padding: 0; background: none; opacity: .75; font-variant-numeric: tabular-nums }
-@media (max-height: 575px) {
-  #scenes { display: none }
+#scenes small {
+  position: absolute; top: 5px; left: 6px;
+  display: block; padding: 2px 5px;
+  border-radius: 3px; background: #02070ebf; color: #fff;
+  font-size: 11px; font-variant-numeric: tabular-nums;
+}
+#trailerPage { height: 100vh; height: 100dvh; width: 100%; align-items: center; overflow: hidden }
+#trailerPage header, #trailerPage .cinemaScreen, #trailerPage .screenTools, #trailerPage nav {
+  width: min(100%, 660px);
+}
+#trailerPage header a { text-decoration: none; font: 19px Ocean, Georgia, serif; letter-spacing: .12em }
+#trailerPage header span { font-size: 13px; color: #e8dfd0 }
+#trailerPage #theatreReel { aspect-ratio: 9/16; width: auto; max-width: 100% }
+#trailerPage .cinemaScreen { background: transparent }
+#trailerPage nav { display: flex; gap: 12px; padding: 4px var(--inset) max(12px, env(safe-area-inset-bottom)) }
+#trailerPage nav > * { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px; min-height: 44px; text-decoration: none; border: var(--fine); border-radius: 4px; font-size: .93rem }
+#trailerPage nav a { color: #07131d; background: var(--gold) }
+
+#song #songForget { border: 0; font-size: .81rem; text-decoration: underline; padding-inline: 0 }
+@media (max-width: 920px) {
+  #theatreLabel { display: none }
+  #home .head #prologueStart, #home .head #cabinetStart { display: none }
+}
+@media (max-width: 610px) {
+  #home .head { gap: 5px }
+  #theatre header { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: 5px }
+  #bill { gap: 3px }
+  #bill button { padding-inline: .6rem; letter-spacing: 0; font-size: .86rem }
+  .screenTools { font-size: .78rem; gap: 7px }
+  .screenTools select { padding-inline: 2px; max-width: 25.5vw }
+  #cinemaTrack { width: 24vw }
+  #trailerPage #cinemaTrack, #trailerPage .screenTools select { width: auto; max-width: 31vw }
+}
+@media (max-width: 415px) {
+  #home .head #all svg, #home .head h2 { display: none }
+  #theatre .screenTools { font-size: .74rem }
+  #theatre .screenTools a:not(#master) { display: none }
+  #master { margin-left: auto }
+}
+@media (max-width: 368px) {
+  #bill small { display: none }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  #theatre header { padding-block: max(2px, env(safe-area-inset-top)) 2px }
+  #theatreLabel, #bill small { display: none }
+  #bill button { font-size: .8rem; padding-inline: .78rem }
+  #theatre .screenTools { position: absolute; top: max(2px, env(safe-area-inset-top)); right: calc(54px + var(--inset)); padding: 0; font-size: .76rem; border: 0; z-index: 3 }
+  #theatre .screenTools a:not(#master) { display: none }
+  #scenes { padding-block: 4px max(3px, env(safe-area-inset-bottom)) }
+  #scenes button { flex-basis: 107px; height: 42px; font-size: .75rem }
+  #scenes img { height: 100%; opacity: .45 }
+  #scenes span { position: absolute; bottom: 3px; left: 6px; max-width: calc(100% - 10px); text-shadow: 0 1px 3px #000 }
+  #scenes small { top: 1px; left: 3px; font-size: .65rem }
+  #trailerPage header { display: none }
+  #trailerPage .screenTools { position: absolute; top: 5px; left: 2vw; width: 25vw; padding: 0; flex-direction: column; align-items: flex-start; border: 0 }
+  #trailerPage .screenTools a { margin: 0 }
+  #trailerPage nav { position: absolute; right: 2vw; top: 5px; width: 25vw; flex-direction: column; padding: 0 }
+}
+@media (max-width: 580px) and (orientation: landscape) {
+  #theatre .screenTools #master { display: none }
+}
+.reelPlay {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  color: var(--gold);
+  border: 1px solid #f3daaaad;
+  background: #05101acf;
+  box-shadow: 0 3px 32px #0006;
+}
+.reelPlay svg { width: 30px; height: 30px; stroke: none; fill: currentColor }
+.reelPlay:hover { color: var(--paper); background: #091725 }
+
+/* A shared 60 fps admission strip, separate from the chapter navigation.
+   Keep its controls in flow when the short landscape header becomes compact. */
+#screenings {
+  display: flex;
+  align-items: stretch;
+  color: var(--gold);
+  align-self: center;
+  border: 1px solid #e7c9916e;
+  border-radius: 4px;
+  background: #04111edb;
+  white-space: nowrap;
+}
+#screenings small {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: .94rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  padding: 0 .61rem;
+  background: linear-gradient(115deg, #fff1cb, #e2c185);
+  color: #172334;
+}
+#screenings small b { font: 500 10px/1.25 system-ui, sans-serif; letter-spacing: .01em }
+#home .head #screenings button {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  min-height: 44px;
+  padding: 0 .92em;
+  color: var(--paper);
+  letter-spacing: .025em;
+}
+#screenings button + button::before {
+  position: absolute;
+  content: '';
+  width: 1px;
+  height: 45%;
+  left: 0;
+  background: #efd29d59;
+}
+#home #screenings button:is(:focus-visible, :hover) { color: var(--gold); background-color: #e3c38b18 }
+#screenings button span { font-variant-numeric: tabular-nums; color: var(--gold) }
+@media (max-width: 980px) {
+  #home .head { gap: 12px }
+  #home .head #screenings button { padding: 0 .7em }
+}
+@media (max-width: 690px) {
+  #home .head:has(#screenings:not([hidden])) h2 { display: none }
+  #home .head { gap: 6px; justify-content: space-between }
+  #home .head #screenings button { padding: 0 .6em; font-size: .84rem; letter-spacing: 0 }
+  #screenings button span { display: block; font-size: .72rem; margin-top: 2px }
+}
+@media (max-width: 546px) {
+  #screenings { flex: 1; max-width: 23rem }
+  #home .head #screenings button { flex: 1 }
+  #screenings small { padding-inline: .5rem }
+  #home .head #all { min-height: 44px; min-width: 65px }
+}
+@media (max-width: 375px) {
+  #screenings small { padding-inline: .34rem }
+  #home .head #screenings button { padding-inline: .22em; font-size: .8rem }
+}
+@media (max-height: 575px) and (orientation: landscape) {
+  #home .head:has(#screenings:not([hidden])) { justify-content: space-between; margin-block: 6px }
+  #home .head:has(#screenings:not([hidden])) #all { position: static; margin-left: auto }
 }

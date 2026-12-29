@@ -1,6 +1,6 @@
 // Metres in the ship's world frame. Use exactly the same star seeds and
 // drag as the photographed sequence, so time jumps never restart a flare.
-import { fade } from './descent.mjs'
+import { fade, fracture } from './descent.mjs'
 const { sin, cos, log1p, exp, min, max, imul, PI } = Math
 const launch = 165.13, crack = 167.657
 function sequence(seed) {
@@ -39,9 +39,9 @@ export function electricArc(t, aft, source, emit) {
     return
   }
   const ca=cos(aft.z), sa=sin(aft.z)
-  const x=.53*(aft.x+.6*ca-22.22*sa)-.47*14.7
+  const x=aft.x+(fracture+.6)*ca-22.22*sa
   const y=.53*11+.47*10.22
-  const z=max(.033,.53*(aft.y+.6*sa+22.22*ca)+.47*2.39)
+  const z=max(.033,aft.y+(fracture+.6)*sa+22.22*ca)
   const pulse = exp(-(((elapsed-.052)*23)**2)) + .24*exp(-(((elapsed-.204)*25)**2))
   source.set(x,y,z,pulse)
   if (pulse>.0001) {

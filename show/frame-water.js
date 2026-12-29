@@ -1,4 +1,4 @@
-import { rad, fade } from './descent.mjs'
+import { rad, fade, fracture } from './descent.mjs'
 const { sin, cos, min, max, tan } = Math
 // Conservative corners of the profile: heel, plating, bulwarks, funnel and spar.
 export const silhouette = [
@@ -10,13 +10,13 @@ export const silhouette = [
     [-63, 14, 21],
     [-54, 4, 42],
     [-18, 4, 42],
-    [0, 14, 21],
-    [0, 12, -10.5],
+    [17, 4, 42],
+    [fracture, 14, 21],
+    [fracture, 12, -10.5],
   ],
   [
-    [0, 14, 21],
-    [0, 12, -10.5],
-    [17, 4, 42],
+    [fracture, 14, 21],
+    [fracture, 12, -10.5],
     [52, 4, 42],
     [96, 0, 56],
     [126, 7, -8.6],

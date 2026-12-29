@@ -22,7 +22,7 @@ export const stacks = source.map(([station, foot, fire, length, side, yaw, arc, 
     station, fire, length, side, yaw, arc, sink, dir, heel,
     cap: new V(station + 4.48 - midship, 0, 42.57),
     pivot: heel.clone().addScaledVector(dir, 2.82),
-    end: fire + length, part: i < 2 ? 0 : 1,
+    end: fire + length, part: i < 3 ? 0 : 1,
   }
 })
 export function deckAt(t, ship, sim) {

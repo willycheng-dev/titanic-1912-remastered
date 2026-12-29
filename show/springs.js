@@ -1,4 +1,5 @@
 import * as T from 'three'
+import press from './pressure.glsl'
 import { scars, mobileShift } from './bilge-data.mjs'
 import { midship } from './descent.mjs'
 
@@ -36,12 +37,12 @@ export function seams(uniforms, quality) {
   geo.setIndex(strips)
   const split=new T.Mesh(geo,new T.ShaderMaterial({
     uniforms,side:T.DoubleSide,
-    vertexShader:`
+    vertexShader:press+`
       attribute vec4 flange;
       uniform vec3 iceGuide;
       varying float face,rangeToEye;
       void main(){
-        vec3 p=position;
+        vec3 p=collapsePlate(position);
         p.yz+=flange.xy*smoothstep(.0,.88,iceGuide.y-flange.z);
         vec4 view=modelViewMatrix*vec4(p,1.);
         face=flange.w;
@@ -61,7 +62,7 @@ export function seams(uniforms, quality) {
   gas.setAttribute('current',new T.Float32BufferAttribute(currents,4))
   const air=new T.Points(gas,new T.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,
-    vertexShader:`
+    vertexShader:press+`
       attribute vec4 current;
       uniform float take,lens;
       uniform vec3 iceGuide;
@@ -70,7 +71,7 @@ export function seams(uniforms, quality) {
         float age=fract(current.y+take*(.38+.34*current.w));
         float width=current.z,phase=current.w;
         float spread=sqrt(age);
-        vec3 p=position+vec3(3.3*age*(1.+width)+.21*spread*sin(27.*age+phase*13.),
+        vec3 p=collapsePlate(position)+vec3(3.3*age*(1.+width)+.21*spread*sin(27.*age+phase*13.),
                     .08+spread*(.19+.58*phase+.14*cos(13.*age+width*19.)),
                     age*(3.19+.7*width));
         vec4 view=modelViewMatrix*vec4(p,1.);

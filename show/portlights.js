@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { lights } from './scuttles.mjs'
-import { midship } from './descent.mjs'
+import { midship, fracture } from './descent.mjs'
 import vertexShader from './portlight.vert'
 import glazing from './portlight.frag'
 import water from './water.js'
@@ -40,7 +40,7 @@ export function ports(part, U, film) {
   for (const row of lights)
     for (const s of [-1, 1]) {
       const [x, y, z, u, v, w, r, t, b] = row.map((value) => value * 1e-5)
-      if ((x - midship) * part < -1.46) continue
+      if ((x - midship - fracture) * part < -1.46) continue
       spots.push(x - midship, y * s, z)
       major.push(u, v * s, w)
       minor.push(r, t * s, b)
@@ -102,7 +102,7 @@ export function deadlights(outer,U,part) {
         visibility=front*smoothstep(.085,.41,pixel)*smoothstep(.12,5.,-cameraPosition.z);
         rim=.17+.83*max(0.,direction.z*.53+.61*facing);
         weight=1./(scale*scale);
-        gl_Position=visibility>.001&&centre.x*part>0.?clip:vec4(5.,5.,5.,1.);
+        gl_Position=visibility>.001&&(centre.x-28.)*part>0.?clip:vec4(5.,5.,5.,1.);
       }`,
     fragmentShader:`
       varying vec2 pane;

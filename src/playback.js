@@ -1,5 +1,6 @@
 import { say } from './i18n.js'
 import { projector } from './reel.js'
+import { featureHD } from './quality.js'
 import { shots, clamp } from './cuts.js'
 import { feature, length, runtime, cut, source, toFilm, neighbor } from './picture.js'
 import { orbitable } from './sightline.js'
@@ -68,17 +69,13 @@ const events = {
 const standard = projector($('reel'), events)
 const finale = __HD__
 export const high = finale ? projector($('reel'), events, finale) : null
-// Prefer full HD on larger, connected displays, keeping metered devices
-// and older players on the leaner stream. A manual choice always wins.
+// Reconsider the home-page default on rotation. Never restart an
+// in-progress movie just because a device switched orientation.
 const network = globalThis.navigator?.connection
-S.homeHD = !!(
-  high?.canStream &&
-  !high.origin &&
-  innerWidth >= 900 &&
-  !network?.saveData &&
-  !/2g|3g/.test(network?.effectiveType || '') &&
-  (!network?.downlink || network.downlink >= 5.5)
-)
+const preferHD = () => !!(high?.canStream && !high.origin &&
+  featureHD(innerWidth, innerHeight, devicePixelRatio, network))
+S.homeHD = preferHD()
+let chosen = false
 export function preferred() {
   return S.homeHD && high ? high : standard
 }
@@ -90,7 +87,15 @@ function setupQuality() {
   $('megs').textContent = say('約 ' + mb + ' MB', '~' + mb + ' MB')
 }
 setupQuality()
+function reconsider() {
+  if (chosen || S.homeHD === preferHD()) return
+  S.homeHD = preferHD()
+  setupQuality()
+}
+addEventListener('resize', reconsider)
+network?.addEventListener?.('change', reconsider)
 on('resolution', () => {
+  chosen = true
   S.homeHD = !S.homeHD
   setupQuality()
   preferred().warm()
@@ -467,7 +472,11 @@ export async function open(at, run = true, explore = false, roll = false, live =
   const limit = runtime(S.free)
   S.t = clamp(at, 0, limit)
   line.max = limit
-  document.querySelector('.duration').textContent = ' / ' + clock(limit)
+  const scale = S.free ? say('3D 探索時間軸', '3D exploration time') : say('播放時間', 'Film time')
+  line.setAttribute('aria-label', scale)
+  const endLabel = document.querySelector('.duration')
+  endLabel.textContent = ' / ' + clock(limit) + (S.free ? ' · 3D' : '')
+  endLabel.title = scale
   if (!high || S.t < high.origin) S.wantHD = false
   const nextReel = S.wantHD && high ? high : standard
   if (S.offline !== nextReel) {
@@ -481,7 +490,7 @@ export async function open(at, run = true, explore = false, roll = false, live =
   $('hint').hidden = true
   $('waiting').hidden = true
   music.pause()
-  accompany(false, run)
+  const audioReady = accompany(false, run)
   if (!continuous) wake()
   timeline()
   syncUI()
@@ -499,6 +508,11 @@ export async function open(at, run = true, explore = false, roll = false, live =
     }
     S.film.day.hidden = S.film.night.hidden = true
     $('veil').hidden = false
+    if (audioReady) {
+      S.offline.warm(S.t)
+      await audioReady
+      if (id !== epoch) return
+    }
     return S.offline.open(S.t, S.playing, S.speed, S.muted || S.song, $('complete').checked)
   }
   S.offline.stop()

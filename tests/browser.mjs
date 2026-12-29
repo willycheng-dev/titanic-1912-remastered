@@ -12,8 +12,14 @@ if (shots) mkdirSync(shots, { recursive: true })
 const server = createServer(serve)
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
 const site = `http://127.0.0.1:${server.address().port}/`
+const serial = process.env.SOFTWARE_GL === '1'
+// Headless Linux can also run ANGLE over Mesa without an X server.
+const angle = process.env.TEST_ANGLE || 'swiftshader'
 const browser = await chromium.launch({
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=' + angle,
+    ...(angle === 'swiftshader' ? ['--enable-unsafe-swiftshader'] : ['--enable-gpu']),
+    '--ignore-gpu-blocklist'],
 })
 const state = (page) => page.evaluate(() => window.testFilm.state())
 const live = (page) =>
@@ -23,7 +29,7 @@ const live = (page) =>
       return s?.active && !s.pending && !s.movie
     },
     null,
-    { timeout: 55000 }
+    { timeout: serial ? 180000 : 55000 }
   )
 // Mean colour of the live canvas, read back through a 2D copy.
 const colour = (page) =>
@@ -43,6 +49,11 @@ const inside = async (page, id) => {
 const only = process.argv[3]?.split(',')
 const cases = {
   async looks(page) {
+    // A desktop session may grant clipboard access on click. Refuse it for
+    // this one case to exercise the site's manual-copy link intentionally.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError') } }
+    }))
     await page.goto(site + '?check#view/8.4')
     await live(page)
     const film = await colour(page)
@@ -60,6 +71,16 @@ const cases = {
     await live(page)
     assert.equal((await state(page)).look, 1)
   },
+  async clipboard(page) {
+    await page.context().grantPermissions(['clipboard-read','clipboard-write'], { origin: site })
+    await page.goto(site + '?check')
+    await page.evaluate(() => void window.testFilm.open(40, false))
+    await page.waitForFunction(() => window.testFilm.state().movie && !window.testFilm.state().pending)
+    await page.click('#copyTime')
+    await page.waitForFunction(() => !document.querySelector('#notice').hidden)
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#(?:film|hd)\/40$/)
+    assert(await page.isHidden('#manualLink'))
+  },
   async postcard(page) {
     await page.goto(site + '?check#view/39.5//engraving')
     await live(page)
@@ -73,10 +94,13 @@ const cases = {
     await page.goto(site + '?check#view/163.3/')
     await live(page)
     await page.click('#tour')
-    await page.waitForFunction(() => window.testFilm.state().tour, null, { timeout: 20000 })
+    // On a CPU rasterizer requestAnimationFrame itself can block for
+    // seconds at the cut. Poll state independently of the paint callbacks.
+    const stateCheck = serial ? { polling: 120, timeout: 150000 } : { timeout: 20000 }
+    await page.waitForFunction(() => window.testFilm.state().tour, null, stateCheck)
     const { t } = await state(page)
-    await page.waitForFunction((from) => window.testFilm.state().t > from + 0.3, t, { timeout: 20000 })
-    await page.waitForFunction(() => window.testFilm.state().t >= 179, null, { timeout: 30000 })
+    await page.waitForFunction((from) => window.testFilm.state().t > from + 0.3, t, stateCheck)
+    await page.waitForFunction(() => window.testFilm.state().t >= 179 && window.testFilm.state().tour, null, serial ? stateCheck : { timeout: 30000 })
     await page.click('#tour')
     assert.equal((await state(page)).tour, false)
   },
@@ -104,6 +128,8 @@ const cases = {
     await page.goto(site + '?check')
     // The rendered film is the default. The mix is a choice.
     assert.equal(await page.getAttribute('#styles button:nth-child(2)', 'aria-pressed'), 'true')
+    await page.evaluate(() => document.querySelector('#cover').dispatchEvent(new Event('load')))
+    assert(await page.evaluate(() => document.querySelector('#sketch').hidden && document.querySelector('#divide').hidden))
     await page.click('#styles button')
     await page.waitForFunction(() => !document.querySelector('#sketch').hidden)
     assert.equal(await page.getAttribute('#styles button', 'aria-pressed'), 'true')
@@ -128,6 +154,11 @@ const cases = {
   },
   // A quiet generated tone stands in for the viewer's own recording.
   async song(page) {
+    // Playback controls fade out while a busy host finishes a seek.
+    const control = async (selector) => {
+      if (await page.locator('#player.sleeping').count()) await page.click('#stage')
+      await page.click(selector)
+    }
     const rate = 8000, wave = Buffer.alloc(44 + rate * 200 * 2)
     wave.write('RIFF', 0); wave.writeUInt32LE(wave.length - 8, 4); wave.write('WAVEfmt ', 8)
     wave.writeUInt32LE(16, 16); wave.writeUInt16LE(1, 20); wave.writeUInt16LE(1, 22)
@@ -136,6 +167,15 @@ const cases = {
     await page.addInitScript(() => {
       const make = document.createElement.bind(document)
       document.createElement = (tag) => (tag === 'audio' ? (window.tune = make(tag)) : make(tag))
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (when, from, ...rest) {
+        if (this.buffer?.duration === 200) {
+          const cue = (window.cue = { when, from, source: this, paused: false })
+          const stop = this.stop
+          this.stop = function (...args) { cue.paused = true; return stop.apply(this, args) }
+        }
+        return start.call(this, when, from, ...rest)
+      }
     })
     await page.goto(site + '?check')
     await page.click('#listen')
@@ -148,18 +188,21 @@ const cases = {
     await page.waitForSelector('#songStart:not([hidden])')
     assert.equal(await page.textContent('#songAt'), '0:32')
     await page.click('#start')
-    const heard = () => page.evaluate(() => ({
-      gap: window.tune.currentTime - 32 - window.testFilm.state().t,
-      paused: window.tune.paused, film: document.querySelector('#reel').muted, t: window.testFilm.state().t,
-    }))
+    const heard = () => page.evaluate(() => {
+      const cue = window.cue
+      const t = document.querySelector('#reel').currentTime
+      const at = cue ? cue.from + (cue.source.context.currentTime - cue.when) : window.tune.currentTime
+      return { gap: at - 32 - t, paused: window.tune.paused && (!cue || cue.paused),
+        film: document.querySelector('#reel').muted, t }
+    })
     await page.waitForFunction(() => window.testFilm.state().t > 2, null, { timeout: 30000 })
     const now = await heard()
     assert(!now.paused && now.film && Math.abs(now.gap) < 0.4, JSON.stringify(now))
-    await page.click('#mute')
+    await control('#mute')
     assert((await heard()).paused)
-    await page.click('#mute')
-    await page.waitForFunction(() => !window.tune.paused)
-    await page.click('#playBtn')
+    await control('#mute')
+    await page.waitForFunction(() => !window.tune.paused || window.cue?.paused === false)
+    await control('#playBtn')
     assert((await heard()).paused)
     await page.keyboard.press('Escape')
     await page.click('#listen')
@@ -185,10 +228,12 @@ const worker = async () => {
   for (const [name, run] of queue) {
     const started = Date.now()
     const page = await browser.newPage({ viewport: { width: 960, height: 620 }, acceptDownloads: true })
+    if (serial) page.setDefaultTimeout(210000)
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => /shader|WebGLProgram|GL_INVALID/i.test(m.text()) && errors.push(m.text()))
     try {
+      if (serial) console.log('Testing', name, 'via', angle)
       await run(page)
       assert.deepEqual(errors, [])
       console.log('✓', name, Date.now() - started + ' ms')
@@ -200,7 +245,7 @@ const worker = async () => {
     await page.close()
   }
 }
-await Promise.all([worker(), worker()])
+await Promise.all(serial ? [worker()] : [worker(), worker()])
 await browser.close()
 server.close()
 process.exit(failed ? 1 : 0)

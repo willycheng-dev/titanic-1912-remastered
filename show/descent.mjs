@@ -1,7 +1,17 @@
-// The plate midpoint is the hinge. Both transforms send (0,0,-keel) to
+// The break lies 28 metres aft of midships. Both transforms send (28,0,-keel) to
 // the same point, even on a backwards seek. Angles increase bow down.
 import { keel, midship, supports } from './lines.mjs'
 export { midship, keel }
+export const fracture = 28 // between funnels 3 and 4, as in cinema/sink.py
+const contactLine = (() => {
+  const [, [x0, y0], [x1, y1]] = supports[1]
+  const waterway = [fracture, y0 + (y1-y0)*(fracture-x0)/(x1-x0)]
+  const atHinge = ([x,z]) => [x-fracture,z]
+  return [
+    [waterway,...supports[0]].map(atHinge),
+    [waterway,...supports[1].filter(([x])=>x>fracture)].map(atHinge),
+  ]
+})()
 const ease = (u) => u * u * (3 - 2 * u)
 export const end = 152,
   bed = 3800
@@ -31,7 +41,7 @@ export function support(angle, half = 0) {
     cs = Math.cos(angle * rad)
   let down = -Infinity,
     foot = 0
-  for (const [x, z] of supports[half]) {
+  for (const [x, z] of contactLine[half]) {
     const y = -x * sn - z * cs
     if (y > down) {
       down = y
@@ -41,7 +51,10 @@ export function support(angle, half = 0) {
   return [down, foot]
 }
 export const reach = (angle, half) => support(angle, half)[0]
-export const joint = ([x, z, a]) => [x + keel * Math.sin(a * rad), z - keel * Math.cos(a * rad)]
+export const joint = ([x, z, a]) => [
+  x + fracture * Math.cos(a * rad) + keel * Math.sin(a * rad),
+  z + fracture * Math.sin(a * rad) - keel * Math.cos(a * rad),
+]
 export const opening = 29,
   touchdown = 135
 export function disaster(t) {
@@ -108,7 +121,10 @@ export function disaster(t) {
     [152, 3794]
   )
   const landing = bed - reach(angle)
-  const depth = Math.min(landing, freeDepth + (landing - freeDepth) * fade(t, 130, touchdown))
+  // The original plunge curve and the depth instrument use the central
+  // keel datum. Propagate it to the hinge before constraining either part.
+  const hingeDepth = freeDepth - fracture * Math.sin(angle * rad)
+  const depth = Math.min(landing, hingeDepth + (landing - hingeDepth) * fade(t, 130, touchdown))
   const tail =
     angle -
     fold +
@@ -128,7 +144,7 @@ export function disaster(t) {
   // The forward end bears on the seabed. The other half continues down
   // under its own inertia and comes to rest a short distance astern.
   const roll = 134 * (Math.cos(angle * rad) - Math.cos(35 * rad)) * fade(t, 135, 141)
-  const pivot = drift + roll
+  const pivot = drift + roll + fracture * Math.cos(angle * rad)
   const aftLimit = bed - reach(tail, 1)
   const freeStern = k(
     [0, 0],
@@ -139,11 +155,11 @@ export function disaster(t) {
     [149, 3795],
     [152, bed - reach(0, 1)]
   )
-  const released = depth + (freeStern - depth) * fade(t, 135, 138)
+  const released = depth + (freeStern - fracture * Math.sin(tail * rad) - depth) * fade(t, 135, 138)
   const sternDepth = Math.min(aftLimit, released)
   function part(p, x, d) {
     const a = p * rad
-    return [x - keel * Math.sin(a), keel * Math.cos(a) - d, p]
+    return [x - fracture * Math.cos(a) - keel * Math.sin(a), keel * Math.cos(a) - fracture * Math.sin(a) - d, p]
   }
   const bow = part(angle, pivot - 4 * release, depth)
   const stern = part(tail, pivot + 15 * release, sternDepth)
@@ -164,9 +180,9 @@ export function disaster(t) {
     [152, 319]
   )
   const look = [
-    pivot + k([0, 0], [30, 0], [35, 8], [51, 2], [80, -4], [126, -4], [138, 2], [152, 5]),
+    drift + roll + fracture * Math.cos(angle * rad) * fade(t, 22, 30) * (1-fade(t, 40, 60)) + k([0, 0], [30, 0], [35, 8], [51, 2], [80, -4], [126, -4], [138, 2], [152, 5]),
     0,
-    -depth +
+    -depth - fracture * Math.sin(angle * rad) * (1-fade(t, 22, 30) * (1-fade(t, 40, 60))) +
       k(
         [0, 19],
         [29, 17],

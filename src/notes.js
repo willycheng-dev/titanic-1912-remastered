@@ -28,7 +28,7 @@ export const notes = {
   29: ['watch', '4 月 14 日晚間 11 點 40 分，瞭望員弗雷德里克．弗利特敲了三下鐘，並打電話通知駕駛台：前方有冰山。', 'At 11:40 pm on 14 April, lookout Frederick Fleet struck the bell three times and telephoned the bridge: iceberg ahead.'],
   31: ['hull', '船體以 15 道水密艙壁分隔。撞擊後，水進入的艙區超過了設計所能承受的範圍。', 'Fifteen watertight bulkheads divided the hull. The collision opened more compartments than the design could survive.'],
   32: ['help', '無線電室以呼號 MGY 發出求救，先用 CQD，後來也用了 SOS。卡柏菲亞號在 58 海里外收到，立刻轉向趕來。', 'The wireless room called for help as MGY, first with CQD and then with SOS as well. Carpathia heard it from 58 miles away and turned towards her.'],
-  34: ['map', '殘骸分成兩大段，躺在海床上，相距約 600 公尺，各家數字略有不同。片中兩段一路相連到海底，是戲劇化的安排。', 'The wreck lies in two main parts, about 600 metres apart, though figures vary. In this film the halves stay joined all the way down, which is an invention.'],
+  34: ['map', '殘骸分成兩大段，躺在海床上，相距約 600 公尺，各家數字略有不同。自由探索中保留龍骨牽連的戲劇化設定，影片分別追蹤兩段船身。', 'The wreck lies in two main parts, about 600 metres apart, though figures vary. The films track each half separately. Only the interactive reconstruction keeps them tethered to the seabed for dramatic effect.'],
   36: ['rescue', '英國調查報告記錄 712 人獲救，也有資料寫 705 人。超過 1,500 人罹難。', 'The British report counted 712 people saved. Other sources give 705. More than 1,500 died.'],
   38: ['light', '水下 200 到 1,000 公尺稱為微光帶，陽光已不足以進行光合作用。', 'Between 200 and 1,000 metres lies the twilight zone. Sunlight still arrives here, but too little for photosynthesis.'],
   39: ['light', '超過 1,000 公尺就完全沒有陽光。片中的光是為了讓人看見船身而加上的。', 'Below 1,000 metres no sunlight arrives at all. The light in this film was added so that the hull can be seen.'],
