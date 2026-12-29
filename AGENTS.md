@@ -18,7 +18,7 @@ Notes for whoever continues this project, human or agent. Reply to the owner in 
 | Website, `main` → GitHub Pages | Live. `check.yml` tests, then publishes `dist`. |
 | Tour and trailer | Withdrawn at the owner's request. The home page button hides itself until `dist/films/tour.mp4` or `promo.mp4` exists. |
 | The site's own 168 s film (`dist/stream`) | Still the **old** collision and sinking, shots s29 to s43. It stays until the new shots replace it, or the site would have no film. |
-| New sinking, `studio/cinema/sink.py` | 26 shots, 98 s. Preview on the `preview` release. Waiting for the owner's verdict. |
+| New sinking, `studio/cinema/sink.py` | 26 shots, 98 s. Preview: `studio/cinema/sinking-preview.mp4`, 960 × 540, 24 fps. Waiting for the owner's verdict. |
 | Daytime and interior scenes, s00 to s28 | Full-quality 60 fps pieces remain on the releases `render-work` and `render-work-2`, tagged v1 to v3. The owner did not object to these scenes. Rendering them took most of a day, so reuse them. |
 
 ## The new sinking
@@ -58,6 +58,14 @@ Workflow files live in `studio/cinema`. To run one, copy it to `.github/workflow
 | `finish.yml` | `finish` | Graded, captioned, joined films |
 
 Then `python studio/cinema/preview.py join <frames> dist/score.m4a preview.mp4` makes the preview, with captions and temporary sound. `FONTS` names a folder holding `tc.ttf`; `tools.sh` fetches it.
+
+`studio/cinema/tools` holds checks used along the way: `try.sh` renders single frames into one sheet, `jump.py` finds jumps in a finished film, `flick.py` measures flicker, `fetch.py` downloads the pieces.
+
+## Still to clean up
+
+The owner asked for the old films to be deleted. They are gone from the site, but these remain on GitHub: the `films-1` release, and in `render-work` and `render-work-2` the old sinking (`s29` to `s43`, promo `c1` to `e2`) and the trial pieces (`t1`, `t2`, `t3`). The branches `render`, `render-wip`, `finish` and `site-wip` are finished with. The `preview` release holds only frames of the preview. Confirm with the owner before deleting.
+
+The sound of every film was checked by level only. Nobody has listened to it.
 
 ## Next, once the preview is approved
 
