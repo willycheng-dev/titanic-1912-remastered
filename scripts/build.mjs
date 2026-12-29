@@ -89,6 +89,7 @@ save(
   'credits.txt',
   read('src/credits.txt').replace('{SOUNDTRACK}', () => read(join(media, 'music.txt')).trim())
 )
+const trailer = existsSync(join(dest, 'films/promo.mp4'))
 save('review/night-sky.txt', read('src/night-sky.txt'))
 for (const [lang, page] of [
   ['zh-Hant', 'index.html'],
@@ -98,10 +99,12 @@ for (const [lang, page] of [
   const { english, ...base } = edition
   const { about: musicNotes, ...album } = lang === 'en' ? { ...base, ...english } : base
   const fields = { ...text, ...album, musicNotes }
-  // Until the tour is rendered the screen shows the trailer alone.
+  // The tour and trailer are optional: without films the button is hidden, without the tour the screen shows the trailer alone.
   const toured = existsSync(join(dest, 'films/tour.mp4'))
   if (!toured) Object.assign(fields, { theatre: fields.promoFilm, theatreTime: '01:21' })
   const html = read('src/index.html')
+    .replace('id="theatreStart"', (x) => (toured || trailer ? x : x + ' hidden'))
+    .replace(/<button data-src="films\/promo[^]*?<\/button>/, (x) => (trailer ? x : ''))
     .replace(/<button data-src="films\/tour[^]*?<\/button>|<a id="master"[^]*?<\/a>/g, (x) => (toured ? x : ''))
     .replace(/{{(\w+)}}/g, (_, key) => {
       if (!(key in fields)) throw Error('Unfilled programme field ' + key)
@@ -113,7 +116,17 @@ for (const [lang, page] of [
     )
   save(page, html)
 }
-save('trailer.html', read('src/trailer.html').replaceAll('{{site}}', 'https://willycheng-dev.github.io/titanic-1912-remastered/'))
+save(
+  'trailer.html',
+  (trailer
+    ? read('src/trailer.html')
+    : read('src/trailer.html')
+        .replace(/<meta property="og:video[^\n]*\n/, '')
+        .replace('films/share.jpg', 'cover.jpg')
+        .replace(/<video [^]*?<\/video>/, '<p>新版宣傳片製作中</p>')
+        .replace(/<a href="films\/promo.mp4"[^]*?<\/a>/, '')
+  ).replaceAll('{{site}}', 'https://willycheng-dev.github.io/titanic-1912-remastered/')
+)
 console.log(
   'Built',
   relative(root, dest),

@@ -91,6 +91,10 @@ python scripts/reshoot.py site.mkv --first 0 --count 4032 --out media
 
 The hull is lifted about 15 metres during the breakup so that the break stands clear of the water. That is staging, not a claim about the event.
 
+### The sinking is being remade
+
+The published tour and trailer were withdrawn: in them the ship slides past the ice without touching it. `studio/cinema/sink.py` stages the collision and sinking again. See [`AGENTS.md`](../AGENTS.md).
+
 ## Publishing
 
 Every push to `main` runs the checks. If they pass, `.github/workflows/check.yml` commits `dist/` to the `gh-pages` branch, which GitHub Pages serves. Run `npm run build` and commit `dist/` with your change, or the check stops before publishing.

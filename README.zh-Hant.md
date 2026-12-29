@@ -11,8 +11,6 @@
 | | |
 | --- | --- |
 | **全新正片** | 44 個場景全部在 Blender Cycles 以光線追蹤重新打光、算圖，材質、運鏡、海面、冰山與殘骸都是新的。 |
-| **完整導覽** | 3 分 40 秒，1920 × 1080、60 fps，每一格都是實際算圖。可在首頁觀看，或[下載高畫質版](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4)。 |
-| **直式宣傳片** | 1 分 21 秒，1080 × 1920、60 fps。[分享頁](https://willycheng-dev.github.io/titanic-1912-remastered/trailer.html) · [高畫質版](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4) |
 | **混合版** | 選「混合」，畫風就會隨章節改變：先在藍圖上描線，再轉為實景、銅版畫與默片。 |
 | **自選配樂** | 選一個自己擁有的音檔，影片就會同步用它配樂。檔案只留在你的瀏覽器，不會上傳。 |
 | **五種畫風** | 任何即時視角都能切換成電影、藍圖、銅版畫、默片或彩色玻片。線條取自真實幾何的深度，不是在畫面上套濾鏡。 |

@@ -11,8 +11,6 @@ A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willychen
 | | |
 | --- | --- |
 | **A new film** | All 44 scenes were lit and path traced again in Blender Cycles, with new materials, cameras, sea, ice and wreck. |
-| **The complete tour** | 3:40, 1920 × 1080 at 60 frames a second, every frame rendered. Watch it on the home page or [download the master](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4). |
-| **A vertical trailer** | 1:21, 1080 × 1920 at 60 frames a second. [Share page](https://willycheng-dev.github.io/titanic-1912-remastered/trailer.html) · [master](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4) |
 | **A mixed version** | Choose Mix and the film changes look with its chapters: drawn on a blueprint, then filmed, engraved, silent. |
 | **Your own music** | Choose a recording you own and the film plays to it, in step. It stays in your browser and is never uploaded. |
 | **Five looks** | Print any live view as film, blueprint, copper engraving, silent film or autochrome. Lines come from the depth of the real geometry, not from a filter over the picture. |
