@@ -63,7 +63,7 @@ Then `python studio/cinema/preview.py join <frames> dist/score.m4a preview.mp4` 
 
 ## Still to clean up
 
-The owner asked for the old films to be deleted. They are gone from the site, but these remain on GitHub: the `films-1` release, and in `render-work` and `render-work-2` the old sinking (`s29` to `s43`, promo `c1` to `e2`) and the trial pieces (`t1`, `t2`, `t3`). The branches `render`, `render-wip`, `finish` and `site-wip` are finished with. The `preview` release holds only frames of the preview. Confirm with the owner before deleting.
+The old films, the old sinking's pieces, the trial pieces and the finished branches were deleted on 29 December 2026 at the owner's request. `render-work` and `render-work-2` now hold only the daytime, interior and dusk scenes: keep them. The `preview` release (1.7 GB) holds only frames of the preview and can go once the owner has approved it. The branch `site-wip` equals `main`.
 
 The sound of every film was checked by level only. Nobody has listened to it.
 
