@@ -120,7 +120,7 @@ def ship(rust=0., whole=False):
 
 def berg():
     G = D + 'geo/'; p = np.fromfile(G + 'ice.p', '<f4').reshape(-1, 3); f = np.fromfile(G + 'ice.f', '<u4').reshape(-1, 3); me = bpy.data.meshes.new('ice'); me.vertices.add(len(p)); me.vertices.foreach_set('co', p.ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.ravel().astype('i4')); me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 3, dtype='i4')); me.update(calc_edges=True); me.shade_smooth()
-    ob = bpy.data.objects.new('Iceberg', me); sc.collection.objects.link(ob); S['bodies'][6].append(ob); s = M('Glacier ice', Roughness=.38, Subsurface_Weight=.55, Subsurface_Scale=1.6, IOR=1.31); s.p.inputs['Subsurface Radius'].default_value = (.25, .75, 1.)
+    ob = bpy.data.objects.new('Iceberg', me); sc.collection.objects.link(ob); S['bodies'][6].append(ob); s = M('Glacier ice', Roughness=.38, Subsurface_Weight=.14, Subsurface_Scale=.48, IOR=1.31); s.p.subsurface_method='BURLEY'; s.p.inputs['Subsurface Radius'].default_value = (.25, .75, 1.)
     n = s.noise(.22, 9, (1, 1, 2.6), .62); s.set('Base_Color', s.ramp(n, (.32, (.36, .60, .74)), (.50, (.72, .84, .90)), (.64, (.93, .95, .96)))); s.set('Normal', s.bump(s.noise(1.7, 9, rough=.68), .16, .8, s.bump(s.noise(9, 6), .02, .6))); me.materials.append(s.m)
 
 def heaven(strength=1.):
@@ -135,7 +135,7 @@ def heaven(strength=1.):
 def dark_sea(scale=.38, wind=6):
     """Glassy ice-field water; foam gathers wherever something pierces it."""
     ob = R.sea(0., O[2], wind=wind, scale=scale, calm=True); m = ob.data.materials[0]; s = object.__new__(M); s.m = m; s.t = m.node_tree; s.p = next(n for n in s.t.nodes if n.type == 'BSDF_PRINCIPLED'); s.n = lambda k, **a: node(s.t, k, **a); s.l = lambda a, c: s.t.links.new(a, c)
-    ao = s.n('ShaderNodeAmbientOcclusion', samples=6, only_local=False); ao.inputs['Distance'].default_value = 5.; up = s.n('ShaderNodeCombineXYZ'); up.inputs[2].default_value = 1; s.l(up.outputs[0], ao.inputs['Normal']); near = s.math('SUBTRACT', 1., ao.outputs['AO'])
+    ao = s.n('ShaderNodeAmbientOcclusion', samples=2, only_local=False); ao.inputs['Distance'].default_value = 5.; up = s.n('ShaderNodeCombineXYZ'); up.inputs[2].default_value = 1; s.l(up.outputs[0], ao.inputs['Normal']); near = s.math('SUBTRACT', 1., ao.outputs['AO'])
     st = s.n('ShaderNodeValue'); S['churn'] = st.outputs[0]; st.outputs[0].default_value = 1.
     lace = s.math('ADD', s.math('MULTIPLY', s.noise(.8, 9, rough=.74), .6), s.math('MULTIPLY', s.noise(4., 7, rough=.75), .4)); foam = s.ramp(s.math('ADD', s.math('MULTIPLY', s.math('MULTIPLY', near, st.outputs[0]), .95), s.math('MULTIPLY', lace, .62)), (.60, (0,) * 3), (.86, (1,) * 3))
     s.set('Base_Color', s.mix(foam, (.002, .008, .014), (.72, .80, .84))); s.set('Roughness', s.math('ADD', s.math('MULTIPLY', foam, .6), .035))

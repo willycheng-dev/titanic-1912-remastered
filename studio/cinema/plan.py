@@ -1,49 +1,92 @@
-"""Divide the work in order.json between machines.
+"""Frame-accurate edit decision list shared by Cycles, post, audio and the site.
 
-  python plan.py matrix               the machines, as JSON for the workflow
-  python plan.py run <machine> <work> render this machine's pieces and upload each one
-
-order.json: {"machines": 20, "height": 1080, "samples": 16, "only": null, "work": [["tour", 2, 0], ...], "cost": {"tour s00": 60}}
-Each entry of "work" is a film, a frame step and an offset. A piece already in the release is skipped.
+Examples: python studio/cinema/plan.py show
+          python studio/cinema/plan.py cues src/tour.json
+One picture = 800 audio samples. Neither vertical frames nor missing images
+are inferred from another camera's footage.
 """
-import json, os, subprocess, sys, time
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import film as F
-order = json.load(open(HERE + '/order.json')); N = order['machines']; PIECE = order.get('piece', 1500)
+from dataclasses import dataclass
+from pathlib import Path
+import sys, json
+import film, sink
 
-def pieces():
-    done = []
-    for f, step, offset in order['work']:
-        for s in F.shots(f):
-            if order.get('only') and f'{f} {s[0]}' not in order['only']: continue
-            cost = order.get('cost', {}).get(f'{f} {s[0]}', 60); n = F.frames(s); all_ = list(range(offset, n, step))
-            if order.get('still'): done.append((60 + 3 * cost, f, s[0], n // 25, n // 25 + 2 * (n * 23 // 50), n * 23 // 50)); continue
-            k = max(1, round(PIECE / cost))
-            for i in range(0, len(all_), k): part = all_[i:i + k]; done.append((cost * len(part) + 40, f, s[0], part[0], part[-1], step))
-    return done
+FPS=60
+SIZE={'tour':(2560,1440),'promo':(1440,2560)}
+# Corresponding live vantage points. Every night cut remains selectable in the
+# full film, even where several angles illustrate one live stage.
+GROUPS=(1,3,5,9,14,17,18,19,20,21,22,23,24,25,26)
+LABELS=[
+ ('冰海之夜','Night on the Atlantic'),('船橋瞭望','On the bridge'),
+ ('右舷撞擊','Starboard impact'),('冰與鋼','Ice and steel'),
+ ('水線下的裂縫','Seams giving way'),('前井甲板','Forward well deck'),
+ ('六號鍋爐房','Boiler room No. 6'),('受損的船殼','The damaged hull'),
+ ('船艏下沉','Down by the bow'),('水密艙壁','Watertight bulkheads'),
+ ('船艏沒入海中','The forecastle floods'),('海水湧上船橋','Over the bridge'),
+ ('煙囪傾倒','The first funnel falls'),('螺旋槳出水','Propellers clear the sea'),
+ ('傾斜的甲板','The sloping deck'),('熄燈之前','The last lights'),
+ ('甲板斷裂','The deck parts'),('裂至龍骨','Fracture to the keel'),
+ ('船尾落回海面','The stern falls back'),('斷口進水','Flooding at the break'),
+ ('船尾直立','The final rise'),('沒入海中','Below the surface'),
+ ('船艏俯衝','Bow in free fall'),('船尾內爆','The stern implodes'),
+ ('龍骨觸底','Bow impact'),('北大西洋海床','On the seabed')]
+@dataclass(frozen=True)
+class Cut:
+    version:str
+    key:str
+    world:int
+    first:int
+    count:int
+    night:int=0
+    @property
+    def start(self):return self.first/FPS
+    @property
+    def end(self):return (self.first+self.count)/FPS
+    @property
+    def name(self):return f'{self.version}-{self.key}'
+    @property
+    def group(self):
+        return 'night' if self.night else ('sun' if self.world in film.OUT else 'rooms')
+    def filename(self,part=''):return f'{self.name}{part}.mp4'
 
-def target(p): _, f, name, first, last, step = p; return f"{order.get('tags', {}).get(f'{f} {name}', order['tag'])}-{f}-{name}-{first:04d}-{last:04d}-{step}.mkv"
-# GitHub holds at most 1,000 files in one release, so new pieces go to the last of these.
-STORES = ['render-work', 'render-work-2']
-def assets(): return [n for r in STORES for n in json.loads(subprocess.check_output(['gh', 'release', 'view', r, '--json', 'assets', '-q', '[.assets[].name]']))]
-def share(have=()):
-    # Films are dealt out in their order of work, so the first is finished first.
-    bins = [[0, []] for _ in range(N)]; rank = {f: k for k, (f, _, _) in reversed(list(enumerate(order['work'])))}
-    for p in sorted(pieces(), key=lambda p: (rank[p[1]], -p[0])):
-        if target(p) not in have: b = min(bins, key=lambda b: b[0]); b[0] += p[0]; b[1].append(p)
-    return bins
+def timeline(version):
+    assert version in SIZE
+    cursor=0
+    for shot in film.shots(version):
+        if shot[1]>28:continue
+        n=film.frames(shot)
+        yield Cut(version,shot[0],shot[1],cursor,n)
+        cursor+=n
+    for shot in sink.list_shots(version):
+        n=sink.frames(shot)
+        ident=int(shot[0])
+        scene=29+max(j for j,x in enumerate(GROUPS) if ident>=x)
+        yield Cut(version,'n'+shot[0],scene,cursor,n,ident)
+        cursor+=n
+    assert cursor=={'tour':12229,'promo':4800}[version],cursor
 
-if sys.argv[1] == 'matrix': have = assets(); json.dump(have, open(sys.argv[2] + '/have.json', 'w')); print(json.dumps([i for i, b in enumerate(share(have)) if b[1]]))
-elif sys.argv[1] == 'show':
-    for b in share(): print(round(b[0] / 3600, 2), 'h', len(b[1]))
-else:
-    work = sys.argv[3]; began = time.time()
-    for p in share(json.load(open(work + '/have.json')))[int(sys.argv[2])][1]:
-        cost, f, name, first, last, step = p; goal = target(p)
-        left = order.get('hours', 5.6) * 3600 - (time.time() - began)
-        if left < cost * .5: print('no time for', goal); break
-        out = f'{work}/out/{f}-{name}-{first}'
-        try: code = subprocess.run([sys.executable, HERE + '/shoot.py', work, f, name, str(first), str(last), str(step), str(order['height']), str(order['samples']), out], timeout=max(60, left)).returncode
-        except subprocess.TimeoutExpired: print('out of time in', goal); break
-        if code: print('failed', goal); continue
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '60', '-pattern_type', 'glob', '-i', out + '/*.png', '-c:v', 'libx264', '-preset', 'medium', '-crf', str(order.get('crf', 9)), '-pix_fmt', 'yuv420p10le', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int', f'{work}/{goal}'], check=True)
-        subprocess.run(['gh', 'release', 'upload', STORES[-1], f'{work}/{goal}', '--clobber'], check=True); print('done', goal, round(time.time() - began), 's', flush=True); subprocess.run(['rm', '-r', out])
+def all_cuts():return [s for version in SIZE for s in timeline(version)]
+def shots(version):return {s.key:s for s in timeline(version)}
+def markers():
+    return [[s.world,round(s.start,6),*([s.key,*LABELS[s.night-1]] if s.night else [])] for s in timeline('tour')]
+
+def cues(version):
+    cuts=shots(version)
+    def point(shot,physical):
+        s=next(q for q in sink.list_shots(version) if q[0]==shot)
+        c=cuts['n'+shot]
+        a,b=s[3]
+        return (c.first+round((c.count-1)*max(0,min(1,(physical-a)/(b-a)))))/FPS
+    return {'impact':point('03',0.),'rivet':point('05',3.1),'breach':point('07',.93),
+            'stack':point('13',55.5),'blackout':point('16',62.18),'break':point('17',62.8),
+            'keel':point('18',64.6),'splash':point('19',66.69),'plunge':point('22',90.9),
+            'pressure':point('24',4.6),'land':point('25',3.15),'last':point('26',2.87)}
+
+if __name__=='__main__':
+    if len(sys.argv)==1 or sys.argv[1]=='show':
+        for version in SIZE:
+            c=list(timeline(version))
+            print(version,len(c),sum(s.count for s in c),c[-1].end,cues(version))
+    elif sys.argv[1]=='cues':
+        Path(sys.argv[2]).write_text(json.dumps(markers(),ensure_ascii=False,indent=1)+'\n')
+    elif sys.argv[1]=='keys':
+        print(' '.join(s.name for s in all_cuts()))

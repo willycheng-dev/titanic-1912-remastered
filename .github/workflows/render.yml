@@ -53,7 +53,7 @@ jobs:
           try() { for i in 1 2 3; do timeout 180 "$@" && return; sleep 5; done; return 1; }
           try sudo apt-get update -q
           try sudo apt-get install -qy ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
-          try pip install -q bpy==5.3.1 numpy
+          try pip install -q bpy==5.3.1 numpy OpenEXR==3.5.5
       - uses: actions/download-artifact@v4
         with: { name: scene, path: work }
       - name: Trace contiguous frames and verify each segment
