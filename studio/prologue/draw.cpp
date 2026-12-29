@@ -61,18 +61,19 @@ Plate image(const char *path) {
   return p;
 }
 
-// Verticals stay vertical, as on the film's level camera back: the lens is
-// shifted instead of tilted. All coordinates come back in supersampled pixels.
+// Tilted like the film's camera, so the drawing lies exactly on its first
+// picture. All coordinates come back in supersampled pixels.
 struct Lens {
-  V eye, right, up, ahead; float focal, shift;
+  V eye, right, up, ahead; float focal;
   Lens(V e, V at, float fov) : eye(e) {
     V d = at - e; float flat = std::hypot(d.x, d.y);
-    ahead = {d.x / flat, d.y / flat, 0}; right = {ahead.y, -ahead.x, 0}; up = {0, 0, 1};
-    focal = H * AA * .5f / std::tan(fov * PI / 360); shift = focal * d.z / flat;
+    ahead = d * (1 / std::sqrt(dot(d, d))); right = {d.y / flat, -d.x / flat, 0};
+    up = {-ahead.z * d.x / flat, -ahead.z * d.y / flat, flat / std::sqrt(dot(d, d))};
+    focal = H * AA * .5f / std::tan(fov * PI / 360);
   }
   V operator()(V p) const {
     V q = p - eye; float z = dot(q, ahead);
-    return {W * AA * .5f + focal * dot(q, right) / z, H * AA * .5f - focal * q.z / z + shift, z};
+    return {W * AA * .5f + focal * dot(q, right) / z, H * AA * .5f - focal * dot(q, up) / z, z};
   }
   float scale(float z) const { return focal / z; }
 };

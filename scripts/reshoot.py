@@ -24,12 +24,13 @@ def shoot(frames, first, manifest, info, keys, grade):
     crf, rate, buffer, order = RATE[manifest]
     at = ','.join(f'{max(0, k - first - .5) / 24:.6f}' for k in keys)
     chain = ','.join(x for x in (grade, f"scale={info['width']}:{info['height']}:flags=lanczos:out_color_matrix=bt709:out_range=tv",
-                                 'setsar=1,format=yuv420p') if x)
+                                 'setparams=color_primaries=unknown:color_trc=unknown,setsar=1,format=yuv420p') if x)
     return subprocess.check_output([
-        'ffmpeg', '-v', 'error', '-framerate', '24', '-i', str(frames), '-vf', chain, '-c:v', 'libx264',
+        'ffmpeg', '-v', 'error', *(['-framerate', '24'] if '%' in str(frames) else []), '-i', str(frames), '-vf', chain, '-c:v', 'libx264',
         '-profile:v', 'high', '-level', '4.1' if info['height'] > 408 else '3.1', '-crf', crf,
         '-maxrate', f'{rate}k', '-bufsize', f'{buffer}k', '-x264-params', f'{X264}:{order}', '-force_key_frames', at,
-        '-colorspace', 'bt709', '-color_range', 'tv', '-video_track_timescale', str(VIDEO_SCALE),
+        '-colorspace', 'bt709', '-color_range', 'tv',
+        '-color_primaries', 'unknown', '-color_trc', 'unknown', '-video_track_timescale', str(VIDEO_SCALE),
         '-movflags', '+frag_keyframe+empty_moov+delay_moov', '-f', 'mp4', 'pipe:1'])
 
 
@@ -83,7 +84,7 @@ def splice(root, manifest, frames, first, count, grade):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('frames', help='Numbered pictures, such as work/%%04d.png, starting at 1')
+    parser.add_argument('frames', help='Numbered pictures, such as work/%%04d.png, starting at 1, or a film at 24 frames a second')
     parser.add_argument('--first', type=int, required=True, help='First film frame to replace, from zero')
     parser.add_argument('--count', type=int, required=True)
     parser.add_argument('--grade', default='', help='ffmpeg video filters for the final grade')
@@ -100,7 +101,8 @@ def main():
         keep = ('origin', 'start', 'duration', 'codec', 'width', 'height', 'quality')
         report = pack_media(movie, packets, args.out, intervals=len(info['parts']) - 1, manifest=name,
                             metadata={k: info[k] for k in keep if k in info})
-        require([p[0] for p in info['parts']] == [p[0] for p in report['parts']], 'Seek index changed')
+        # A new picture sits on a whole frame; some of the first film's cuts did not.
+        require(all(abs(p[0] - q[0]) < 1 / 24 for p, q in zip(info['parts'], report['parts'], strict=True)), 'Seek index changed')
         def samples(data, listing):
             return {p['pts']: data[int(p['pos']):int(p['pos']) + int(p['size'])]
                     for p in listing if p['stream_index'] == 0 and p['pts'] not in span}

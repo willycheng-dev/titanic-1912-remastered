@@ -102,6 +102,9 @@ const cases = {
   },
   async mix(page) {
     await page.goto(site + '?check')
+    // The rendered film is the default. The mix is a choice.
+    assert.equal(await page.getAttribute('#styles button:nth-child(2)', 'aria-pressed'), 'true')
+    await page.click('#styles button')
     await page.waitForFunction(() => !document.querySelector('#sketch').hidden)
     assert.equal(await page.getAttribute('#styles button', 'aria-pressed'), 'true')
     const print = async (t) => {

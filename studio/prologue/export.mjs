@@ -11,9 +11,7 @@ const models = JSON.parse(readFileSync('src/models.json', 'utf8'))
 const { outputFiles } = await build({
   stdin: {
     contents: `export { decode } from './show/yard.js'
-      export { shots, shotPose } from './src/cuts.js'
-      export { source } from './src/picture.js'
-      export { oceanLens } from './show/meridian.js'`,
+`,
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -33,9 +31,9 @@ for (let i = 0; i < count; i++)
   for (let k = 0; k < 3; k++) points[i * 3 + k] = view.getFloat32(i * 24 + k * 4, true)
 const ropes = new Float32Array(info.ropes ?? [])
 const triangles = info.groups.filter((g) => !g.glass && !g.copies).flatMap((g) => [g.offset, g.count])
-const aspect = 1920 / 816, t = kit.source(0), shot = kit.shots[0]
-const pose = kit.oceanLens(shot, t, aspect, kit.shotPose(shot, t, aspect))
+// Shot 0 in studio/cinema/film.py: its first key, with the 34 degree field cut from 1080 lines to 816.
+const pose = { pos: [-150, -165, 62], at: [95, 0, 14], fov: (360 / Math.PI) * Math.atan((Math.tan((17 * Math.PI) / 180) * 816) / 1080) }
 const camera = new Float32Array([...pose.pos, ...pose.at, pose.fov])
 const head = new Uint32Array([count, faces.length, ropes.length / 11, triangles.length / 2])
 writeFileSync(out, Buffer.concat([head, camera, new Uint32Array(triangles), points, faces, ropes].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))))
-console.log({ vertices: count, triangles: faces.length / 3, ropes: ropes.length / 11, groups: info.groups.length, copies: info.groups.filter(g=>g.copies).length, camera: [...camera], level: pose.level, min: info.min, max: info.max })
+console.log({ vertices: count, triangles: faces.length / 3, ropes: ropes.length / 11, groups: info.groups.length, copies: info.groups.filter(g=>g.copies).length, camera: [...camera], min: info.min, max: info.max })

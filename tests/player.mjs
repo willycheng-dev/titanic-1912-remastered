@@ -327,7 +327,7 @@ if (mode === 'climax' || mode === 'climax-hd') {
   assert.equal(audio.paused,true)
   assert(!requests.some(x=>x.includes('score.')||x.includes('mesh/')))
   const start = hot ? high : JSON.parse(fs.readFileSync(base+'/film.json'))
-  const ice = start.parts.findIndex(([t])=>t===58.22)
+  const ice = start.parts.findIndex(([t])=>Math.abs(t-58.22)<1/24)
   assert(ice>0)
   assert(requests.some(x=>x.includes(start.parts[ice][1])))
   for(let i=6;i<ice-1;i++)assert(!requests.some(x=>x.includes(start.parts[i][1])))
