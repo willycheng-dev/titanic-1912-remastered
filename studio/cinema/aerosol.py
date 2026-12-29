@@ -16,7 +16,7 @@ RECIPES={
  'spindrift': (.146,.70,.108, (.61,.74,.87), .050,.15,.18),
  'fog': (.089,.67,.161,(.49,.68,.74),.093,.16,.14),
  'steam': (.50,1.2,.082,(.48,.56,.65),.026,.16,.3),
- 'mud': (.317,1.09,.083,(.18,.218,.214),.052,.105,.32),
+ 'mud': (.317,1.09,.072,(.128,.224,.263),.039,.142,.32),
  'air': (.33,4.6,.11,(.2,.42,.57),.052,.073,.12),
  'bubbles': (.128,5.4,.24,(.46,.74,.84),.157,.11,.14),
  'froth': (.047,1.1,1.75,(.74,.81,.84),.17,.26,.25),
@@ -37,11 +37,16 @@ def engine():
         tmp=str(path)+'.'+str(os.getpid())
         subprocess.run(['g++','-std=c++17','-O3','-ffast-math','-march=native','-fPIC','-shared','-fopenmp',str(src),'-o',tmp],check=True)
         os.replace(tmp,path)
-    fx=ctypes.CDLL(str(path)).mist
+    global glow
+    lib=ctypes.CDLL(str(path))
+    fx=lib.mist
     i=ctypes.c_int
     arr=np.ctypeslib.ndpointer(dtype='f4',flags='C_CONTIGUOUS')
     fx.argtypes=[i,i,arr,arr,arr,arr,arr,ctypes.c_float,i,i,i,i,arr]
     fx.restype=i
+    glow=lib.oceanLight
+    glow.argtypes=[i,i,arr,arr,arr,i,arr]
+    glow.restype=None
     return fx
 
 class Cloud:
@@ -85,12 +90,18 @@ clock=0.
 fields=[]
 render_grid=None
 
-def trace(sc,filename):
+def column(lamp,along,radius,length,strength):
+    from mathutils import Vector
+    direction=lamp.rotation_quaternion @ Vector((0,0,-1))
+    pivot=lamp.location+direction*along
+    return (*pivot,*direction,1./(2*radius**2),1./(2*length**2),strength)
+
+def trace(sc,filename,lights=None):
     """Render the 60 Hz Cycles negative with Z, integrate the media, apply AgX once."""
     global render_grid
     active=[f for f in fields if f.data is not None]
     fmt=sc.render.image_settings
-    if not active:
+    if not active and not lights:
         sc.render.filepath=filename
         bpy.ops.render.render(write_still=True)
         return
@@ -119,6 +130,8 @@ def trace(sc,filename):
     h,w=depth.shape
     m=np.asarray(sc.camera.matrix_world,dtype='f4')
     cam=np.ascontiguousarray(np.r_[m[:3,3],-m[:3,2],m[:3,0],m[:3,1],9/sc.camera.data.lens],dtype='f4')
+    if lights:
+        glow(w,h,rgb,depth,cam,len(lights),np.ascontiguousarray(lights,dtype='f4'))
     for f in sorted(active,key=lambda f: -np.linalg.norm(f.data[:,:3].mean(0)-cam[:3])):
         f.march(cam,depth,rgb)
     fmt.media_type='IMAGE'

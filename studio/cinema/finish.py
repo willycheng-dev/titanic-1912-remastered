@@ -90,8 +90,8 @@ def look(s):
     elif s.night in (5,8):
         q=[1.02,1.,.92,.162,1.06,.205,.193,.004,1.008,.28]
     elif s.night>22:
-        q=[1.06,.969,.822,.186,.986,.242,.192,.003,.937,.225]
-        if s.night>24:q[8]=.895
+        q=[1.022,1.005,.927,.148,.966,.212,.17,.0045,1.004,.274]
+        if s.night>24:q[8]=1.045
     elif s.night==7:
         q=[1.015,1.01,1.,.142,1.07,.177,.21,.004,1.014,.34]
     elif s.night==10:
@@ -122,6 +122,9 @@ class Printer:
         self.flow.setFinestScale(0)
     def print(self,current,previous,nxt,index):
         src,gray,light=current
+        if (src.ndim!=3 or src.shape[2]!=3 or src.shape!=previous[0].shape or
+            src.shape!=nxt[0].shape or src.shape!=light.shape):
+            raise ValueError('The print pass requires three matching BGR planes')
         out=np.empty_like(src)
         vectors=[self.flow.calc(gray,item[1],None) if current is not item
                  else np.zeros((*gray.shape,2),'f4') for item in (previous,nxt)]
@@ -158,16 +161,7 @@ def encoder(path,w,h,rate=60,crf='14',preset='medium'):
         '-video_track_timescale',str(rate*1000),'-movie_timescale',str(rate*1000),
         '-movflags','+faststart',str(path)],stdin=sp.PIPE)
 
-# The established mobile player switches resolution on the same 24 Hz keyframe.
-# Sample 2635 already-rendered source frames once each, no repeats or blending.
-SITE_FIRST=1397
-SITE_N=4032-SITE_FIRST
-NATIVE_NIGHT=5880
-def site_index(s):
-    if not s.night or s.version!='tour':return set()
-    first=s.first-(12229-NATIVE_NIGHT)
-    take={round(i*(NATIVE_NIGHT-1)/(SITE_N-1))-first for i in range(SITE_N)}
-    return {i for i in take if 0<=i<s.count}
+from feature import site_index
 
 def site_frame(frame,s):
     # 2560 x 1088 is exactly the 40:17 aperture of the existing feature.

@@ -179,3 +179,39 @@ extern "C" int mist(int W,int H,float *rgb,const float *z,const float *cam,
     }
     return 0;
 }
+
+// Analytic single scatter inside a survey light. Each beam is decomposed
+// into a core and a softer elliptic lobe. Integrate each Gaussian between
+// the entrance pupil and the first surface along that pixel's camera ray.
+// This keeps even a very faint haze stable across slow camera moves.
+extern "C" void oceanLight(int W,int H,float* rgb,const float* depth,
+                           const float* cam,int count,const float* lights){
+    #pragma omp parallel for
+    for(int y=0;y<H;y++) for(int x=0;x<W;x++){
+        int i=y*W+x;
+        float v=cam[12]*(H-1.f-2*y)/H,u=cam[12]*(2*x+1.f-W)/H;
+        float d[3],m=1.f/sqrtf(1.f+u*u+v*v);
+        float far=min(depth[i]/m,440.f);
+        for(int k=0;k<3;k++)d[k]=(cam[3+k]+u*cam[6+k]+v*cam[9+k])*m;
+        float scatter=0.f;
+        for(int j=0;j<count;j++){
+            const float *l=lights+9*j;
+            float dr=0.f,dd=0.f,rr=0.f,rt=0.f;
+            for(int k=0;k<3;k++){
+                float r=cam[k]-l[k];
+                dr+=d[k]*r;dd+=d[k]*l[3+k];rr+=r*r;rt+=r*l[3+k];
+            }
+            float p=l[6],q=l[7]-p;
+            // exp(-(a*t^2+2*b*t+c))
+            float a=p+q*dd*dd,b=dr*p+rt*dd*q,c=rr*p+rt*rt*q;
+            float s=1.f/sqrtf(a);
+            float glow=expf(min(0.f,b*b/a-c))*.886227f*s;
+            scatter+=l[8]*glow*(erff((a*far+b)*s)-erff(b*s))*(1.f-.35f*dd);
+        }
+        // Absorption in the red band becomes dominant over a long path.
+        float t=min(far,170.f);
+        rgb[4*i  ]=rgb[4*i  ]*expf(-t*.0054f)+scatter*.17f;
+        rgb[4*i+1]=rgb[4*i+1]*expf(-t*.0014f)+scatter*.65f;
+        rgb[4*i+2]=rgb[4*i+2]*expf(-t*.0006f)+scatter;
+    }
+}

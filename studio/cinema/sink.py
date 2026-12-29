@@ -229,9 +229,25 @@ if __name__ == '__main__':
     if mode == 'boiler': pass
     elif WET:
         if opt.get('bed'): Q.seabed(); S['mud'] = Cloud('mud')
-        C = {'under': ((.004, .034, .048), 62), 'glide': ((.0012, .010, .020), 150), 'implode': ((.0010, .0085, .017), 150), 'bowland': ((.0012, .0072, .0105), 150), 'sternland': ((.0012, .0072, .0105), 150)}[mode]
-        S['snow'] = Q.glowdust('Snow', 2600, (.5, .7, .75), .04); S['air'] = Cloud('bubbles' if mode=='under' else 'air')
-        S['sun'] = Q.spot((0, 0, 0), (0, 0, -1), {'under': 7e4}.get(mode, 5.5e6), (.55, .86, 1.), 1.1, 5); S['fill'] = Q.spot((0, 0, 0), (0, 0, -1), {'under': 2.2e4}.get(mode, 1.1e6), (.35, .7, 1.), 1.3, 3); Q.flood(*C)
+        C = {'under': ((.004, .034, .048), 62), 'glide': ((.00047, .0057, .0122), 121), 'implode': ((.00038, .0044, .009), 127), 'bowland': ((.00042, .0034, .0066), 137), 'sternland': ((.00036, .0034, .0066), 137)}[mode]
+        snow_count=3100 if mode=='under' else 13800
+        S['snow'] = Q.glowdust('Snow', snow_count, (.44, .69, .79), .061); S['air'] = Cloud('bubbles' if mode=='under' else 'air')
+        S['sun'] = Q.spot((0, 0, 0), (0, 0, -1), {'under': 7e4}.get(mode, 5.5e6), (.55, .86, 1.), 1.1, 5); S['fill'] = Q.spot((0, 0, 0), (0, 0, -1), {'under': 2.2e4}.get(mode, 1.1e6), (.35, .7, 1.), 1.3, 3)
+        if mode!='under':
+            # Simulated survey light in the aphotic zone. Turn the large key
+            # across the deck to let raised edges, plating and rigging read.
+            bed=bool(opt.get('bed'))
+            sun,fill=S['sun'].data,S['fill'].data
+            sun.energy=1.85e6 if bed else 1.67e6
+            sun.color=(.29,.72,1.)
+            sun.spot_size=.76 if bed else .93
+            sun.spot_blend=.96
+            fill.energy=5.3e5 if bed else 3.8e5
+            fill.color=(.47,.75,.87)
+            fill.spot_size=.68 if bed else 1.02
+            fill.spot_blend=.91
+            S['edge']=Q.spot((0,0,0),(0,0,-1),2.2e6 if bed else 1.95e6,(.24,.62,.97),.96,8)
+        Q.flood(*C)
     elif mode == 'cutaway':
         w = bpy.data.worlds.new('Void'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.006, .012, .022, 1); d = bpy.data.lights.new('Key', 'SUN'); d.energy = 1.1; d.angle = .1; o = bpy.data.objects.new('Key', d); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((.35, .9, -.5)).to_track_quat('-Z', 'Y'); sc.collection.objects.link(o)
     else:
@@ -276,34 +292,14 @@ if __name__ == '__main__':
                     q = w.n('ShaderNodeSeparateXYZ'); w.l(w.n('ShaderNodeTexCoord').outputs['Object'], q.inputs[0]); x = w.n('ShaderNodeMixShader'); w.l(w.math('MULTIPLY', w.math('LESS_THAN', q.outputs[1], 0.), w.math('LESS_THAN', q.outputs[2], 10.9 - O[2])), x.inputs[0]); w.l(src, x.inputs[1]); w.l(w.n('ShaderNodeBsdfTransparent').outputs[0], x.inputs[2]); w.l(x.outputs[0], o.inputs[0]); sl.link = 'OBJECT'; sl.material = m
         def flat(name, colour, glow_=0., alpha=1.):
             m = R.simple(name, .5, False); p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (*colour, 1); p.inputs['Emission Color'].default_value = (*colour, 1); p.inputs['Emission Strength'].default_value = glow_; p.inputs['Alpha'].default_value = alpha; return m
-        amber, pale, blue, outer = flat('Bulkhead', (1., .50, .12), .9), flat('Deck', (.45, .55, .62), .12), flat('Flood', (.03, .30, .62), .75), flat('Ocean', (.02, .12, .22), .5, .35); cage = bpy.data.objects.new('Cage', None); sc.collection.objects.link(cage)
+        amber, pale, blue, outer = flat('Bulkhead', (1., .50, .12), .74), flat('Deck', (.45, .55, .62), .12), flat('Flood', (.03, .30, .62), .75), flat('Ocean', (.02, .12, .22), .5, .35); cage = bpy.data.objects.new('Cage', None); sc.collection.objects.link(cage)
         def slab(x0, x1, z0, z1, y, m, th=.3): bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, y, (z0 + z1) / 2)); o = bpy.context.object; o.scale = (max(x1 - x0, th), th, max(z1 - z0, th)); o.data.materials.append(m); o.parent = cage; return o
         for x, z in zip(BULK[1:], TOPS): slab(x, x, KEEL + .3, z, -.5, amber, .55)
         for z in (-7.5, 4.8, 7.6, 10.6): slab(-124 if z > 0 else -112, 124 if z > 0 else 104, z, z, -.2, pale, .16)
         back = slab(-118, 116, KEEL + .5, 10.4, 1.4, flat('Within', (.018, .022, .028), .15), .1)
-        pool = bpy.data.objects.new('Flood', bpy.data.meshes.new('Flood')); sc.collection.objects.link(pool); pool.data.materials.append(blue); pool.parent = cage
+        from section import Cutaway
+        section=Cutaway(R,BULK,TOPS,cage,flat,trim)
         bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 24, 0)); sea_ = bpy.context.object; sea_.scale = (900, 30, 1); sea_.data.materials.append(outer)
-    def filled(s):
-        """Fill of each compartment, 0 to 1: the first six from the wound, then one after another over the tops."""
-        f = [soft(s, 6 + 1.2 * k, 25 + 2.2 * k) for k in range(5)] + [soft(s, 22, 38)]; f += [soft(s, 32 + 4.6 * k, 41 + 5 * k) for k in range(10)]; return f
-    def flood_mesh(s):
-        a = rad(trim(s)); vs, fs = [], []
-        for k, f in enumerate(filled(s)):
-            if f < .01: continue
-            x0, x1, zt = BULK[k] + .4, BULK[k + 1] - .4, TOPS[min(k, 15)] + (.9 if f > .97 else 0); area = lambda c: None
-            poly = [(x0, KEEL + .6 + (max(0, -x0 - 117) * .5)), (x1, KEEL + .6), (x1, zt), (x0, zt)]; h = [x * math.sin(a) + z * math.cos(a) for x, z in poly]; lo, hi = min(h), max(h)
-            level = lo + (hi - lo) * f + .12 * math.sin(s * 5 + k * 2); o = []
-            for i in range(4):
-                p, q, hp, hq = poly[i], poly[(i + 1) % 4], h[i], h[(i + 1) % 4]
-                if hp <= level: o.append(p)
-                if (hp <= level) != (hq <= level): u = (level - hp) / (hq - hp); o.append((p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u))
-            if len(o) < 3: continue
-            i = len(vs); vs += [(x, -.75, z) for x, z in o]; fs.append(list(range(i, i + len(o))))
-            # the spill over the next bulkhead
-            nxt = filled(s)[k + 1] if k < 15 else 1
-            if f > .9 and .01 < nxt < .97: x = BULK[k + 1]; i = len(vs); b_ = KEEL + .8 + 14 * nxt; vs += [(x - 1.2, -.95, zt + .9), (x + 1.0, -.95, zt + .7), (x + 2.3, -.95, zt - 2.5), (x + 2.8, -.95, b_), (x + 1.4, -.95, b_), (x + .9, -.95, zt - 2), (x + .2, -.95, zt + .1), (x - 1.2, -.95, zt + .1)]; fs.append(list(range(i, i + 8)))
-        m = pool.data; m.clear_geometry(); m.from_pydata(vs, [], fs); m.update()
-
     # ---------- poses
     def state(t):
         """Matrices of bow, stern, four funnels, and the ship's own velocity frame."""
@@ -417,7 +413,7 @@ if __name__ == '__main__':
             for k, o in enumerate(CH['rivet']):
                 x = q.uniform(-71, -50); b = (x + 76) / 13.6 * 1.25 - .1 + q.uniform(-.1, .5); z = -30 + 1.5 * round((q.choice([-7.5, -6, -4.5, -3]) + 30) / 1.5) + q.choice([-.12, .12]); vv = np.array([q.normal(0, 2), -q.uniform(6, 13), q.normal(1, 2)]); a = t - b; o.hide_render = a < 0
                 if a >= 0: p = np.array([x, float(breadth(np.array([x]), np.array([z]))[0]) - .3, z]) + vv * a; p[2] = max(p[2] - 4.9 * a * a, level); o.matrix_world = T(Vector(p) ) @ Matrix.Rotation(20 * a + k, 4, Vector((.3, .5, .8)).normalized()) @ Matrix.Diagonal((.06, .06, .1, 1))
-        if mode == 'cutaway': cage.matrix_world = bow; flood_mesh(t); sea_.location = Vector((0, 26, 0)) 
+        if mode == 'cutaway': cage.matrix_world = bow; section.update(t); sea_.location = Vector((0, 26, 0))
         if mode == 'sink':
             r = np.random.default_rng(int(t * 24))
             hit = [(b + 2.5, k) for k, (b, *_) in enumerate(GO)]
@@ -535,9 +531,30 @@ if __name__ == '__main__':
     for k in todo:
         u = k / (n - 1); t = span[0] + (span[1] - span[0]) * u; bow, stern = move(t, u); c = eye(t, u, bow, stern); p, a = np.array(c['pos']) - O, np.array(c['at']) - O
         if WET:
-            g = np.random.default_rng(77); bx = np.array([70, 70, 46.]); w = g.random((2600, 3)) * bx + [t * .15, 0, -t * .12]; w = (w - p) % bx - bx / 2 + p; d = np.linalg.norm(w - p, axis=1); r = .006 + .02 * g.random(2600) ** 3; r[d < 3] = .0005; Q.put(S['snow'], w, r)
+            # Organic detritus settles slowly. Repeating a metric cell makes
+            # the camera pass it in parallax, even 3,800 m below the surface.
+            g=np.random.default_rng(77)
+            bx=np.array([80.,80.,58.])
+            w=g.random((snow_count,3))*bx
+            w[:,0]+=.17*t+.28*np.sin(w[:,2]*.7+t*.49)
+            w[:,1]+=.25*np.cos(.24*w[:,0]+.8*t)
+            w[:,2]-=t*g.uniform(.04,.17,snow_count)
+            rel=(w-p)%bx-bx/2.
+            d=np.linalg.norm(rel,axis=1)
+            r=.007+.024*g.random(snow_count)**3.9
+            taper=np.clip((.5-np.max(np.abs(rel/bx),axis=1))/.12,0.,1.)
+            taper*=np.clip((d-3.2)/6.,0.,1.)
+            Q.put(S['snow'],rel+p,np.maximum(r*taper,.0002))
             if mode == 'under': Q.aim(S['sun'], (a + [-14, 26, 34]).tolist(), a.tolist()); Q.aim(S['fill'], (p + [0, 0, 5]).tolist(), a.tolist())
-            else: Q.aim(S['sun'], (a + [-60, -90, 200]).tolist(), a.tolist()); Q.aim(S['fill'], (a + [-120, -160, 20]).tolist(), a.tolist())
+            else:
+                # Tracking cone moves across the silhouette as we pass it.
+                # Decouple the lamps from the high-frequency camera shake.
+                axis=np.array(a)
+                if mode=='glide': axis+=np.array([-27.,0.,-10.])
+                if mode=='bowland': axis[0]-=8
+                Q.aim(S['sun'],(axis+[-102,-24,154]).tolist(),(axis+[18.-22*u,4.,2.]).tolist())
+                Q.aim(S['fill'],(axis+[-66,-142,12]).tolist(),(axis+[-26*u,0,-4]).tolist())
+                Q.aim(S['edge'],(axis+[73,74,122]).tolist(),(axis+[9.,0.,15.]).tolist())
         def near_eye(frame):
             q = max(0,min(n-1,frame))/(n-1)
             when=span[0]+(span[1]-span[0])*q
@@ -545,6 +562,11 @@ if __name__ == '__main__':
         expose_motion(k)
         R.shutter(c,near_eye(k-1),near_eye(k+1))
         t1=time.time()
-        aerosol.trace(sc,out+'part.png')
+        scatter=None
+        if 'edge' in S:
+            scatter=[aerosol.column(S['edge'],137.,40.,71.,.00012),
+                     aerosol.column(S['sun'],163.,21.,56.,.000042),
+                     aerosol.column(S['fill'],132.,28.,38.,.000038)]
+        aerosol.trace(sc,out+'part.png',scatter)
         os.replace(out+'part.png',f'{out}{k:04d}.png')
         print('frame', name, k, 'of', n, round(time.time() - t1, 1), 's; since start', round(time.time() - t0), flush=True)

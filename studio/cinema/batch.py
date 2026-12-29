@@ -1,7 +1,7 @@
 """Native Cycles website build. Rebuild only absent contiguous pieces.
 The release contains graded inputs (10-bit negatives), never the private soundtrack.
 """
-import json, os, sys, subprocess as sp, time, shutil, pathlib, tempfile
+import json, os, sys, subprocess as sp, time, tempfile
 from pathlib import Path
 import film
 HERE=Path(__file__).resolve().parent
@@ -36,7 +36,13 @@ def assets():
     for delay in [0,3,12,30]:
         if delay: time.sleep(delay)
         try:
-            return {x['name'] for x in json.loads(sp.check_output(['gh','release','view',TAG,'--json','assets']))['assets'] if x['size']>0}
+            # gh release view may truncate the assets after the first page.
+            base='repos/{owner}/{repo}/releases/'
+            ref=sp.check_output(['gh','api',base+'tags/'+TAG,'--jq','.id'],text=True).strip()
+            assert ref.isdigit()
+            records=sp.check_output(['gh','api',base+ref+'/assets?per_page=100','--paginate',
+                '--jq','.[]|select(.state=="uploaded" and .size>0)|.name'],text=True)
+            return set(records.splitlines())
         except (sp.CalledProcessError,ValueError):pass
     raise RuntimeError('release lookup failed')
 def distribute(have):

@@ -85,7 +85,7 @@ def transfer(folder,name,file,repo):
     temp.replace(dest)
 
 def recipe():
-    return {f:sha(BASE/f) for f in ('finish.py','grade.cpp','titles.py','names.json')}
+    return {f:sha(BASE/f) for f in ('finish.py','grade.cpp','titles.py','names.json','feature.py')}
 
 def state(work,s,proof):
     done=work/'printed'/s.filename()
