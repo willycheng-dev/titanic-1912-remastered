@@ -29,7 +29,7 @@
 <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="m7 17 3-7 7-3-3 7z"/></symbol>
 </defs></svg>
 <main id="home">
-<picture><source media="(max-aspect-ratio:4/5)" srcset="vertical.jpg?v=98ec5ee32eec"><img fetchpriority="high" id="cover" src="cover.jpg?v=2fa9b6eaa79c" alt="Titanic cuts through silver waves, its four funnels silhouetted against a break in the clouds"></picture>
+<picture><source media="(max-aspect-ratio:4/5)" srcset="vertical.jpg?v=170a6660b438"><img fetchpriority="high" id="cover" src="cover.jpg?v=f34608b471bc" alt="Rays of evening sun break through the clouds as Titanic lies on a calm sea, her bow to the left and four funnels receding"></picture>
 <canvas id="sketch" hidden aria-hidden="true"></canvas><input id="divide" hidden type="range" min="0" max="100" step=".5" value="100" aria-label="Drag to compare drawing and film">
 <header><div class="brand"><svg viewBox="0 0 72 32"><path d="M2 17h67l-8 8H11zM10 17v-5h47v5M14 11l2-6h4l-2 6m7 0 2-6h4l-2 6m7 0 2-6h4l-2 6m7 0 2-6h4l-2 6M6 29h59M7 6v11M62 4v13"/></svg>R.M.S. TITANIC</div>
 <a id="language" lang="zh-Hant" hreflang="zh-Hant" aria-label="切換至繁體中文" title="切換至繁體中文" href="index.html">繁中</a>
@@ -54,12 +54,12 @@
 <div class="actions"><button id="start" class="gold"><svg><use href="#play"/></svg>Play film <span>02:48</span></button><button id="climax" aria-label="Watch the sinking from just before impact, about 1 min 50 sec" title="Watch the sinking from just before impact, about 1 min 50 sec"><svg aria-hidden="true"><use href="#next"/></svg>Sinking <span>01:50</span></button><button id="roam"><svg><use href="#compass"/></svg>Explore</button></div>
 <div class="preload">
 <button id="resolution" aria-pressed="false" title="Full film in HD" aria-label="Full film in HD" hidden>HD</button>
-<label><input type="checkbox" id="complete">Preload entire film <small id="megs">~43 MB</small></label>
+<label><input type="checkbox" id="complete">Preload entire film <small id="megs">~37 MB</small></label>
 </div>
 </div>
 <div id="styles" hidden><span>Look</span><div role="group" aria-label="Look"></div></div>
 </div>
-<section class="rail"><div class="head"><h2>Chapters</h2><div class="line"></div><button id="theatreStart">Vertical trailer <span>01:21</span></button><button id="prologueStart">Prologue <span>00:12</span></button><button id="cabinetStart">Bridge instruments</button><button id="all" aria-haspopup="dialog" aria-controls="list">All shots <svg><use href="#library"/></svg></button></div>
+<section class="rail"><div class="head"><h2>Chapters</h2><div class="line"></div><button id="theatreStart">The complete tour <span>03:40</span></button><button id="prologueStart">Prologue <span>00:12</span></button><button id="cabinetStart">Bridge instruments</button><button id="all" aria-haspopup="dialog" aria-controls="list">All shots <svg><use href="#library"/></svg></button></div>
 <div id="highlights"></div></section>
 </main>
 <section id="player" hidden aria-label="Titanic screening room" tabindex="-1">
@@ -101,18 +101,18 @@
 <p>Choose Sinking to begin five seconds before impact. Select HD for higher picture quality. Gold means HD is on. On a slower connection choose Preload entire film. Some phones need another tap to start playback.</p>
 <p>Back to film resumes at the same moment. Pick a shot to change location without leaving exploration. The link button copies your current time and viewing mode.<br>Press Space to play or pause. In the film, the left and right keys skip five seconds. Esc returns to the start.</p>
 <p>In this artistic interpretation the hull breaks amidships and the halves descend together. The gauge shows the simulated depth of the lowest point of the bow. Time is compressed. The sequence takes liberties with the sinking and final positions of the wreck.</p>
-<p>The film plays as a mix by default, changing look with each chapter. Choose Film on the home page or in the player to see the untouched picture. Press L during playback to change look.</p>
+<p>The film plays as it was rendered. Choose Mix on the home page or in the player to change look with each chapter. Press L during playback to change look.</p>
 <p>In Explore, the Guide panel shows where you are, tells you about the place and names its source. It also changes the look and the lens, runs a guided tour and saves a postcard. The link button keeps your look and lens.</p>
 <p class="extras"><button id="prologueNote">Prologue</button><button id="cabinetNote">Bridge instruments</button></p>
 <h3 lang="en">Across the Soundings</h3><p>Across the Soundings was written for this voyage. French horn gives way to piano and solo strings beneath the glass dome. The opening figure returns in the cellos at night, then the orchestra takes up the theme as the stern rises.</p>
-<a href="score.m4a?v=6312983c2fc4" download="Across the Soundings - Titanic 1912.m4a">Download score</a>　<a href="credits.txt?v=2d4aa069c7f2" target="_blank" rel="noopener">Credits &amp; licences</a>　<a href="review/night-sky.txt" target="_blank" rel="noopener">Night sky notes</a></article></dialog>
-<dialog id="prologue" aria-label="Prologue"><video id="prologueReel" src="prologue.mp4?v=620409282e72" preload="none" playsinline aria-label="A shipyard drawing of Titanic is traced in white on blue, turns in space, and fills with sea"></video><button id="prologueSkip">Skip to the film</button></dialog>
-<dialog id="theatre" aria-labelledby="theatreLabel"><header><h2 id="theatreLabel">Vertical trailer</h2><button class="exit" aria-label="Close"><svg><use href="#close"/></svg></button></header>
-<div id="bill" role="group" aria-label="Vertical trailer"><button data-src="films/promo.mp4?v=de4ac2b10018" data-poster="films/promo.jpg?v=36ec8a44de5d" data-master="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4">Vertical trailer</button><a href="trailer.html">Share the trailer</a></div>
-<video id="theatreReel" controls playsinline preload="none" aria-label="Vertical trailer"></video><div id="scenes" role="group" aria-label="Chapters"></div></dialog>
+<a href="score.m4a?v=6312983c2fc4" download="Across the Soundings - Titanic 1912.m4a">Download score</a>　<a href="credits.txt?v=84eaa4bab827" target="_blank" rel="noopener">Credits &amp; licences</a>　<a href="review/night-sky.txt" target="_blank" rel="noopener">Night sky notes</a></article></dialog>
+<dialog id="prologue" aria-label="Prologue"><video id="prologueReel" src="prologue.mp4?v=3437089aa0b3" preload="none" playsinline aria-label="A shipyard drawing of Titanic is traced in white on blue, turns in space, and fills with sea"></video><button id="prologueSkip">Skip to the film</button></dialog>
+<dialog id="theatre" aria-labelledby="theatreLabel"><header><h2 id="theatreLabel">The complete tour</h2><button class="exit" aria-label="Close"><svg><use href="#close"/></svg></button></header>
+<div id="bill" role="group" aria-label="The complete tour"><button data-src="films/tour.mp4?v=87064e240c35" data-poster="films/tour.jpg?v=62f5076f76a9" data-master="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4">Complete tour · 44 scenes</button><button data-src="films/promo.mp4?v=de4ac2b10018" data-poster="films/promo.jpg?v=36ec8a44de5d" data-master="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4">Vertical trailer</button><a href="trailer.html">Share the trailer</a><a id="master" target="_blank" rel="noopener" href="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4">Download the master</a></div>
+<video id="theatreReel" controls playsinline preload="none" aria-label="The complete tour"></video><div id="scenes" role="group" aria-label="Chapters"></div></dialog>
 <dialog id="cabinet" aria-labelledby="cabinetLabel"><canvas id="plinth" role="img" aria-label="The selected instrument in 3D. Drag to turn it."></canvas>
 <header><h2 id="cabinetLabel">Bridge instruments</h2><button class="exit" aria-label="Close"><svg><use href="#close"/></svg></button></header>
 <div id="exhibits" role="group" aria-label="Bridge instruments"></div>
 <section id="exhibit"><h3></h3><p></p><a target="_blank" rel="noopener"></a><div id="controls"></div><output id="readout"></output><small>Period types modelled for this site, not measured copies. The telegraph dial is simplified to nine orders.</small></section></dialog>
 <audio id="music" preload="metadata" data-src="score.m4a?v=6312983c2fc4"></audio>
-<script type="module" src="app.js?v=f3f3505275df"></script></body></html>
+<script type="module" src="app.js?v=568d3a67de00"></script></body></html>

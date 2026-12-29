@@ -1,10 +1,10 @@
 鐵達尼號 1912 ｜ 北大西洋的最後航程
 
-全片 2 分 48 秒，分為 30 章。從白天的浪頭、黃昏的艙燈，到冰山旁的碎沫，使用同一艘三維船體逐格渲染。終章由 25 個鏡頭連成，水面的反光隨光源和浪形變化，船體入水後能看見折射、遮光與捲起的沉積物。為了讓觀眾看清輪廓，夜間雲隙、海浪與深海側光都做了戲劇化處理。
+全片 2 分 48 秒，分為 30 章。從白天的船首、午後的艙室，到冰山與海底，使用同一艘三維船體逐格渲染。為了讓觀眾看清輪廓，夜間與深海的光線都做了戲劇化處理；斷裂時船身抬高約 15 公尺，讓斷口露出水面。
 
 電影共 4,032 格。網頁高畫質為 1,920 × 816，標準播放為 960 × 408。播放至下潛段落時，畫面右方的深度表會隨船身下降。自由探索使用 WebGL 2 即時繪製，完整保留原先的 44 個地點與時刻。
 
-The 168-second film contains 30 chapters and 4,032 frames. The 25-shot finale follows the collision through a 3,800-metre descent. Water, lighting and the breakup are cinematic interpretations. The player adds a depth gauge as the ship descends. The site plays at 1,920 × 816 or 960 × 408. Live exploration retains all 44 viewpoints in WebGL 2.
+The 168-second film contains 30 chapters and 4,032 frames. The finale follows the collision through a 3,800-metre descent. During the breakup the hull is lifted about 15 metres so that the break can be seen. Water, lighting and the breakup are cinematic interpretations. The player adds a depth gauge as the ship descends. The site plays at 1,920 × 816 or 960 × 408. Live exploration retains all 44 viewpoints in WebGL 2.
 
 Across the Soundings
 Original instrumental score made for the historical reconstruction of RMS Titanic.
@@ -42,10 +42,13 @@ https://commons.wikimedia.org/wiki/File:Titanic-Cobh-Harbour-1912.JPG
 
 天空與艙室
 
-本版的海上天光來自四組立體雲層。即時場景依視線讀取雲層的透光與散射量，再計算水面與船體反光。早期天空照明曾使用 Kloofendal 48d Partly Cloudy 與 Belfast Sunset。艙室木材、金屬、大理石、石膏、織物與皮革等素材來自 Poly Haven，依 CC0 1.0 使用。布面與艙室材質經裁切、縮放及重組，補入塗層、雕刻與使用痕跡。
+正片以 Blender Cycles 光線追蹤算圖，天空照明使用 Kloofendal 48d Partly Cloudy、Kloofendal Overcast、Kloppenheim 06 與 Belfast Sunset。即時場景的海上天光來自四組立體雲層，依視線讀取雲層的透光與散射量，再計算水面與船體反光。艙室木材、金屬、大理石、石膏、織物與皮革等素材來自 Poly Haven，依 CC0 1.0 使用。布面與艙室材質經裁切、縮放及重組，補入塗層、雕刻與使用痕跡。
 https://polyhaven.com/license
 https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 https://polyhaven.com/a/belfast_sunset_puresky
+https://polyhaven.com/a/kloppenheim_06_puresky
+https://polyhaven.com/a/kloofendal_overcast_puresky
+https://polyhaven.com/a/oak_veneer_01
 https://polyhaven.com/a/teak_veneer
 https://polyhaven.com/a/rosewood_veneer_02
 https://polyhaven.com/a/rough_linen
