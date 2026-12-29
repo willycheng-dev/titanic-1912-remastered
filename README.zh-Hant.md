@@ -2,15 +2,18 @@
 
 **[線上試玩](https://willycheng-dev.github.io/titanic-1912-remastered/)** · [English](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)
 
-改作自 [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912)，以提交 `9e3db0f` 為起點。影片檔與配樂不變，呈現方式全面翻新。
+改作自 [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912)，以提交 `9e3db0f` 為起點。配樂不變，正片的每一格畫面都是新的。
 
-<img width="100%" alt="一半藍圖、一半實景的首頁，以及銅版畫、彩色玻片、默片與藍圖版的正片" src="./art/remastered.jpg">
+<img width="100%" alt="夕陽下的船、頭等大樓梯、餐廳、冰山、斷裂的船身與海底殘骸" src="./art/remastered.jpg">
 
 ## 新增內容
 
 | | |
 | --- | --- |
-| **混合版正片** | 畫風隨章節改變：先在藍圖上描線，再轉為實景、銅版畫與默片。首頁和播放列都能改選單一畫風，或看未經處理的原片。 |
+| **全新正片** | 44 個場景全部在 Blender Cycles 以光線追蹤重新打光、算圖，材質、運鏡、海面、冰山與殘骸都是新的。 |
+| **完整導覽** | 3 分 40 秒，1920 × 1080、60 fps，每一格都是實際算圖。可在首頁觀看，或[下載高畫質版](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4)。 |
+| **直式宣傳片** | 1 分 21 秒，1080 × 1920、60 fps。[分享頁](https://willycheng-dev.github.io/titanic-1912-remastered/trailer.html) · [高畫質版](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4) |
+| **混合版** | 選「混合」，畫風就會隨章節改變：先在藍圖上描線，再轉為實景、銅版畫與默片。 |
 | **自選配樂** | 選一個自己擁有的音檔，影片就會同步用它配樂。檔案只留在你的瀏覽器，不會上傳。 |
 | **五種畫風** | 任何即時視角都能切換成電影、藍圖、銅版畫、默片或彩色玻片。線條取自真實幾何的深度，不是在畫面上套濾鏡。 |
 | **導覽面板** | 船身側影標出你的位置，17 個地點附有短篇史料與出處。 |
@@ -73,7 +76,7 @@ npm start
 
 ## 畫面與聲音
 
-- 電影從 3D 場景渲染出 4,032 格。探索模式透過另一套 WebGL 2 即時引擎載入相同空間的模型，可以自己選擇角度。
+- 電影從 3D 場景以光線追蹤算出 4,032 格。探索模式透過另一套 WebGL 2 即時引擎載入相同空間的模型，可以自己選擇角度。
 - 長浪與細波各自前進，反光會被浪尖截斷。夜間的信號彈同時照亮低雲與海面。入海後，船身擋住水中的光束，觸底時沉積物向外翻卷。
 - 本版配樂為原創組曲[〈測深線〉](dist/score.m4a)。法國號奏出開場，圓舞曲、鋼琴和獨奏弦樂先後加入，最後由管弦樂團重現主題。[製作與取樣來源](src/music.txt)隨附於專案。
 

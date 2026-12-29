@@ -1,0 +1,52 @@
+name: Finish
+on:
+  push:
+    branches: [finish]
+permissions:
+  contents: write
+concurrency:
+  group: finish
+  cancel-in-progress: true
+env:
+  GH_TOKEN: ${{ github.token }}
+  FONTS: ${{ github.workspace }}/studio/cinema/fonts
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        film: [tour, promo]
+        machine: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: bash studio/cinema/tools.sh
+      - run: python studio/cinema/finish.py all ${{ matrix.film }} ${{ matrix.machine }} 8
+        env: { REDO: "" } # shots rendered again since they were last finished, such as tour-s12
+  join:
+    needs: shots
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: bash studio/cinema/tools.sh
+      - run: |
+          mkdir cut
+          gh release download render-work-2 -D cut -p 'cut-*'
+          cd cut; for f in cut-*; do mv "$f" "${f#cut-}"; done; cd ..
+          for film in tour promo; do
+            python studio/cinema/finish.py cards $film cut
+            python studio/cinema/sound.py dist/score.m4a $film $film.wav
+          done
+          python studio/cinema/finish.py join tour cut tour.wav titanic-tour-1080p60.mp4 15 medium
+          python studio/cinema/finish.py join promo cut promo.wav titanic-promo-vertical-1080p60.mp4 15 medium
+          for f in titanic-*.mp4; do ffprobe -v error -count_packets -show_entries stream=codec_type,nb_read_packets,duration -of csv "$f"; done
+          test "$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 titanic-tour-1080p60.mp4 | tr -d ,)" = 13236
+          test "$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 titanic-promo-vertical-1080p60.mp4 | tr -d ,)" = 4896
+          gh release view films-1 || gh release create films-1 --target main --title "Films" --notes "The complete tour, 1920 × 1080, and the vertical trailer, 1080 × 1920. Both at 60 frames a second with the original score. See RIGHTS.md."
+          gh release upload films-1 titanic-*.mp4 --clobber

@@ -20,11 +20,13 @@ Four open-source toolkits guided the work. None of them is needed to run or buil
 | `src/song.js` | The viewer's own music, held to the film's clock |
 | `src/cabinet.js`, `src/instrument-sounds.js` | Bridge instruments, loaded only when opened |
 | `studio/prologue`, `studio/instruments`, `studio/stair` | Sources for the prologue, the models and the path-traced staircase |
-| `scripts/reshoot.py` | Replaces one shot of the film without touching the others |
+| `studio/cinema` | Everything behind the path-traced films |
+| `src/theatre.js`, `src/trailer.html` | The screen for the tour and trailer, and the share page |
+| `scripts/reshoot.py` | Replaces one shot of the film, or all of it |
 
 ## Rebuild the prologue
 
-Needs a C++20 compiler, Python with Pillow, FFmpeg and a font such as Josefin Sans. `first.ppm` is the film's first frame at 1920 × 816.
+Needs a C++20 compiler, Python with Pillow, FFmpeg and a font such as Josefin Sans. `first.ppm` is the film's first frame at 1920 × 816, 8 bits a channel.
 
 ```sh
 node studio/prologue/export.mjs work/ship.bin
@@ -66,6 +68,29 @@ python scripts/reshoot.py work/steady/%04d.png --first 466 --count 112 --out med
 
 `shoot.py` skips finished frames, so a stopped run can carry on. `reshoot.py` stops if a picture outside the shot changes, if the seek points move or if the new shot would need a different decoder header. Copy its output over `dist`, delete the fragments no index names, then run `npm run build`.
 
+## Render the films
+
+This came after the staircase and replaced it. All 44 scenes are path traced in Blender Cycles. The tour is 12,936 frames, the trailer 4,596, each rendered at 60 frames a second without interpolation. The site's 24-frame film is taken from the tour's pictures.
+
+| `studio/cinema` | Job |
+| --- | --- |
+| `film.py` | Shot list and cameras |
+| `ship.mjs`, `night.mjs`, `surfaces.py` | Unpack the ship, simulate the sinking, prepare surfaces and skies |
+| `rooms.py`, `night.py`, `shoot.py` | Build, light and render a shot |
+| `plan.py`, `order.json`, `render.yml` | Share the frames between GitHub runners. An interrupted run carries on. |
+| `finish.py`, `finish.yml` | Average each frame with its neighbours along the motion, grade, caption and join |
+| `sound.py` | Cut the score to the picture and add effects |
+| `cover.py` | The home page's opening pictures |
+
+A frame takes 60 to 150 seconds on a four-core runner. The workflow files run from `.github/workflows` on branches named `render` and `finish`. One GitHub release holds at most 1,000 files, so the pieces need two.
+
+```sh
+python studio/cinema/finish.py shot tour s07 pieces cut   # also writes site-s07.mkv, uncaptioned
+python scripts/reshoot.py site.mkv --first 0 --count 4032 --out media
+```
+
+The hull is lifted about 15 metres during the breakup so that the break stands clear of the water. That is staging, not a claim about the event.
+
 ## Publishing
 
 Every push to `main` runs the checks. If they pass, `.github/workflows/check.yml` commits `dist/` to the `gh-pages` branch, which GitHub Pages serves. Run `npm run build` and commit `dist/` with your change, or the check stops before publishing.
@@ -76,4 +101,6 @@ Every push to `main` runs the checks. If they pass, `.github/workflows/check.yml
 - `npm run test:browser` covers looks, the mixed film, the viewer's own music, postcards, the tour, the instruments, the prologue route and a phone layout in Chromium.
 - Chromium used software rendering. Speed and picture on a real graphics card or phone have not been checked, nor have Safari and Firefox.
 - The cpp-3d-styles workflow asks for an independent review of a finished film. That review has not been done for the prologue.
+- The films were checked for frame count, flicker, jumps and sound level, and by looking at samples from every shot. Nobody has listened to the mix or watched on a large screen yet.
+- The live 3D view still uses the original renderer. Only the films, stills and covers are path traced.
 - Notes were checked through web search against the sources they name. The full inquiry reports were not reachable while writing. Claims that could not be supported were left out.

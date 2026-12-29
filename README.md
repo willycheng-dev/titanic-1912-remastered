@@ -2,15 +2,18 @@
 
 **[Play it online](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)** · [繁體中文](https://willycheng-dev.github.io/titanic-1912-remastered/)
 
-A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912), started from commit `9e3db0f`. The film files and score are unchanged. How they are shown is new.
+A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912), started from commit `9e3db0f`. The score is unchanged. Every picture in the film is new.
 
-<img width="100%" alt="The home page, half blueprint and half film, with the film as an engraving, an autochrome, a silent picture and a blueprint" src="./art/remastered.jpg">
+<img width="100%" alt="The ship at dusk, the Grand Staircase, the dining saloon, the iceberg, the breaking hull and the wreck" src="./art/remastered.jpg">
 
 ## What is new
 
 | | |
 | --- | --- |
-| **A remixed film** | The film changes look with its chapters: drawn on a blueprint, then filmed, engraved, silent. Pick one look, or the untouched film, on the home page or in the player. |
+| **A new film** | All 44 scenes were lit and path traced again in Blender Cycles, with new materials, cameras, sea, ice and wreck. |
+| **The complete tour** | 3:40, 1920 × 1080 at 60 frames a second, every frame rendered. Watch it on the home page or [download the master](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1080p60.mp4). |
+| **A vertical trailer** | 1:21, 1080 × 1920 at 60 frames a second. [Share page](https://willycheng-dev.github.io/titanic-1912-remastered/trailer.html) · [master](https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1080p60.mp4) |
+| **A mixed version** | Choose Mix and the film changes look with its chapters: drawn on a blueprint, then filmed, engraved, silent. |
 | **Your own music** | Choose a recording you own and the film plays to it, in step. It stays in your browser and is never uploaded. |
 | **Five looks** | Print any live view as film, blueprint, copper engraving, silent film or autochrome. Lines come from the depth of the real geometry, not from a filter over the picture. |
 | **Guide** | A ship profile shows where you stand. 17 places have a short note with its source. |
@@ -58,7 +61,7 @@ The links work while your server runs. On another host, keep the fragment that s
 
 | Time | Local link | What to look for |
 | --- | --- | --- |
-| 00:08 | [Bow wave](http://127.0.0.1:4173/en.html#hd/8.38) | Follow the silver reflections up to the spray beneath the name on the hull. |
+| 00:08 | [Bow wave](http://127.0.0.1:4173/en.html#hd/8.38) | Follow the foam along the hull up to the name on the bow. |
 | 00:19 | [Grand Staircase](http://127.0.0.1:4173/en.html#view/39.5) | Look up through the ironwork at the dome, walk to the landing and return to the film. |
 | 00:37 | [Crystal](http://127.0.0.1:4173/en.html#hd/37.1) | Watch the window lattice bend through the glass. |
 | 00:58 | [Jump to the iceberg](http://127.0.0.1:4173/en.html#climax) | Start five seconds before impact. Look down the starboard side as ice scrapes the hull. |
@@ -73,11 +76,11 @@ The table follows the film clock. Explore links retain a separate clock for all 
 
 ## How it works
 
-- The film uses 4,032 frames rendered from 3D geometry. A separate WebGL 2 renderer lets you explore the same spaces with a free camera. It loads the current model packs on demand.
+- The film uses 4,032 frames path traced from 3D geometry. A separate WebGL 2 renderer lets you explore the same spaces with a free camera. It loads the current model packs on demand.
 - Waves move at different speeds according to wavelength. Peaks interrupt the line of light across the ocean. At night, the flare lights the low clouds and the surface below it. Underwater, the hull blocks the light and sediment rolls away from the point of impact.
 - [Across the Soundings](dist/score.m4a) moves from a horn call through a waltz, piano and solo strings to a full orchestral reprise. The [recording credits](src/music.txt) cover the instruments used here.
 
-This is an independent historical interpretation. The empty rooms, rougher water, illuminated depths and connected descent serve the story. The model breaks at its midpoint and separates on the seabed. The historical breakup and the distribution of the wreck differ from this staging.
+This is an independent historical interpretation. The empty rooms, illuminated depths and connected descent serve the story. During the breakup the hull is lifted about 15 metres so that the break can be seen. The model breaks at its midpoint and separates on the seabed. The historical breakup and the distribution of the wreck differ from this staging.
 
 ## Develop
 
@@ -89,4 +92,4 @@ npm run test:all
 npm run test:browser   # needs Playwright and Chromium
 ```
 
-The repository includes the player, real-time 3D engine, shaders, tests, packed geometry and finished media. The offline renderer and raw modelling files are maintained separately. See the [technical guide](docs/MAKING.md) for MP4 export, score replacement, validation and static hosting. Check [rights and attribution](RIGHTS.md) before redistribution.
+The repository includes the player, real-time 3D engine, shaders, tests, packed geometry and finished media. The sources of the path-traced films are in [`studio/cinema`](docs/REMASTER.md#render-the-films). The original offline renderer and raw modelling files are maintained separately. See the [technical guide](docs/MAKING.md) for MP4 export, score replacement, validation and static hosting. Check [rights and attribution](RIGHTS.md) before redistribution.
