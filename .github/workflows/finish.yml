@@ -25,7 +25,7 @@ jobs:
         with: { python-version: '3.13' }
       - run: bash studio/cinema/tools.sh
       - run: python studio/cinema/finish.py all ${{ matrix.film }} ${{ matrix.machine }} 8
-        env: { REDO: tour-s12 } # shots rendered again since they were last finished
+        env: { REDO: "" } # shots rendered again since they were last finished, such as tour-s12
   join:
     needs: shots
     runs-on: ubuntu-latest
