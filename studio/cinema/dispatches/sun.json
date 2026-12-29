@@ -1,0 +1,9 @@
+{
+  "tag": "cycles-native-sun-1",
+  "phase": "day",
+  "only": ["s00","s01","s02","s03","s04","s27","s28","a0","a1","a2","c0"],
+  "budget": [
+    [[0,1,2,3,4,27,28], 6, 67]
+  ],
+  "seconds": 2170, "jobSeconds": 9030, "jobs": 20
+}

@@ -120,7 +120,7 @@ def ship(rust=0., whole=False):
 
 def berg():
     G = D + 'geo/'; p = np.fromfile(G + 'ice.p', '<f4').reshape(-1, 3); f = np.fromfile(G + 'ice.f', '<u4').reshape(-1, 3); me = bpy.data.meshes.new('ice'); me.vertices.add(len(p)); me.vertices.foreach_set('co', p.ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.ravel().astype('i4')); me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 3, dtype='i4')); me.update(calc_edges=True); me.shade_smooth()
-    ob = bpy.data.objects.new('Iceberg', me); sc.collection.objects.link(ob); S['bodies'][6].append(ob); s = M('Glacier ice', Roughness=.38, Subsurface_Weight=.55, Subsurface_Scale=1.6, IOR=1.31); s.p.inputs['Subsurface Radius'].default_value = (.25, .75, 1.)
+    ob = bpy.data.objects.new('Iceberg', me); sc.collection.objects.link(ob); S['bodies'][6].append(ob); s = M('Glacier ice', Roughness=.38, Subsurface_Weight=.14, Subsurface_Scale=.48, IOR=1.31); s.p.subsurface_method='BURLEY'; s.p.inputs['Subsurface Radius'].default_value = (.25, .75, 1.)
     n = s.noise(.22, 9, (1, 1, 2.6), .62); s.set('Base_Color', s.ramp(n, (.32, (.36, .60, .74)), (.50, (.72, .84, .90)), (.64, (.93, .95, .96)))); s.set('Normal', s.bump(s.noise(1.7, 9, rough=.68), .16, .8, s.bump(s.noise(9, 6), .02, .6))); me.materials.append(s.m)
 
 def heaven(strength=1.):
@@ -135,7 +135,7 @@ def heaven(strength=1.):
 def dark_sea(scale=.38, wind=6):
     """Glassy ice-field water; foam gathers wherever something pierces it."""
     ob = R.sea(0., O[2], wind=wind, scale=scale, calm=True); m = ob.data.materials[0]; s = object.__new__(M); s.m = m; s.t = m.node_tree; s.p = next(n for n in s.t.nodes if n.type == 'BSDF_PRINCIPLED'); s.n = lambda k, **a: node(s.t, k, **a); s.l = lambda a, c: s.t.links.new(a, c)
-    ao = s.n('ShaderNodeAmbientOcclusion', samples=6, only_local=False); ao.inputs['Distance'].default_value = 5.; up = s.n('ShaderNodeCombineXYZ'); up.inputs[2].default_value = 1; s.l(up.outputs[0], ao.inputs['Normal']); near = s.math('SUBTRACT', 1., ao.outputs['AO'])
+    ao = s.n('ShaderNodeAmbientOcclusion', samples=2, only_local=False); ao.inputs['Distance'].default_value = 5.; up = s.n('ShaderNodeCombineXYZ'); up.inputs[2].default_value = 1; s.l(up.outputs[0], ao.inputs['Normal']); near = s.math('SUBTRACT', 1., ao.outputs['AO'])
     st = s.n('ShaderNodeValue'); S['churn'] = st.outputs[0]; st.outputs[0].default_value = 1.
     lace = s.math('ADD', s.math('MULTIPLY', s.noise(.8, 9, rough=.74), .6), s.math('MULTIPLY', s.noise(4., 7, rough=.75), .4)); foam = s.ramp(s.math('ADD', s.math('MULTIPLY', s.math('MULTIPLY', near, st.outputs[0]), .95), s.math('MULTIPLY', lace, .62)), (.60, (0,) * 3), (.86, (1,) * 3))
     s.set('Base_Color', s.mix(foam, (.002, .008, .014), (.72, .80, .84))); s.set('Roughness', s.math('ADD', s.math('MULTIPLY', foam, .6), .035))
@@ -185,13 +185,56 @@ def seabed():
     near = np.exp(-(np.maximum(0, np.abs(Y) - 12) / 9) ** 2); inside = (X > -290) & (X < 40); z = z * (1 - .8 * near) + inside * (2.8 * np.exp(-((np.abs(Y) - 16) / 5.5) ** 2) * (.55 + .8 * noise2(X * .07, Y * .1, 8)))
     n = len(u); P = np.dstack([X, Y, z]).reshape(-1, 3); i = np.arange(n * n).reshape(n, n); F = np.dstack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]]).reshape(-1, 4)
     me = bpy.data.meshes.new('Bed'); me.vertices.add(len(P)); me.vertices.foreach_set('co', P.astype('f4').ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype('i4').ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype='i4')); me.update(calc_edges=True); me.shade_smooth()
-    ob = bpy.data.objects.new('Bed', me); ob.location.z = BED; sc.collection.objects.link(ob); s = M('Clay', Roughness=.95); s.set('Base_Color', s.ramp(s.noise(.35, 9, rough=.7), (.3, (.095, .082, .064)), (.7, (.21, .185, .145)))); s.set('Normal', s.bump(s.noise(2.4, 10, rough=.72), .12, .8)); me.materials.append(s.m)
-    # scattered wreckage
-    bm = R.simple('Debris', .7, False); bm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.10, .055, .03, 1)
-    for k in range(420):
-        x, y = rng.normal(-60, 85), rng.normal(0, 52); s_ = rng.uniform(.15, 1.) ** 2 * 3.2
-        if abs(y) < 17: continue
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, BED + .1), rotation=rng.uniform(-.5, .5, 3) + [0, 0, rng.uniform(0, 6)]); o = bpy.context.object; o.scale = (s_, s_ * rng.uniform(.1, .7), rng.uniform(.04, .25)); o.data.materials.append(bm)
+    ob = bpy.data.objects.new('Bed', me); ob.location.z = BED; sc.collection.objects.link(ob); s = M('Clay', Roughness=.95); s.set('Base_Color', s.ramp(s.noise(.35, 9, rough=.7), (.3, (.050, .043, .037)), (.7, (.137, .121, .090)))); s.set('Normal', s.bump(s.noise(2.4, 10, rough=.72), .12, .8)); me.materials.append(s.m)
+    # Broken sheeting, pine shards and pebbles, laid on the *same* triangulated
+    # bathymetry. A fixed Z would leave the pieces hovering over the hollows.
+    s = M('River clay', Roughness=.94)
+    s.set('Base_Color',s.ramp(s.noise(.84,6,rough=.65),(.21,(.038,.031,.029)),(.76,(.107,.120,.107))))
+    mats=[s.m]
+    for label,col,rough,met in [('Pine',(.112,.066,.033),.8,0.),('Buckled plate',(.065,.054,.045),.39,.64)]:
+        m = M(label,Roughness=rough,Metallic=met)
+        m.set('Base_Color',col)
+        mats.append(m.m)
+    def surface(X,Y):
+        i=np.clip(np.searchsorted(xs,X)-1,0,n-2)
+        j=np.clip(np.searchsorted(ys,Y)-1,0,n-2)
+        u=(X-xs[i])/(xs[i+1]-xs[i])
+        v=(Y-ys[j])/(ys[j+1]-ys[j])
+        return ((1-np.maximum(u,v))*z[i,j]+np.minimum(u,v)*z[i+1,j+1]
+                +np.maximum(0,u-v)*z[i+1,j]+np.maximum(0,v-u)*z[i,j+1])
+    verts=[];faces=[];kinds=[]
+    r=np.random.default_rng(14193)
+    for kind,count in enumerate([5600,360,175]):
+        x,y=r.normal(-80,94,count),r.normal(-42,49,count)
+        mask=(np.abs(y)>16.) | (kind==0)
+        x,y=x[mask],y[mask];N=len(x)
+        span,wid,thick=[(.31,.72,.38),(2.1,.12,.054),(1.72,.74,.064)][kind]
+        length=span*(.08+.92*r.random(N)**2.3)
+        width=wid*(.54+.69*r.random(N))*length
+        angle=r.uniform(-np.pi,np.pi,N);ca,sa=np.cos(angle),np.sin(angle)
+        theta=(np.arange(6)+r.uniform(-.24,.24,(N,6)))*np.pi/3
+        u=np.cos(theta)*length[:,None]*.6
+        v=np.sin(theta)*width[:,None]*r.uniform(.38,.64,(N,6))
+        X=x[:,None]+u*ca[:,None]-v*sa[:,None]
+        Y=y[:,None]+u*sa[:,None]+v*ca[:,None]
+        depth=length*thick
+        Z=surface(X,Y)
+        rise=depth[:,None]*r.uniform(.18,1.07,(N,6))
+        base=np.stack((X,Y,Z-.056),axis=2)
+        top=np.stack((X,Y,Z+rise),axis=2)
+        point=np.stack((x,y,surface(x,y)+depth*1.22),axis=1)
+        for j in range(N):
+            k=len(verts)
+            verts.extend(base[j]);verts.extend(top[j]);verts.append(point[j])
+            for ii in range(6):
+                a=k+ii; b=k+(ii+1)%6
+                faces.extend([(a,b,b+6,a+6),(a+6,b+6,k+12)])
+                kinds.extend([kind,kind])
+    me=bpy.data.meshes.new('Bed scatter')
+    me.from_pydata(verts,[],faces);me.update()
+    for m in mats:me.materials.append(m)
+    me.polygons.foreach_set('material_index',np.asarray(kinds,dtype='i4'))
+    ob=bpy.data.objects.new('Bed scatter',me);ob.location.z=BED;sc.collection.objects.link(ob)
 
 def flood(colour, reach, light=1.):
     """Open water: the world is the colour of the distance, and light falls from the surface or the lamps."""

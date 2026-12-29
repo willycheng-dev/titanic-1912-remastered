@@ -169,7 +169,7 @@ class M:
         g = s.n('ShaderNodeNewGeometry'); mp = s.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch
         s.l(at or g.outputs['Position'], mp.inputs[0]); x = s.n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = scale; x.inputs['Detail'].default_value = detail; x.inputs['Roughness'].default_value = rough
         s.l(mp.outputs[0], x.inputs['Vector']); return x.outputs[0]
-    def bevel(s, r=.004, k=4):
+    def bevel(s, r=.004, k=2):
         b = s.n('ShaderNodeBevel', samples=k); b.inputs[0].default_value = r; return b.outputs[0]
     def bump(s, h, dist, strength=1., normal=None):
         b = s.n('ShaderNodeBump'); b.inputs['Strength'].default_value = strength; b.inputs['Distance'].default_value = dist
@@ -331,10 +331,39 @@ def daylight(direction, power=14, sky=3., colour=(1., .87, .70)):
     v = t.nodes.new('ShaderNodeTexEnvironment'); v.image = bpy.data.images.load(D + 'tex/' + SKIES['day'][0]); g = t.nodes.new('ShaderNodeBackground'); t.links.new(v.outputs[0], g.inputs[0]); g.inputs[1].default_value = .9; p = t.nodes.new('ShaderNodeLightPath'); m = t.nodes.new('ShaderNodeMixShader'); t.links.new(p.outputs['Is Camera Ray'], m.inputs[0]); t.links.new(t.nodes['Background'].outputs[0], m.inputs[1]); t.links.new(g.outputs[0], m.inputs[2]); t.links.new(m.outputs[0], t.nodes['World Output'].inputs[0])
     me = bpy.data.meshes.new('Offing'); me.from_pydata([(-9e3, a, 0) if i < 2 else (9e3, a, 0) for i, a in enumerate((-9e3, 9e3, 9e3, -9e3))], [], [(0, 3, 2, 1)]); ob = bpy.data.objects.new('Offing', me); ob.location.z = -O[2]; sc.collection.objects.link(ob); s = M('Offing', Roughness=1., Specular_IOR_Level=0.); s.set('Base_Color', (.01, .04, .07)); s.set('Emission_Color', s.ramp(s.noise(.07, 9, (1, 2.2, 1), .72), (.35, (.045, .125, .21)), (.7, (.16, .30, .42)))); s.set('Emission_Strength', 1.3); me.materials.append(s.m)
 
+def device():
+    # Never mix a slower CPU into an accelerator queue. Fall back on CPU-only builds.
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    for backend in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try:
+            prefs.compute_device_type = backend
+            prefs.refresh_devices()
+            if any(g.type == backend for g in prefs.devices):
+                for g in prefs.devices: g.use = g.type == backend
+                print('Cycles GPU', backend, flush=True)
+                return 'GPU'
+        except (TypeError, RuntimeError, ValueError):
+            continue
+    print('Cycles CPU', flush=True)
+    return 'CPU'
+
 def setup(width, height, samples):
     sc.render.engine = 'CYCLES'; sc.render.resolution_x, sc.render.resolution_y = width, height
-    c = sc.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.use_animated_seed = True
+    c = sc.cycles; c.device = device(); c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.use_animated_seed = False
     c.max_bounces = 7; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 6; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .6; c.use_light_tree = True
+    sc.render.resolution_percentage = 100
+    sc.render.fps = 60
+    sc.render.fps_base = 1
+    sc.render.image_settings.compression = 5
+    sc.render.image_settings.color_depth = '16'
+    c.max_bounces = 4
+    c.diffuse_bounces = 2
+    c.glossy_bounces = 2
+    c.transmission_bounces = 4
+    c.volume_bounces = 0
+    c.min_light_bounces = 0
+    c.sample_clamp_indirect = 3.0
+    c.denoising_prefilter = 'ACCURATE'
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.render.image_settings.file_format = 'PNG'; sc.render.use_persistent_data = True
 
 def camera(poses, height=18):
@@ -382,25 +411,54 @@ def sea(t=0., level=0., wind=11, chop=1., scale=1.35, calm=False):
     # The hull's half breadth at the waterline, from the lines plan, roughly.
     a = s.n('ShaderNodeMapRange'); s.l(x, a.inputs[0]); a.inputs[1].default_value = 0; a.inputs[2].default_value = 75; a.interpolation_type = 'SMOOTHERSTEP' if False else 'SMOOTHSTEP'; a.inputs[4].default_value = 13.9
     b = s.n('ShaderNodeMapRange'); s.l(x, b.inputs[0]); b.inputs[1].default_value = 269; b.inputs[2].default_value = 205; b.interpolation_type = 'SMOOTHSTEP'; b.inputs[4].default_value = 1.
-    half = s.math('MULTIPLY', a.outputs[0], b.outputs[0]); off = s.math('SUBTRACT', y, half); co = s.n('ShaderNodeCombineXYZ'); clock = s.n('ShaderNodeValue'); ROOM['clock'] = clock.outputs[0]
+    outline=a.outputs[0]
+    if not calm:
+        waterline=((0,0),(8,2.08),(18,4.63),(28,7.04),(38,9.32),(48,11.34),(58,12.87),(68,13.8),(77,14.09))
+        curve=s.ramp(s.math('DIVIDE',x,77),*((x_/77,(b_/14.1,)*3) for x_,b_ in waterline))
+        outline=s.math('MULTIPLY',14.1,curve)
+    half = s.math('MULTIPLY', outline, b.outputs[0]); off = s.math('SUBTRACT', y, half); co = s.n('ShaderNodeCombineXYZ'); clock = s.n('ShaderNodeValue'); ROOM['clock'] = clock.outputs[0]
     # Broken water travels aft with the ship's way.
     s.l(s.math('SUBTRACT', x, s.math('MULTIPLY', clock.outputs[0], 10.8)), co.inputs[0]); s.l(xy.outputs[1], co.inputs[1]); lace = s.noise(.9, 9, rough=.72, at=co.outputs[0]); fine = s.noise(4.2, 7, rough=.75, at=co.outputs[0])
     def band(v, lo, hi): return s.ramp(v, (lo, (1,) * 3), (hi, (0,) * 3))
-    under = s.math('MULTIPLY', s.math('GREATER_THAN', x, -2), s.math('GREATER_THAN', 700, x))
-    skirt = s.math('MULTIPLY', s.ramp(s.math('DIVIDE', off, s.math('ADD', 1.2, s.math('MULTIPLY', x, .035))), (0, (1,) * 3), (1, (0,) * 3)), under)
-    arm = s.math('ABSOLUTE', s.math('SUBTRACT', off, s.math('ADD', .5, s.math('MULTIPLY', x, .17)))); arm = s.math('MULTIPLY', s.ramp(s.math('DIVIDE', arm, s.math('ADD', 1., s.math('MULTIPLY', x, .03))), (0, (1,) * 3), (1, (0,) * 3)), s.ramp(s.math('DIVIDE', x, 230), (0, (.95,) * 3), (1, (.1,) * 3)))
-    arm = s.math('MULTIPLY', arm, under); aft = s.math('MULTIPLY', s.math('MULTIPLY', s.math('GREATER_THAN', x, 262), under), s.ramp(s.math('DIVIDE', y, 15), (.55, (.9,) * 3), (1, (0,) * 3)))
-    wake = s.math('MAXIMUM', skirt, s.math('MAXIMUM', arm, aft)) if not calm else 0.
     grain_ = s.math('ADD', s.math('MULTIPLY', lace, .62), s.math('MULTIPLY', fine, .38))
+    wake=0.
+    if not calm:
+        add=lambda a,b:s.math('ADD',a,b)
+        mul=lambda a,b:s.math('MULTIPLY',a,b)
+        sub=lambda a,b:s.math('SUBTRACT',a,b)
+        ratio=lambda a,b:s.math('DIVIDE',a,b)
+        ab=lambda a:s.math('ABSOLUTE',a)
+        high=lambda a,b:s.math('MAXIMUM',a,b)
+        def fade(distance,start,end):
+            return band(ratio(sub(distance,start),end-start),0.,1.)
+        # Turbulence advects aft at the hull speed. At the stern the attached
+        # sheet dies and twin turbulent screw wakes diffuse into the ocean.
+        boils=s.noise(.139,5,(.49,1.37,.86),.72,at=co.outputs[0])
+        shear=s.noise(.064,4,(.63,1.09,.77),.61,at=co.outputs[0])
+        shearY=add(y,mul(sub(shear,.50),7.4))
+        froth=s.ramp(boils,(.21,.18),(.41,.54),(.56,.84),(.78,1.))
+        along=mul(sub(1.,fade(x,-2.,.2)),fade(x,231.,282.))
+        margin=add(off,mul(sub(boils,.5),add(.4,mul(x,.031))))
+        width=add(1.16,mul(x,.029))
+        sheet=mul(fade(ratio(margin,width),.0,1.),along)
+        # Broken, oblique ridges stretching out into the Kelvin wake.
+        ripple=add(sub(shearY,half),mul(sub(boils,.5),6.3))
+        delta=ab(sub(ripple,add(.62,mul(x,.177))))
+        arm=mul(mul(fade(ratio(delta,add(1.,mul(x,.053))),0.,1.),along),
+                mul(.9,fade(x,2.,196.)))
+        astern=high(0.,sub(x,259.))
+        separation=add(6.4,mul(astern,.032))
+        trail=fade(ratio(ab(sub(shearY,separation)),add(7.6,mul(astern,.125))),0.,1.)
+        middle=mul(.69,fade(ratio(shearY,add(9.,mul(astern,.042))),.16,1.))
+        decay=mul(sub(1.,fade(x,248.,270.)),s.ramp(ratio(astern,510.),(0.,1.),(.065,.82),(.25,.46),(.53,.22),(1.,.0)))
+        screws=mul(decay,high(trail,middle))
+        wake=mul(high(sheet,high(arm,screws)),froth)
+        grain_=add(mul(grain_,.78),mul(boils,.22))
     sep = s.n('ShaderNodeSeparateColor'); s.l(lay.outputs[0], sep.inputs[0]); caps = s.math('MULTIPLY', sep.outputs[0], .55)
     foam = s.ramp(s.math('ADD', s.math('MULTIPLY', s.math('MAXIMUM', wake, caps), .62), s.math('MULTIPLY', grain_, .62)), (.56, (0,) * 3), (.76, (1,) * 3))
     deep = s.mix(s.math('MULTIPLY', wake, .55), (.006, .032, .050), (.05, .24, .27)); s.set('Base_Color', s.mix(foam, deep, (.82, .87, .88))); s.set('Roughness', s.math('ADD', s.math('MULTIPLY', foam, .6), .05)); s.set('Specular_IOR_Level', .5)
     s.set('Normal', s.bump(s.noise(2.6, 7, rough=.62, at=co.outputs[0]), .11, .55, s.bump(foam, .10, .5))); me.materials.append(s.m)
     ob.location = (0, 0, level - O[2]); ROOM['sea'] = ob
-    for i in range(-14, 15):
-        for j in range(-14, 15):
-            if i or j:
-                c = bpy.data.objects.new('Sea', me); m = c.modifiers.new('Ocean', 'OCEAN') if False else None
     return ob
 
 def spread(ob, ring=16):
@@ -419,6 +477,12 @@ def spread(ob, ring=16):
     ROOM['tile'] = me
 
 def tick(t):
+    if 'smoke' in ROOM:
+        import aerosol, flow
+        aerosol.clock=t
+        stacks=[np.array([x,0.,42.])-O for x in (79.,115.,150.6)]
+        ROOM['smoke'].put(*flow.funnel_plumes(t,stacks))
+        ROOM['crest'].put(*flow.bow_wake(t,O))
     if 'ocean' in ROOM: ROOM['clock'].default_value = t; ROOM['ocean'].time = t * .9; bpy.context.view_layer.update(); spread(ROOM['sea'])
 
 def outside(sky, eye, bearing, parts=SHIP, power=1.):
@@ -430,7 +494,29 @@ def outside(sky, eye, bearing, parts=SHIP, power=1.):
     e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(D + 'tex/' + name); c = t.nodes.new('ShaderNodeTexCoord'); mp = t.nodes.new('ShaderNodeMapping')
     # Blender places image centre at +X; azimuth runs clockwise across the image.
     mp.inputs['Rotation'].default_value = (0, 0, -math.radians(az) - bearing); t.links.new(c.outputs['Generated'], mp.inputs[0]); t.links.new(mp.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = gain * power
+    if sky in ('dusk','twilight'):
+        # Warm, shallow backlight on the prop wash and rails. Place the disc
+        # on the measured solar elevation of the HDR panorama.
+        angle=math.radians(4.66 if sky=='dusk' else 2.11)
+        direction=(math.cos(bearing)*math.cos(angle),math.sin(bearing)*math.cos(angle),math.sin(angle))
+        d=bpy.data.lights.new('Solar rim','SUN')
+        d.energy=2.05 if sky=='dusk' else .72
+        d.color=(1.,.46,.147)
+        d.angle=math.radians(1.8)
+        sun=bpy.data.objects.new('Golden hour',d)
+        sc.collection.objects.link(sun)
+        sun.rotation_mode='QUATERNION'
+        sun.rotation_quaternion=Vector([-x for x in direction]).to_track_quat('-Z','Y')
+        g=t.nodes.new('ShaderNodeVectorMath')
+        g.operation='MULTIPLY'
+        g.inputs[1].default_value=(1.32,1.,.72)
+        t.links.new(e.outputs[0],g.inputs[0])
+        t.links.new(g.outputs[0],t.nodes['Background'].inputs[0])
     sea()
+    import aerosol
+    ROOM['smoke']=aerosol.Cloud('soot')
+    ROOM['crest']=aerosol.Cloud('whitewater')
+    if sky!='day': ROOM['smoke'].coeff[4]*=.62
 
 EXPOSE = {'prom': .65, 'passage': -.1, 'cafe': -.15, 'dine': -.1, 'lounge': .25, 'arrival': .1}
 
@@ -440,3 +526,28 @@ def look(c):
     p, a = np.array(c['pos']) - O, np.array(c['at']) - O; q = Vector(a - p); ob.location = p; ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = q.to_track_quat('-Z', 'Y')
     if c.get('roll'): ob.rotation_quaternion = ob.rotation_quaternion @ __import__('mathutils').Quaternion((0, 0, 1), math.radians(c['roll']))
     cd.lens = 9 / math.tan(math.radians(c['fov']) / 2); cd.dof.focus_distance = float(np.linalg.norm(a - p)); cd.dof.aperture_fstop = c['stop']; cd.clip_end = 30000
+
+def shutter(pose, before, after):
+    # Trace actual sub-frame camera transforms, including roll, over 150 degrees.
+    # Reuse three local keys to avoid accumulating f-curves across a resumable piece.
+    if 'cam' not in ROOM: camera([pose])
+    sc.render.use_motion_blur = True
+    sc.render.motion_blur_shutter = 150/360
+    cam = sc.camera
+    cam.animation_data_clear()
+    cam.data.animation_data_clear()
+    for frame, key in [(0,before),(1,pose),(2,after)]:
+        p,a = np.asarray(key['pos'])-O,np.asarray(key['at'])-O
+        q = Vector(a-p)
+        cam.location = p
+        cam.rotation_mode = 'QUATERNION'
+        cam.rotation_quaternion = q.to_track_quat('-Z','Y')
+        if key.get('roll'): cam.rotation_quaternion = cam.rotation_quaternion @ __import__('mathutils').Quaternion((0,0,1),math.radians(key['roll']))
+        cam.keyframe_insert('location', frame=frame)
+        cam.keyframe_insert('rotation_quaternion', frame=frame)
+        cam.data.lens = 9/math.tan(math.radians(key['fov'])/2)
+        cam.data.keyframe_insert('lens', frame=frame)
+    cam.data.dof.focus_distance = float(np.linalg.norm(np.array(pose['at'])-pose['pos']))
+    cam.data.dof.aperture_fstop = pose.get('stop', 11)
+    cam.data.clip_end = 30000
+    sc.frame_set(1)

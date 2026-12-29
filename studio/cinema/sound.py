@@ -1,22 +1,53 @@
-"""Cuts the original score to both films and lays synthesised effects under it.
+"""Mix a local recording and effects in the frame clock at 48 kHz.
 
-  python sound.py <score.m4a> <promo|tour> <out.wav>
-
-Everything besides the score is computed here: sea, wind, bell, steel, sub hits, risers.
+Public builds accept only the repository's score. The separate local path takes
+a recording that the viewer already has, and refuses to write into the repo.
+No note generation, stretching, uploads, or network access.
 """
-import sys, subprocess, numpy as np
-import film as F
-R = 48000; src, film, out = sys.argv[1:4]; rng = np.random.default_rng(1912)
-raw = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', src, '-f', 'f32le', '-ac', '2', '-ar', str(R), '-']), '<f4').reshape(-1, 2).astype(float)
-T = {}; t = 0.
-for s in F.shots(film): T[s[0]] = t; t += F.frames(s) / 60
-END = t + (5.0 if film == 'promo' else 5.0); N = int(END * R); mix = np.zeros((N, 2))
+from pathlib import Path
+import sys, json, subprocess as sp, argparse
+import numpy as np
+import plan
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+R=48000
+TEMPLATE=json.loads((ROOT/'src/music-map.json').read_text())
+PUBLIC=ROOT/'dist/score.m4a'
+def read(src):
+    data=sp.check_output(['ffmpeg','-v','error','-nostdin','-i',str(src),'-map','0:a:0','-ar',str(R),'-ac','2','-f','f32le','-'])
+    return np.frombuffer(data,'<f4').reshape(-1,2)
 
-def cut(at, start, length, fade_in=1.5, fade_out=1.5, gain=1.):
-    a = raw[int(start * R):int((start + length) * R)].copy(); n = len(a); e = np.ones(n); i, o = int(fade_in * R), int(fade_out * R)
-    if i: e[:i] = np.sin(np.linspace(0, np.pi / 2, i)) 
-    if o: e[-o:] *= np.cos(np.linspace(0, np.pi / 2, o))
-    add(at, a * e[:, None] * gain)
+def music(source,rows,n):
+    """Sound edit list: film in, source in, length. Adjacent overlaps are
+    equal-power splices. There is no change of tempo or pitch."""
+    out=np.zeros((n,2),'f4')
+    for j,(where,frm,duration) in enumerate(rows):
+        at=round(where*R);f=round(frm*R);count=round(duration*R)
+        fade=round((sum(rows[j-1][::2])-where)*R) if j else 0
+        if not 0<=fade<count or at+count>n+1:raise ValueError('invalid edit boundary')
+        sec=source[f:f+count].copy()
+        if len(sec)<count: raise ValueError('recording ends before last cue')
+        if fade>0:
+            a=np.linspace(0,np.pi*.5,fade,dtype='f4')[:,None]
+            out[at:at+fade]*=np.cos(a)
+            sec[:fade]*=np.sin(a)
+        out[at:at+len(sec)]+=sec
+    fade=int(.55*R)
+    out[:fade]*=np.sin(np.linspace(0,np.pi/2,fade))[:,None]
+    out[-fade:]*=np.cos(np.linspace(0,np.pi/2,fade))[:,None]
+    return out
+
+def score(version,raw,n,private):
+    end=n/R
+    if private:
+        if abs(len(raw)/R-TEMPLATE['sourceSeconds'])>.045:raise ValueError('Unexpected source length')
+        rows=TEMPLATE[version]
+    elif version=='tour':
+        rows=[[0,0,50.5],[48.5,1.5,58.5],[105.3,57.,80.5],[184.45,168-(end-184.45),end-184.45]]
+    else:
+        rows=[[0,8.,39.8],[38.,95.4,34.3],[70.1,158.1,9.9]]
+    return music(raw,rows,n)
+
 def add(at, a):
     if a.ndim == 1: a = np.column_stack([a, a])
     i = int(at * R); j = max(0, -i); i = max(0, i); n = min(len(a) - j, N - i)
@@ -39,24 +70,77 @@ def crack(at, gain=.6):
 def bed(a, b, lo, hi, gain, swell=.13, tilt=-.5, edge=1.2):
     n = int((b - a) * R); x = np.arange(n) / R; e = smooth(x, 0, edge) * smooth((b - a) - x, 0, edge); L, Q = band(n, lo, hi, tilt), band(n, lo, hi, tilt); m = .65 + .35 * np.sin(2 * np.pi * swell * x + rng.uniform(0, 6)); add(a, np.column_stack([L, Q]) * (e * m * gain)[:, None])
 
-if film == 'promo':
-    cut(0, 2.2, T['c1'] + 1.2, .05, 2.2, 1.15); cut(T['c1'] - .6, 100, T['e0'] - T['c1'] + 2.2, 2.4, 2.4, 1.2); cut(T['e0'] - .6, 168 - (END - T['e0'] + .6), END - T['e0'] + .6, 2.6, 0, 1.7)
-    boom(0, .5); bed(0, T['b0'], 120, 5000, .17); bed(T['c0'], T['e0'] + .5, 90, 2600, .13)
-    boom(T['b0'], .35); boom(T['b1'], .4); riser(T['c1'], 2.6, .3); boom(T['c1'], .85)
-    for k in (0, .55, 1.1): bell(T['c2'] + .15 + k)
-    riser(T['c3'] + .1, 2.2, .32); boom(T['c3'], .95); groan(T['c3'] + .2, 3., .42, 48); crack(T['c3'] + .1, .35)
-    k = T['d0']
-    while k < T['d2'] - .3: boom(k, .42, 66, 34, 1.1); boom(k + .24, .24, 60, 34, .9); k += 1.0
-    groan(T['d1'], 3.4, .36, 55); riser(T['d2'] + .3, 2.8, .4); crack(T['d2'] + .45, .9); boom(T['d2'] + .45, 1.1, 90, 24, 4.); groan(T['d2'] + .6, 4., .6, 44); crack(T['d2'] + 1.9, .6); boom(T['d2'] + 2.1, .8); boom(T['d3'], .8); groan(T['d3'], 4., .42, 40); riser(T['e0'], 2.4, .32); boom(T['e0'], 1.0, 70, 22, 5.)
-    bed(T['e0'], END, 25, 170, .34, .07, -.2, 1.5); boom(T['e2'], .5, 60, 25, 4.); boom(T['e2'] + 5.4, .75, 64, 24, 5.)
-else:
-    J = 47.6; cut(0, 0, J + 2.4, 0, 3.4); cut(J, 0, 168, .2, 0); a = T
-    bed(0, a['s05'], 120, 5000, .11); bed(a['s05'], a['s08'], 120, 2400, .04); bed(a['s27'], a['s29'], 100, 3600, .10); bed(a['s29'], a['s31'], 90, 2600, .10); bed(a['s32'], a['s37'], 90, 2600, .12)
-    for k in (0, .55, 1.1): bell(a['s29'] + 2.6 + k, .16)
-    boom(a['s30'] + .8, .6); groan(a['s30'] + .9, 4.6, .3, 48); bed(a['s31'], a['s32'], 25, 200, .22, .1, -.2, .5); groan(a['s31'] + 1, 4, .25, 42)
-    groan(a['s32'] + 2, 5, .16, 55); groan(a['s33'] + 1, 6, .24, 50); boom(a['s33'] + 2.4, .5); riser(a['s34'] + 2.9, 2.8, .25); crack(a['s34'] + 2.9, .7); boom(a['s34'] + 2.9, .95, 90, 24, 4.); groan(a['s34'] + 3.1, 4.6, .48, 44); crack(a['s34'] + 4.6, .4); groan(a['s35'], 5, .25, 46); groan(a['s36'], 6, .3, 40); boom(a['s37'], .8, 70, 22, 5.)
-    bed(a['s37'], END, 25, 170, .24, .07, -.2, 1.5); groan(a['s38'] + 2, 6, .12, 36); groan(a['s39'] + 3, 6, .10, 33); boom(a['s42'] + .3, .8, 60, 22, 5.)
-# gentle bus compression and a ceiling
-env = np.abs(mix).max(1); k = 2400; pk = env[:len(env) // k * k].reshape(-1, k).max(1); pk = np.convolve(np.pad(pk, 3, mode='edge'), np.ones(7) / 7, 'valid'); g = np.interp(np.arange(N), np.arange(len(pk)) * k + k / 2, np.minimum(1, (.42 / np.maximum(pk, .42)) ** .45)); mix *= g[:, None]
-e = np.ones(N); f = int(1.8 * R); e[-f:] = np.cos(np.linspace(0, np.pi / 2, f)); mix *= e[:, None]; mix = np.tanh(mix / np.abs(mix).max() * 1.25) * .89
-p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(R), '-i', '-', '-af', 'loudnorm=I=-15:TP=-1.2:LRA=14', '-ar', '48000', '-c:a', 'pcm_s24le', out], stdin=subprocess.PIPE); p.communicate(mix.astype('<f4').tobytes()); print(film, round(END, 2), 's')
+def effects(version,n):
+    global N, mix, rng
+    N=n
+    mix=np.zeros((N,2),'f4')
+    rng=np.random.default_rng(1912)
+    t=plan.cues(version)
+    cuts=plan.shots(version)
+    first=cuts['s05' if version=='tour' else 'b0'].start
+    dusk=cuts['s27' if version=='tour' else 'c0'].start
+    night=cuts['n01'].start
+    # Environments are stereo, with short transitions when going below decks.
+    bed(0,first+.34,93,3850,.046,.12,-.56,.6)
+    bed(first,dusk,74,760,.014,.16,-.41,1.6)
+    bed(dusk,t['impact']+1.4,110,4500,.048,.105,-.46,.66)
+    for d in (-1.94,-1.45,-.93):bell(t['impact']+d,.036)
+    boom(t['impact'],.154,94,28,2.42)
+    crack(t['impact']+.12,.095)
+    groan(t['impact']+.22,3.1,.089,66)
+    bed(t['impact']+.1,t['rivet']+.04,240,5200,.064,.24,-.45,.55)
+    for s in (0,.21,.73):crack(t['rivet']+s,.034)
+    bed(t['breach']-.2,cuts['n07'].end+.25,190,4100,.096,.18,-.32,.29)
+    boom(t['breach'],.064,79,31,1.1)
+    groan(cuts['n09'].start,2.6,.048,50)
+    bed(cuts['n09'].start,t['plunge'],33,1920,.043,.14,-.4,.9)
+    boom(t['stack'],.117,76,24,2.25)
+    groan(t['blackout']-2.2,3.42,.116,52)
+    crack(t['break']-.28,.135)
+    boom(t['break'],.195,88,26,3.0)
+    groan(t['break'],2.8,.142,63)
+    crack(t['keel']-.14,.177)
+    boom(t['keel'],.17,73,22,2.8)
+    boom(t['splash'],.128,71,26,3.1)
+    bed(t['splash']-.2,t['splash']+2.38,90,3600,.119,.33,-.39,.22)
+    bed(t['plunge']-.66,n/R,35,392,.047,.19,-.36,.69)
+    boom(t['plunge'],.061,68,28,1.4)
+    groan(t['pressure']-.52,1.48,.082,56)
+    boom(t['pressure'],.113,66,26,1.9)
+    boom(t['land'],.132,69,25,2.3)
+    boom(t['last'],.106,53,23,2.6)
+    # No hard cut to silence; leave room for the closing notes.
+    tail=round(.95*R)
+    mix[-tail:]*=np.cos(np.linspace(0,np.pi/2,tail))[:,None]
+    return mix
+
+def render(version,out,local=None,fx_only=False):
+    private=local is not None
+    if private and (Path(out).resolve().is_relative_to(ROOT) or Path(local).resolve().is_relative_to(ROOT)):
+        raise ValueError('The local recording and its result must be outside the repository')
+    src=Path(local or PUBLIC)
+    if not src.is_file(): raise FileNotFoundError(src)
+    n=sum(c.count for c in plan.timeline(version))*800
+    music_bus=score(version,read(src),n,private)
+    fx=effects(version,n)
+    # Preserve the recording's original transients. The reference integrated
+    # levels were measured on both two-channel recordings.
+    rms=lambda a:float(10*np.log10(np.mean(np.square(a),dtype=np.float64)+1e-12))
+    fx*=min(1.,10**((rms(music_bus)-rms(fx)-13)/20))
+    m=fx if fx_only else music_bus+fx
+    print('samples',n,'length',n/R,'music rms',round(rms(music_bus),2),'fx rms',round(rms(fx),2),
+          'private' if private else 'original score',flush=True)
+    opts=['-c:a','pcm_s24le'] if str(out).endswith('.wav') else ['-c:a','aac','-b:a','288k','-movie_timescale','48000','-movflags','+faststart']
+    # Float bus, look-ahead limiter with latency compensation, no pumping AGC.
+    sp.run(['ffmpeg','-nostdin','-y','-v','error','-f','f32le','-ar',str(R),'-ac','2','-i','-',
+            '-af',f'volume=-0.65dB,alimiter=limit=0.84:attack=6:release=154:level=false:latency=true,apad,atrim=end_sample={n}',
+            *opts,str(out)],input=m.astype('<f4',copy=False).tobytes(),check=True)
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('version',choices=plan.SIZE)
+    parser.add_argument('out',type=Path)
+    src=parser.add_mutually_exclusive_group()
+    src.add_argument('--local',type=Path)
+    src.add_argument('--fx-only',action='store_true')
+    args=parser.parse_args()
+    render(args.version,args.out,args.local,args.fx_only)
