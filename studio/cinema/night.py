@@ -8,6 +8,7 @@ D, sc, M, O = R.D, R.sc, R.M, R.O
 FROM, RATE, BED = 146.22, 60, -3800.
 KEY = Vector((-.319, -.907, .52)).normalized()
 S = {}
+ship_cut = 0.  # where the hull parts, metres aft of midships
 
 def seam(p):
     d = .52 * np.sin(p[:, 1] * .71 + p[:, 2] * .91) + .26 * np.sin(p[:, 2] * 3.07 - p[:, 1] * 1.85)
@@ -45,7 +46,7 @@ def torn(material, side):
     y = xyz.outputs[1]; z = s.math('ADD', xyz.outputs[2], O[2]); d = None
     for amp, a, b in ((.72, .71, .91), (.36, -1.85, 3.07), (.3, 3.7, -7.84), (.2, 7.3, 12.9)):
         w = s.math('MULTIPLY', s.math('SINE', s.math('ADD', s.math('MULTIPLY', y, a), s.math('MULTIPLY', z, b))), amp); d = w if d is None else s.math('ADD', d, w)
-    x = s.math('SUBTRACT', s.math('SUBTRACT', xyz.outputs[0], S['mid'] - O[0]), d); gone = s.math('GREATER_THAN', x, 0.) if side == 0 else s.math('LESS_THAN', x, 0.)
+    x = s.math('SUBTRACT', s.math('SUBTRACT', xyz.outputs[0], S['mid'] + ship_cut - O[0]), d); gone = s.math('GREATER_THAN', x, 0.) if side == 0 else s.math('LESS_THAN', x, 0.)
     v = s.n('ShaderNodeValue'); S.setdefault('open', []).append(v.outputs[0]); mix = s.n('ShaderNodeMixShader'); s.l(gone, mix.inputs[0]); s.l(src, mix.inputs[1]); s.l(s.n('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[2]); s.l(mix.outputs[0], out.inputs[0])
     return m
 
@@ -87,10 +88,11 @@ def ship(rust=0., whole=False):
             if ob: S['bodies'][body].append(ob)
     for i in range(4): add(f'stack{i}', keep & (stack == i + 1), 2 + i)
     hullf = keep & (stack == 0); lo, hi = X.min(1), X.max(1)
-    add('bow', hullf & (hi < -1.8), 0); add('stern', hullf & (lo > 1.8), 1); band = hullf & (hi >= -1.8) & (lo <= 1.8)
-    add('bow torn', band, 0, 0); add('stern torn', band, 1, 1)
+    add('bow', hullf & (hi < ship_cut - 1.8), 0); add('stern', hullf & (lo > ship_cut + 1.8), 1); band = hullf & (hi >= ship_cut - 1.8) & (lo <= ship_cut + 1.8)
+    add('whole', band, 0); S['whole'] = [o for o in S['bodies'][0] if o.name.startswith('whole')]  # two torn copies on top of each other leave a dark seam
+    k = len(S['bodies'][0]), len(S['bodies'][1]); add('bow torn', band, 0, 0); add('stern torn', band, 1, 1); S['torn'] = S['bodies'][0][k[0]:] + S['bodies'][1][k[1]:]
     for i in (0, 1):
-        p = np.fromfile(G + f'rib{i}.p', '<f4').reshape(-1, 3) + [S['mid'], 0, 0] - O; col = np.fromfile(G + f'rib{i}.c', np.uint8).reshape(-1, 4) / 255.
+        p = np.fromfile(G + f'rib{i}.p', '<f4').reshape(-1, 3) + [S['mid'] + ship_cut, 0, 0] - O; col = np.fromfile(G + f'rib{i}.c', np.uint8).reshape(-1, 4) / 255.
         me = bpy.data.meshes.new('ribs'); me.from_pydata(p.tolist(), [], np.arange(len(p)).reshape(-1, 3).tolist()); ob = bpy.data.objects.new('ribs', me); sc.collection.objects.link(ob)
         rm = S.setdefault('ribm', M('Broken steel', Roughness=.55, Metallic=.5)); 
         if i == 0: rm.set('Base_Color', rm.ramp(rm.noise(.8, 8), (.3, (.03, .032, .036)), (.6, (.13, .10, .08)), (.75, (.24, .12, .06))))
@@ -102,7 +104,7 @@ def ship(rust=0., whole=False):
         for i in (0, 1):
             cu = bpy.data.curves.new('Rigging', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 1.; cu.bevel_resolution = 0
             for r in ropes:
-                a, b = r[0] - S['mid'], r[3] - S['mid']
+                a, b = r[0] - S['mid'] - ship_cut, r[3] - S['mid'] - ship_cut
                 if (a + b < 0) != (i == 0) or max(a, b) > 0 > min(a, b): continue
                 if any(abs(r[3 * e] - st) < 7 and abs(r[2 + 3 * e]) > 34.5 and abs(r[1 + 3 * e]) < 3.2 for e in (0, 1) for st in (76, 112, 147.5, 182.5)) and S.get('fallen'): continue
                 sp = cu.splines.new('POLY'); sp.points.add(1)
@@ -111,7 +113,7 @@ def ship(rust=0., whole=False):
     # portholes: an ellipse of light in every frame of the shell plating
     P = np.fromfile(G + 'ports.p', '<f4').reshape(-1, 9); a = np.linspace(0, 2 * np.pi, 13)[:-1]
     for i in (0, 1):
-        q = P[(P[:, 0] < S['mid']) == (i == 0)]; nrm = np.cross(q[:, 3:6], q[:, 6:9]); nrm /= np.linalg.norm(nrm, axis=1)[:, None]; nrm *= np.sign(nrm[:, 1] * q[:, 1])[:, None]
+        q = P[(P[:, 0] < S['mid'] + ship_cut) == (i == 0)]; nrm = np.cross(q[:, 3:6], q[:, 6:9]); nrm /= np.linalg.norm(nrm, axis=1)[:, None]; nrm *= np.sign(nrm[:, 1] * q[:, 1])[:, None]
         v = (q[:, None, :3] + np.cos(a)[None, :, None] * q[:, None, 3:6] * .92 + np.sin(a)[None, :, None] * q[:, None, 6:9] * .92 + nrm[:, None] * .02) - O
         me = bpy.data.meshes.new('ports'); me.from_pydata(v.reshape(-1, 3).tolist(), [], np.arange(v.shape[0] * 12).reshape(-1, 12).tolist()); ob = bpy.data.objects.new('ports', me); me.materials.append(mats['lit']); sc.collection.objects.link(ob); S['bodies'][i].append(ob)
     S['rest'] = Matrix.Translation(Vector((O[0] - S['mid'], O[1], O[2])))
@@ -159,6 +161,8 @@ def pose(t):
     q = i[0]; on = float(np.interp(q, [28.8, 29.0, 29.25, 29.7, 29.95, 30.6], [1., .3, .8, .12, .4, 0.]))  # two slow dips, never a strobe
     for v in S.get('power', []): v.default_value = on * (.82 if q < 10 else .7)
     for ob in S.get('ribs', []): ob.hide_render = bool(q < 28.9)
+    for ob in S['whole']: ob.hide_render = bool(q >= 28.9)
+    for ob in S['torn']: ob.hide_render = bool(q < 28.9)
     if 'ocean' in R.ROOM: R.ROOM['clock'].default_value = t; R.ROOM['ocean'].time = t * .8; bpy.context.view_layer.update(); R.spread(R.ROOM['sea'])
     return m, i
 

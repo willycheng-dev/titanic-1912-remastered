@@ -1,42 +1,35 @@
-name: Render
+name: Preview
 on:
   push:
-    branches: [render]
+    branches: [preview]
 permissions:
   contents: write
 concurrency:
-  group: render
+  group: preview
   cancel-in-progress: true
+env:
+  GH_TOKEN: ${{ github.token }}
 jobs:
-  plan:
+  scene:
     runs-on: ubuntu-latest
-    outputs:
-      machines: ${{ steps.plan.outputs.machines }}
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - run: for r in render-work render-work-2; do gh release view $r || gh release create $r --prerelease --latest=false --target "$GITHUB_SHA" --title "Render work" --notes "Temporary pieces of the films. Removed when they are finished."; done
       - run: npm ci && pip install -q numpy pillow
       - run: mkdir work && node studio/cinema/ship.mjs work && node studio/cinema/night.mjs work && python studio/cinema/surfaces.py work .
-      - id: plan
-        run: echo "machines=$(python studio/cinema/plan.py matrix work)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: scene, path: work, retention-days: 3, compression-level: 3 }
   render:
-    needs: plan
+    needs: scene
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        machine: ${{ fromJSON(needs.plan.outputs.machines) }}
-    env:
-      GH_TOKEN: ${{ github.token }}
+        machine: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,5 +42,6 @@ jobs:
           try pip install -q bpy==5.3.1 numpy
       - uses: actions/download-artifact@v4
         with: { name: scene, path: work }
-      - shell: bash # stops on a failure inside the pipe
-        run: nproc; lscpu | grep 'Model name'; python studio/cinema/plan.py run ${{ matrix.machine }} "$PWD/work" 2>&1 | grep -v 'WARNING\|^$\|Saved\|Deprec'
+      - shell: bash
+        run: python studio/cinema/preview.py render ${{ matrix.machine }} 20 "$PWD/work" "$PWD/frames" 2>&1 | grep -v 'WARNING\|^$\|Saved\|Deprec'
+      - run: tar cf frames-${{ matrix.machine }}.tar -C frames . && (gh release view preview || gh release create preview --prerelease --latest=false --title "Preview" --notes "Low-quality look at the new sinking, for direction only." || true) && gh release upload preview frames-${{ matrix.machine }}.tar --clobber
