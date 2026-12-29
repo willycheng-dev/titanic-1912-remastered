@@ -1,0 +1,61 @@
+name: Cycles 2K benchmark
+on:
+  push:
+    branches: [render]
+permissions:
+  contents: read
+concurrency:
+  group: cinema-benchmark
+  cancel-in-progress: true
+env:
+  OMP_NUM_THREADS: 4
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: npm ci && pip install -q numpy pillow
+      - run: mkdir work && node studio/cinema/ship.mjs work && node studio/cinema/night.mjs work && python studio/cinema/surfaces.py work .
+      - uses: actions/upload-artifact@v4
+        with: { name: scene, path: work, retention-days: 3, compression-level: 3 }
+  render:
+    needs: scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [s01, s07, "04", "18"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Install
+        run: |
+          try() { for i in 1 2 3; do timeout 240 "$@" && return; sleep 5; done; return 1; }
+          try sudo apt-get update -q
+          try sudo apt-get install -qy ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
+          try pip install -q bpy==5.3.1 numpy
+      - uses: actions/download-artifact@v4
+        with: { name: scene, path: work }
+      - name: Render native frames
+        shell: bash
+        env:
+          SHOT: ${{ matrix.machine }}
+        run: |
+          set -euo pipefail
+          args=(sink.py "$PWD/work" "$SHOT" 36 37)
+          if [[ $SHOT == s* ]]; then args=(shoot.py "$PWD/work" tour "$SHOT" 97 98); fi
+          cd studio/cinema
+          python "${args[@]}" 1 1440 8 frames | tee log.txt
+          grep '^frame ' log.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.machine }}
+          path: studio/cinema/frames
+          retention-days: 1
