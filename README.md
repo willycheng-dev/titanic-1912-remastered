@@ -1,8 +1,8 @@
 # Titanic 1912 Remastered
 
-**[Play it online](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)** · [繁體中文](https://willycheng-dev.github.io/titanic-1912-remastered/)
+**[Play it online](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)** · [Full tour](https://willycheng-dev.github.io/titanic-1912-remastered/en.html#watch/tour) · [Vertical trailer](https://willycheng-dev.github.io/titanic-1912-remastered/trailer.html) · [2K masters](https://github.com/willycheng-dev/titanic-1912-remastered/releases/tag/films-1) · [繁體中文](https://willycheng-dev.github.io/titanic-1912-remastered/)
 
-A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912), started from commit `9e3db0f`. The score is unchanged. Every picture in the film is new.
+Stop on the Grand Staircase and look up through the dome, or follow the bow 3,800 metres to the Atlantic floor. This edition grew from [titanic-1912](https://github.com/willycheng-dev/titanic-1912) at `9e3db0f`.
 
 <img width="100%" alt="The ship at dusk, the Grand Staircase, the dining saloon, the iceberg, the breaking hull and the wreck" src="./art/remastered.jpg">
 
@@ -10,9 +10,9 @@ A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willychen
 
 | | |
 | --- | --- |
-| **A new film** | All 44 scenes were lit and path traced again in Blender Cycles, with new materials, cameras, sea, ice and wreck. |
+| **Two native 2K films** | The tour moves through the ship in 55 shots. The vertical trailer follows 34 camera moves from daylight to the seabed. Blender Cycles renders every frame at 60 fps. |
 | **A mixed version** | Choose Mix and the film changes look with its chapters: drawn on a blueprint, then filmed, engraved, silent. |
-| **Your own music** | Choose a recording you own and the film plays to it, in step. It stays in your browser and is never uploaded. |
+| **Your own music** | Choose a recording once. The feature, tour and trailer use it in this browser. The file stays on your device. |
 | **Five looks** | Print any live view as film, blueprint, copper engraving, silent film or autochrome. Lines come from the depth of the real geometry, not from a filter over the picture. |
 | **Guide** | A ship profile shows where you stand. 17 places have a short note with its source. |
 | **Lenses** | Choose 18, 28, 50 or 85 mm on a 36 × 20.25 mm gate, or keep the film's own framing. |
@@ -24,11 +24,11 @@ A reworked edition of [willycheng-dev/titanic-1912](https://github.com/willychen
 
 Links keep the look and lens: [the bow as a blueprint at 50 mm](https://willycheng-dev.github.io/titanic-1912-remastered/en.html#view/8.4//blueprint-50).
 
-The next three links open the original edition.
+[Watch from one second before the break between funnels three and four](https://willycheng-dev.github.io/titanic-1912-remastered/en.html#watch/tour/163.6)
 
-[Play the sinking](https://titanic-bell-1912.ywcheng.chatgpt.site/en#climax) · [Look around the Grand Staircase](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/39.5) · [See the wreck](https://titanic-bell-1912.ywcheng.chatgpt.site/en#view/247)
+[Play the sinking](https://willycheng-dev.github.io/titanic-1912-remastered/en.html#climax) · [Look around the Grand Staircase](https://willycheng-dev.github.io/titanic-1912-remastered/en.html#view/39.5) · [See the wreck](https://willycheng-dev.github.io/titanic-1912-remastered/en.html#view/247)
 
-The links open the hosted edition. This repository includes the original score *Across the Soundings* and its own player build.
+Streaming adapts to your screen and connection at 720p, 1080p or 1440p. Public downloads use the original score, *Across the Soundings*.
 
 [繁體中文](README.zh-Hant.md) · [Inside the renderer](docs/MAKING.md) · [Credits and rights](RIGHTS.md)
 
@@ -39,7 +39,7 @@ The links open the hosted edition. This repository includes the original score *
   <img width="100%" alt="Titanic seen from the waterline, the Grand Staircase, first-class interiors, the ice and the sinking" src="./art/crossing.webp">
 </picture>
 
-**02:48** · 30 chapters · 40 moving shots · 44 live viewpoints · Three.js r187 and WebGL 2 · English and Traditional Chinese
+**Feature 02:48** · 30 chapters · 03:23.817 tour · 01:20 vertical trailer · 44 live 3D viewpoints · English and Traditional Chinese
 
 ## Watch locally
 
@@ -62,9 +62,9 @@ The links work while your server runs. On another host, keep the fragment that s
 | 00:08 | [Bow wave](http://127.0.0.1:4173/en.html#hd/8.38) | Follow the foam along the hull up to the name on the bow. |
 | 00:19 | [Grand Staircase](http://127.0.0.1:4173/en.html#view/39.5) | Look up through the ironwork at the dome, walk to the landing and return to the film. |
 | 00:37 | [Crystal](http://127.0.0.1:4173/en.html#hd/37.1) | Watch the window lattice bend through the glass. |
-| 00:58 | [Jump to the iceberg](http://127.0.0.1:4173/en.html#climax) | Start five seconds before impact. Look down the starboard side as ice scrapes the hull. |
-| 01:49 | [Orchestral reprise](http://127.0.0.1:4173/en.html#score/109.1) | Listen for the horn theme, then choose **Watch from here** to see the stern rise. |
-| 02:31 | [Seabed](http://127.0.0.1:4173/en.html#hd/151) | Follow the depth gauge to the first contact with the ocean floor. |
+| 00:58 | [Jump to the iceberg](http://127.0.0.1:4173/en.html#climax) | Start about eight seconds before impact. Look down the starboard side as ice scrapes the hull. |
+| 01:49 | [Orchestral reprise](http://127.0.0.1:4173/en.html#score/109.1) | Listen for the horn theme, then choose **Watch from here** to see the bridge flood. |
+| 02:39 | [Seabed](http://127.0.0.1:4173/en.html#hd/159) | Follow the depth gauge to the first contact with the ocean floor. |
 
 **Play film** Select HD for 1920 × 816. The lighter stream is 960 × 408. On slow connections, choose **Preload entire film**. Press Space to pause or resume, use ← and → to move five seconds or pick a chapter. Movie playback works without a WebGL context.
 
@@ -78,7 +78,7 @@ The table follows the film clock. Explore links retain a separate clock for all 
 - Waves move at different speeds according to wavelength. Peaks interrupt the line of light across the ocean. At night, the flare lights the low clouds and the surface below it. Underwater, the hull blocks the light and sediment rolls away from the point of impact.
 - [Across the Soundings](dist/score.m4a) moves from a horn call through a waltz, piano and solo strings to a full orchestral reprise. The [recording credits](src/music.txt) cover the instruments used here.
 
-This is an independent historical interpretation. The empty rooms, illuminated depths and connected descent serve the story. During the breakup the hull is lifted about 15 metres so that the break can be seen. The model breaks at its midpoint and separates on the seabed. The historical breakup and the distribution of the wreck differ from this staging.
+The rupture lies between the third and fourth funnels. The films track the two sections separately. The live exploration keeps a dramatic connection between them to the seabed. Lighting, the size of the open seams, timing and wreck positions reflect artistic choices.
 
 ## Develop
 

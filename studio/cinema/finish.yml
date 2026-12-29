@@ -1,31 +1,49 @@
-name: Finish
+# Optional rebuild template. Keep this outside .github/workflows on main.
+# Only the repository score is accepted here. The join job has no write token.
+name: Conform the public edition
 on:
   push:
     branches: [finish]
 permissions:
-  contents: write
-concurrency:
-  group: finish
-  cancel-in-progress: true
+  contents: read
 env:
   GH_TOKEN: ${{ github.token }}
   FONTS: ${{ github.workspace }}/studio/cinema/fonts
+  OMP_NUM_THREADS: 3
+  OPENBLAS_NUM_THREADS: 1
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
-        film: [tour, promo]
-        machine: [0, 1, 2, 3, 4, 5, 6, 7]
+        reel: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: bash studio/cinema/tools.sh
-      - run: python studio/cinema/finish.py all ${{ matrix.film }} ${{ matrix.machine }} 8
-        env: { REDO: "" } # shots rendered again since they were last finished, such as tour-s12
+      - name: Check negative digests and print contiguous frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -ra all <<< "$(python studio/cinema/plan.py keys)"
+          test "${#all[@]}" -eq 89
+          mine=()
+          for ((i=${{ matrix.reel }};i<${#all[@]};i+=12)); do mine+=("${all[i]}"); done
+          python -u studio/cinema/develop.py print work "${mine[@]}" --repo "$GITHUB_REPOSITORY"
+          for shot in "${mine[@]}"; do test -s "work/printed/proof/$shot.source"; done
+          # No web-only cutaways are needed to assemble the two masters.
+          rm -f work/printed/*.excerpt.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: print-${{ matrix.reel }}
+          path: work/printed
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
   join:
     needs: shots
     runs-on: ubuntu-latest
@@ -35,18 +53,23 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: bash studio/cinema/tools.sh
-      - run: |
-          mkdir cut
-          gh release download render-work-2 -D cut -p 'cut-*'
-          cd cut; for f in cut-*; do mv "$f" "${f#cut-}"; done; cd ..
-          for film in tour promo; do
-            python studio/cinema/finish.py cards $film cut
-            python studio/cinema/sound.py dist/score.m4a $film $film.wav
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: print-*
+          path: work/printed
+          merge-multiple: true
+      - name: Verify and assemble public films
+        shell: bash
+        run: |
+          set -euo pipefail
+          for version in tour promo; do
+            python studio/cinema/develop.py review work "$version"
+            python studio/cinema/delivery.py master "$version" work/printed public
           done
-          python studio/cinema/finish.py join tour cut tour.wav titanic-tour-1080p60.mp4 15 medium
-          python studio/cinema/finish.py join promo cut promo.wav titanic-promo-vertical-1080p60.mp4 15 medium
-          for f in titanic-*.mp4; do ffprobe -v error -count_packets -show_entries stream=codec_type,nb_read_packets,duration -of csv "$f"; done
-          test "$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 titanic-tour-1080p60.mp4 | tr -d ,)" = 13236
-          test "$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 titanic-promo-vertical-1080p60.mp4 | tr -d ,)" = 4896
-          gh release view films-1 || gh release create films-1 --target main --title "Films" --notes "The complete tour, 1920 × 1080, and the vertical trailer, 1080 × 1920. Both at 60 frames a second with the original score. See RIGHTS.md."
-          gh release upload films-1 titanic-*.mp4 --clobber
+          (cd public && sha256sum *.mp4 > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-masters
+          path: public
+          compression-level: 0
+          retention-days: 2

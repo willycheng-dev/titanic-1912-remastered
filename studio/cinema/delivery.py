@@ -47,7 +47,7 @@ def video(v,u,crf,rate,level,preset):
     scale=['-vf',f'scale={w}:{h}:flags=lanczos+accurate_rnd+full_chroma_int:in_color_matrix=bt709:out_color_matrix=bt709,setsar=1'] if u!=1440 else []
     return [*scale,'-c:v','libx264','-threads',os.getenv('ENC_THREADS','4'),'-preset',preset,
             '-fps_mode','passthrough','-profile:v','high','-level:v',level,'-g','120','-sc_threshold','0',
-            '-x264-params','aq-mode=3:aq-strength=0.87:ref=4:open-gop=0',
+            '-x264-params','aq-mode=3:aq-strength=0.87:ref=4:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709',
             '-crf',str(crf),'-maxrate',f'{rate}k','-bufsize',f'{rate*2}k',*COLOUR]
 def small(v,master,dst):
     inspect(v,master)
@@ -59,7 +59,9 @@ def small(v,master,dst):
     writing.replace(target)
 
 def playlist(stem):
-    return ['-f','hls','-hls_playlist_type','vod','-hls_time','2','-hls_segment_type','fmp4',
+    # Both tracks start on picture zero. Keep B-picture decode preroll and
+    # AAC priming in the edit list instead of translating all timestamps.
+    return ['-avoid_negative_ts','disabled','-f','hls','-hls_playlist_type','vod','-hls_time','2','-hls_segment_type','fmp4',
         '-hls_flags','independent_segments','-hls_fmp4_init_filename',stem+'-init.mp4',
         '-hls_segment_filename',stem+'-%03d.mp4',stem+'.m3u8']
 def rates(folder,stem,length,visual=True):

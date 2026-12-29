@@ -1,8 +1,8 @@
 # 鐵達尼號 1912 Remastered
 
-**[線上試玩](https://willycheng-dev.github.io/titanic-1912-remastered/)** · [English](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)
+**[線上試玩](https://willycheng-dev.github.io/titanic-1912-remastered/)** · [完整導覽](https://willycheng-dev.github.io/titanic-1912-remastered/#watch/tour) · [直式宣傳片](https://willycheng-dev.github.io/titanic-1912-remastered/trailer.html) · [下載 2K 母檔](https://github.com/willycheng-dev/titanic-1912-remastered/releases/tag/films-1) · [English](https://willycheng-dev.github.io/titanic-1912-remastered/en.html)
 
-改作自 [willycheng-dev/titanic-1912](https://github.com/willycheng-dev/titanic-1912)，以提交 `9e3db0f` 為起點。配樂不變，正片的每一格畫面都是新的。
+在鐵達尼號頭等大樓梯停下來，抬頭看玻璃穹頂。也可以直看沉船，跟著船艏走完最後 3,800 公尺。專案改作自 [titanic-1912](https://github.com/willycheng-dev/titanic-1912) 的 `9e3db0f`。
 
 <img width="100%" alt="夕陽下的船、頭等大樓梯、餐廳、冰山、斷裂的船身與海底殘骸" src="./art/remastered.jpg">
 
@@ -10,9 +10,9 @@
 
 | | |
 | --- | --- |
-| **全新正片** | 44 個場景全部在 Blender Cycles 以光線追蹤重新打光、算圖，材質、運鏡、海面、冰山與殘骸都是新的。 |
+| **兩支原生 2K 影片** | 橫式導覽用 55 個鏡頭走遍全船。直式宣傳片用 34 個鏡頭，從水面拍到海床。兩支影片都用 Blender Cycles 每秒實算 60 格。 |
 | **混合版** | 選「混合」，畫風就會隨章節改變：先在藍圖上描線，再轉為實景、銅版畫與默片。 |
-| **自選配樂** | 選一個自己擁有的音檔，影片就會同步用它配樂。檔案只留在你的瀏覽器，不會上傳。 |
+| **自選配樂** | 在「配樂」選一次音檔，同一瀏覽器的正片、導覽和宣傳片就能跟著播放。檔案只存在自己的裝置。 |
 | **五種畫風** | 任何即時視角都能切換成電影、藍圖、銅版畫、默片或彩色玻片。線條取自真實幾何的深度，不是在畫面上套濾鏡。 |
 | **導覽面板** | 船身側影標出你的位置，17 個地點附有短篇史料與出處。 |
 | **鏡頭焦段** | 以 36 × 20.25 mm 片門換算，可選 18、28、50、85 mm，或沿用電影原本的構圖。 |
@@ -24,11 +24,11 @@
 
 連結會保留畫風與焦段，例如[以 50 mm 看藍圖船首](https://willycheng-dev.github.io/titanic-1912-remastered/#view/8.4//blueprint-50)。
 
-接下來三個連結開啟的是原版。
+[從第三、四根煙囪間的斷裂前一秒開始觀賞](https://willycheng-dev.github.io/titanic-1912-remastered/#watch/tour/163.6)
 
-[直看沉船](https://titanic-bell-1912.ywcheng.chatgpt.site/#climax) · [環顧頭等大樓梯](https://titanic-bell-1912.ywcheng.chatgpt.site/#view/39.5) · [抵達海床](https://titanic-bell-1912.ywcheng.chatgpt.site/#view/247)
+[直看沉船](https://willycheng-dev.github.io/titanic-1912-remastered/#climax) · [環顧頭等大樓梯](https://willycheng-dev.github.io/titanic-1912-remastered/#view/39.5) · [抵達海床](https://willycheng-dev.github.io/titanic-1912-remastered/#view/247)
 
-以上連結開啟線上展映版。本倉庫收錄公開版播放器與原創配樂《測深線》。
+網站會依螢幕大小與網速切換 720p、1080p 或 1440p。公開下載版使用原創配樂《測深線》。
 
 [English](README.md) · [渲染與播放器技術指南](docs/MAKING.md) · [授權與署名](RIGHTS.md)
 
@@ -39,7 +39,7 @@
   <img width="100%" alt="海面逆光下的鐵達尼號、頭等大樓梯、艙內近景、冰山與沉船" src="./art/crossing.webp">
 </picture>
 
-**2 分 48 秒** · 30 章 · 40 個動態鏡頭 · 44 個漫遊視角 · Three.js r187 與 WebGL 2 · 繁體中文及英文
+**正片 02:48** · 30 章 · 完整導覽 03:23.817 · 直式宣傳片 01:20 · 44 個即時 3D 視角 · 繁體中文及英文
 
 ## 在本機觀賞
 
@@ -63,8 +63,8 @@ npm start
 | 00:19 | [頭等大樓梯](http://127.0.0.1:4173/#view/39.5) | 從鐵花間仰望玻璃穹頂，走上平台再回到電影。 |
 | 00:37 | [水晶杯](http://127.0.0.1:4173/#hd/37.1) | 看窗格穿過杯身時如何彎曲。 |
 | 00:58 | [直看沉船](http://127.0.0.1:4173/#climax) | 從擦撞前五秒開始播放，沿著右舷看冰壁擦過船身。 |
-| 01:49 | [主題再現](http://127.0.0.1:4173/#score/109.1) | 聽見法國號主題後，選擇「從這裡看影片」看船尾直立。 |
-| 02:31 | [觸底](http://127.0.0.1:4173/#hd/151) | 從深度表追蹤船首，看看泥沙從碰到海床的位置捲起。 |
+| 01:49 | [主題再現](http://127.0.0.1:4173/#score/109.1) | 聽見法國號主題後，選擇「從這裡看影片」看海水湧上船橋。 |
+| 02:39 | [觸底](http://127.0.0.1:4173/#hd/159) | 從深度表追蹤船首，看看泥沙從碰到海床的位置捲起。 |
 
 **觀賞電影**　全片高畫質為 1920 × 816，一般版為 960 × 408。網路較慢時可選「完整預載後播放」。空白鍵切換播放和暫停，方向鍵左右各跳五秒，也可直接選取章節。播放電影不需開啟 3D 引擎。
 
@@ -78,7 +78,7 @@ npm start
 - 長浪與細波各自前進，反光會被浪尖截斷。夜間的信號彈同時照亮低雲與海面。入海後，船身擋住水中的光束，觸底時沉積物向外翻卷。
 - 本版配樂為原創組曲[〈測深線〉](dist/score.m4a)。法國號奏出開場，圓舞曲、鋼琴和獨奏弦樂先後加入，最後由管弦樂團重現主題。[製作與取樣來源](src/music.txt)隨附於專案。
 
-本作以歷史航程為題材，無人艙室、較強的浪、深海輪廓光與兩段船體相連下沉皆為藝術演繹。片中船體在正中折斷，直到觸底才分離。真實的斷裂過程與殘骸分布和本片有所不同。
+船身在第三、四根煙囪之間斷裂。預渲染影片分別追蹤船艏與船尾，3D 漫遊保留兩段相連直到海床的演繹。光線、進水裂縫大小、時間和海床位置均經過藝術處理。
 
 ## 參與開發
 

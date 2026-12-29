@@ -157,7 +157,7 @@ def encoder(path,w,h,rate=60,crf='14',preset='medium'):
         '-fps_mode','passthrough','-c:v','libx264','-threads',os.environ.get('ENC_THREADS','3'),
         '-preset',preset,'-crf',str(crf),'-profile:v','high','-level:v','5.1' if rate==60 else '4.1',
         '-pix_fmt','yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-color_range','tv',
-        '-g',str(2*rate),'-x264-params','scenecut=0:ref=4:aq-mode=3:aq-strength=0.84',
+        '-g',str(2*rate),'-x264-params','scenecut=0:ref=4:aq-mode=3:aq-strength=0.84:colorprim=bt709:transfer=bt709:colormatrix=bt709',
         '-video_track_timescale',str(rate*1000),'-movie_timescale',str(rate*1000),
         '-movflags','+faststart',str(path)],stdin=sp.PIPE)
 
