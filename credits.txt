@@ -1,10 +1,14 @@
 鐵達尼號 1912 ｜ 北大西洋的最後航程
 
-全片 2 分 48 秒，分為 30 章。從白天的船首、午後的艙室，到冰山與海底，使用同一艘三維船體逐格渲染。為了讓觀眾看清輪廓，夜間與深海的光線都做了戲劇化處理；斷裂時船身抬高約 15 公尺，讓斷口露出水面。
+全片 2 分 48 秒，分為 30 章。從白天的船首、午後的艙室，到冰山與海底，使用同一艘三維船體逐格渲染。為了讓觀眾看清輪廓，夜間與深海的光線都做了戲劇化處理，斷裂時稍微抬高船身，讓斷口露出水面。
 
 電影共 4,032 格。網頁高畫質為 1,920 × 816，標準播放為 960 × 408。播放至下潛段落時，畫面右方的深度表會隨船身下降。自由探索使用 WebGL 2 即時繪製，完整保留原先的 44 個地點與時刻。
 
-The 168-second film contains 30 chapters and 4,032 frames. The finale follows the collision through a 3,800-metre descent. During the breakup the hull is lifted about 15 metres so that the break can be seen. Water, lighting and the breakup are cinematic interpretations. The player adds a depth gauge as the ship descends. The site plays at 1,920 × 816 or 960 × 408. Live exploration retains all 44 viewpoints in WebGL 2.
+The 168-second film contains 30 chapters and 4,032 frames. The finale follows the collision through a 3,800-metre descent. The break is staged high in the water for visibility. Water, lighting and the breakup are cinematic interpretations. The player adds a depth gauge as the ship descends. The site plays at 1,920 × 816 or 960 × 408. Live exploration retains all 44 viewpoints in WebGL 2.
+
+放映廳另有 55 個鏡頭的完整導覽與 34 個鏡頭的直式宣傳片。兩支影片皆以每秒 60 格原生算圖，分別為 2560 × 1440 與 1440 × 2560。剖面以 16 艙簡化模型示意進水，未經工程驗證。體積水霧、煤煙和海底泥流配合鏡頭和照明設計。
+The screening room adds a 55-shot tour and a separately framed 34-shot portrait trailer, both rendered at 60 fps. The flooding cutaway uses a simplified 16-compartment model. Damage and motion are visual interpretations, not a forensic simulation.
+The screening room uses hls.js under Apache 2.0. See hls-license.txt.
 
 Across the Soundings
 Original instrumental score made for the historical reconstruction of RMS Titanic.
@@ -34,7 +38,7 @@ Please retain the piano attribution, source and licence link with public release
 
 斷裂與下沉
 
-船殼縱向長度採 269.10 公尺，兩段交界取半長 134.55 公尺。先折起再由相連的龍骨拖入深海，觸底時分開。鏡頭跨越約 3,800 公尺，片長與下沉速度依戲劇需要壓縮。本片沒有重現實際殘骸的分布，也無法據此推斷歷史上的斷裂角度或先後。
+船殼縱向長度採 269.10 公尺，斷口位於中點後方 28 公尺，落在第三、四座煙囪間。影片分別追蹤兩段船體。自由探索另保留龍骨相連至觸底才分開的戲劇設定。鏡頭跨越約 3,800 公尺，片長與下沉速度依戲劇需要壓縮。本片沒有重現實際殘骸的分布，也無法據此推斷歷史上的斷裂角度或先後。
 https://www.archives.gov/publications/prologue/2012/spring/titanic.html
 https://www.titanicinquiry.org/BOTInq/BOTReport/botRepCollision.php
 https://commons.wikimedia.org/wiki/File:Titanic_side_plan_annotated_English.png
