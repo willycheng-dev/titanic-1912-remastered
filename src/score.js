@@ -1,7 +1,8 @@
 import { say } from './i18n.js'
 import { clamp } from './cuts.js'
-import './song.js'
+import { tune, recording, choose, select, setFrom } from './recording.js'
 import { length } from './picture.js'
+import './song.js'
 import { $, on, music, clock, S } from './base.js'
 import { syncUI, listen, open } from './playback.js'
 
@@ -78,6 +79,7 @@ function seekScore(at) {
 }
 export function showScore(at, play) {
   if (S.active) return
+  stopPreview()
   preloadScore()
   scorePanel.hidden = false
   $('scoreInfo').textContent = defaultInfo
@@ -92,6 +94,7 @@ export function showScore(at, play) {
 }
 export function closeScore(keepHash = false) {
   if (scorePanel.hidden) return
+  stopPreview()
   ++S.sourceAttempt
   S.heroListen = false
   scorePanel.hidden = true
@@ -102,15 +105,53 @@ export function closeScore(keepHash = false) {
     history.replaceState({}, '', location.pathname + location.search)
   syncUI()
 }
-export function toggleScore() {
-  if (S.heroListen) {
-    S.heroListen = false
-    music.pause()
-    if (scoreTarget == null) S.scoreAt = music.currentTime
-    drawScore()
-    syncUI()
-  } else showScore(S.scoreAt, true)
+function pauseScore() {
+  if (!S.heroListen) return
+  ++S.sourceAttempt
+  S.heroListen = false
+  music.pause()
+  if (scoreTarget == null) S.scoreAt = music.currentTime
+  drawScore()
+  syncUI()
 }
+export function toggleScore() {
+  if (S.heroListen) pauseScore()
+  else showScore(S.scoreAt, true)
+}
+
+// The panel owns both auditions. Retire the five-second preview before
+// handing its audio element back to the film or resuming the public score.
+let preview
+function stopPreview() {
+  clearTimeout(preview)
+  tune.pause()
+}
+on('songOwn', () => {
+  pauseScore()
+  stopPreview()
+  if (recording.name && !S.song) select(true)
+  else $('songFile').click()
+})
+$('songFile').onchange = () => {
+  const [file] = $('songFile').files
+  $('songFile').value = ''
+  if (!file) return
+  pauseScore()
+  stopPreview()
+  choose(file)
+}
+function begin(at) {
+  pauseScore()
+  clearTimeout(preview)
+  setFrom(at)
+  const sample = tune
+  sample.currentTime = recording.from
+  sample.playbackRate = 1
+  sample.play().catch(() => {})
+  preview = setTimeout(() => sample.pause(), 5000)
+}
+$('songFrom').onchange = () => begin(+$('songFrom').value)
+on('songEnd', () => begin(recording.duration - length))
 on('scoreFilm', () => {
   if (!S.active) S.wantHD = S.homeHD
   const position = S.heroListen && scoreTarget === null ? music.currentTime : S.scoreAt

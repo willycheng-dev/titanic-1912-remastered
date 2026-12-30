@@ -1,11 +1,10 @@
 import { say } from './i18n.js'
-import { length } from './picture.js'
 import { $, on, S } from './base.js'
 import { syncUI } from './playback.js'
 import { LocalMix } from './local-mix.js'
-import { tune, usingRecording, restored, recording, setFrom, choose, erase, subscribe, select } from './recording.js'
+import { tune, usingRecording, restored, recording, erase, subscribe, select } from './recording.js'
 
-let preview, busy = false
+let busy = false
 const mmss = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
 const initial = $('songInfo').textContent
 const pickLabel = $('songOwn').textContent
@@ -48,7 +47,6 @@ export function accompany(stall = false, unlock = false) {
     }
     return
   }
-  clearTimeout(preview)
   const at = recording.from + S.t
   const run = S.active && S.movie && S.playing && !S.pending && !S.dragging && !S.muted && !S.blocked && !stall
   // For very long or unusually large recordings let the browser stream
@@ -110,21 +108,5 @@ subscribe((message) => {
 })
 on('songScore', () => select(false))
 on('songForget', erase)
-on('songOwn', () => recording.name && !S.song ? select(true) : $('songFile').click())
-$('songFile').onchange = () => {
-  const [file] = $('songFile').files
-  $('songFile').value = ''
-  if (file) choose(file)
-}
-function begin(at) {
-  setFrom(at)
-  tune.currentTime = recording.from
-  tune.playbackRate = 1
-  tune.play().catch(() => {})
-  clearTimeout(preview)
-  preview = setTimeout(() => S.active || tune.pause(), 5000)
-}
-$('songFrom').onchange = () => begin(+$('songFrom').value)
 $('songFrom').oninput = () => ($('songAt').textContent = mmss(+$('songFrom').value))
-on('songEnd', () => begin(recording.duration - length))
 document.addEventListener('visibilitychange', () => document.hidden && tune.pause())
