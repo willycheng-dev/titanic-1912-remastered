@@ -64,6 +64,24 @@ def playlist(stem):
     return ['-avoid_negative_ts','disabled','-f','hls','-hls_playlist_type','vod','-hls_time','2','-hls_segment_type','fmp4',
         '-hls_flags','independent_segments','-hls_fmp4_init_filename',stem+'-init.mp4',
         '-hls_segment_filename',stem+'-%03d.mp4',stem+'.m3u8']
+def fold_audio_tail(folder,stem):
+    # When the edit ends exactly on a segment boundary FFmpeg can leave
+    # a single AAC packet in a segment of its own because of encoder delay.
+    # hls.js then never closes the MediaSource, hanging just before the end.
+    # fMP4 allows multiple moof/mdat pairs per segment. Preserve every byte,
+    # including the original priming, decode timestamps and last sample.
+    path=folder/(stem+'.m3u8')
+    text=path.read_text()
+    entries=list(re.finditer(r'#EXTINF:([0-9.]+),\n([^\n]+)\n',text))
+    if len(entries)<2 or float(entries[-1][1])>.05:return
+    a,b=entries[-2:]
+    first,last=folder/a[2],folder/b[2]
+    assert a.end()==b.start() and first!=last
+    duration=float(a[1])+float(b[1])
+    with first.open('ab') as f:f.write(last.read_bytes())
+    path.write_text(text[:a.start()]+f'#EXTINF:{duration:.6f},\n{first.name}\n'+text[b.end():])
+    last.unlink()
+
 def rates(folder,stem,length,visual=True):
     manifest=(folder/(stem+'.m3u8')).read_text()
     assert '#EXT-X-ENDLIST' in manifest and '#EXT-X-PLAYLIST-TYPE:VOD' in manifest
@@ -86,6 +104,7 @@ def manifests(v,folder,choices,length,geometry=size):
     # downloading, modifying or transmitting a user's recording.
     for bus,tail in [('score',''),('effects','-fx')]:
         audio=v+'-'+bus
+        fold_audio_tail(folder,audio)
         aavg,apk=rates(folder,audio,length,False)
         data=['#EXTM3U','#EXT-X-VERSION:7','#EXT-X-INDEPENDENT-SEGMENTS',
             f'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="bed",NAME="Stereo",CHANNELS="2",DEFAULT=YES,AUTOSELECT=YES,URI="{audio}.m3u8"']

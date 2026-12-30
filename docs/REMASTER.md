@@ -126,6 +126,8 @@ The output of `status` counts frames available remotely and finished locally. Ea
 
 `conform.py` prepares independent H.264 streams at 720p, 1080p and 1440p, plus a higher-rate 1080p mobile encode. Only the first three go into the public stream. Each camera begins on an IDR, with additional random access points every 120 frames of global film time. FFmpeg preserves decode preroll and AAC priming so the first presentation timestamp is zero. The two playlists per cut share their picture files. One includes score and effects, the other only effects. The public masters use 48 kHz stereo AAC and have the MP4 index before picture data.
 
+For exact segment boundaries, FFmpeg may put one AAC packet (21.33 ms) in its own last fragment. Keep those bytes with the preceding audio segment so the HLS player can signal end of stream. Verify that the portrait cut reaches 80 s and replay works with both score and effects. The release tests require the same number of audio and picture segments.
+
 ### Feature and posters
 
 `feature.py` selects distinct exposures from the horizontal images without titles. Frame 1,397 of the 24 fps feature opens the night. The first 1,397 daytime images remain as originally published. The closing 2,635 pictures come from this production, slowed to 0.8× during the initial flooding and then at normal speed. The deck begins parting at 128 s. Preserve the public score bitstream with `scripts/reshoot.py` and compare both film manifests before replacing the streams. A new version of `reshoot.py` must retain the AVC decoder configuration in the existing introductory shots.

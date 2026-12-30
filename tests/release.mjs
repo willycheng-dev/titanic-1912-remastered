@@ -203,6 +203,8 @@ function inspectPlaylist(key, frames, visual) {
   const header = filmFile(init)
   assert(header.includes('moov') && header.includes(visual ? 'avc1' : 'mp4a'))
   const rows = [...text.matchAll(/#EXTINF:([\d.]+),\n([^\n]+)/g)]
+  // A priming-only 21 ms AAC tail can keep the last video frame waiting forever.
+  assert.equal(rows.length, Math.ceil(frames / 120), key + ' segment count')
   let duration = 0, count = 0
   for (const [i, [, seconds, name]] of rows.entries()) {
     assert.equal(name, key + '-' + String(i).padStart(3, '0') + '.mp4')
