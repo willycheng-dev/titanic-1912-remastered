@@ -1,0 +1,26 @@
+name: Publish verified public masters
+on:
+  push:
+    branches: [publish-films]
+permissions:
+  contents: write
+jobs:
+  film:
+    strategy:
+      fail-fast: false
+      matrix:
+        cut: [tour, promo]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: release
+          persist-credentials: false
+      - name: Verify the picture reels and the complete public MP4
+        working-directory: release
+        run: python3 archive.py ${{ matrix.cut }}
+      - name: Add only the verified public master to films-1
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload films-1 *.mp4 --repo "$GITHUB_REPOSITORY"
