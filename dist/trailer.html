@@ -1,1 +1,38 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>TITANIC 1912</title><a href="./">新版宣傳片製作中 · 返回首頁</a></html>
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03090f"><link rel="icon" type="image/svg+xml" href="icon.svg?v=28afccd4e6d1">
+<title>鐵達尼號 1912 Remastered｜直式宣傳片</title>
+<meta name="description" content="從晨光下的甲板到海面下 3,800 公尺。80 秒，直式 2K、每秒 60 格，逐格算圖。">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="鐵達尼號 1912｜最後的航程">
+<meta property="og:description" content="從大樓梯走到船艏，看冰山擦過鋼板，跟著船身下沉到北大西洋海床。">
+<meta property="og:url" content="https://willycheng-dev.github.io/titanic-1912-remastered/trailer.html">
+<meta property="og:image" content="https://willycheng-dev.github.io/titanic-1912-remastered/films/share.jpg?v=7cca029057b2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="鐵達尼號在暮色中駛過北大西洋，四座煙囪映著晚霞。">
+<meta name="twitter:image" content="https://willycheng-dev.github.io/titanic-1912-remastered/films/share.jpg?v=7cca029057b2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=dc34f0992d3f">
+</head>
+<body id="trailerPage">
+<header><a href="./">TITANIC <span>1912</span></a><span>直式宣傳片　01:20</span></header>
+<div class="cinemaScreen">
+<video id="theatreReel" controls playsinline preload="metadata" poster="films/promo.jpg?v=9ce1a2705724" aria-label="鐵達尼號直式宣傳片"></video>
+<button id="playTrailer" class="reelPlay" aria-label="播放直式宣傳片"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M6 3L23 13L6 23Z"/></svg></button>
+<div class="screenMessage" role="status" hidden><span id="cinemaStatus"></span><button id="cinemaRetry" hidden>重試</button></div>
+
+</div>
+<div class="screenTools">
+<select id="cinemaQuality" aria-label="畫質" hidden>
+<option value="0">自動</option><option value="1440">1440p · 60</option><option value="1080">1080p · 60</option><option value="720">720p · 60</option>
+</select>
+<select id="cinemaTrack" aria-label="影片配樂">
+<option value="score">原創配樂</option><option value="own" disabled hidden>自選配樂</option><option value="browse">選擇我的音檔…</option>
+</select>
+<input id="cinemaFile" type="file" accept="audio/*,.mp3,.m4a,.flac" hidden>
+
+<a href="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1440p60.mp4" target="_blank" rel="noopener">下載 2K</a>
+</div>
+<nav><button id="share">分享宣傳片</button><a href="./">走進鐵達尼號</a></nav>
+<script type="module" src="trailer.js?v=5cd5689e322d"></script>
+</body></html>

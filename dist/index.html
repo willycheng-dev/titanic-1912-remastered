@@ -7,12 +7,12 @@
 <meta property="og:description" content="從晨光中的船首，到海面下 3,800 公尺。手機上就能自由探索 44 個場景，或看逐格算圖的 2K 航程。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://willycheng-dev.github.io/titanic-1912-remastered/">
-<meta property="og:image" content="https://willycheng-dev.github.io/titanic-1912-remastered/cover.jpg?v=d08687122e4f">
+<meta property="og:image" content="https://willycheng-dev.github.io/titanic-1912-remastered/films/share.jpg?v=7cca029057b2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="鐵達尼號在暮色中駛過北大西洋，四座煙囪映著晚霞。">
-
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://willycheng-dev.github.io/titanic-1912-remastered/cover.jpg?v=d08687122e4f">
+<meta name="twitter:image" content="https://willycheng-dev.github.io/titanic-1912-remastered/films/share.jpg?v=7cca029057b2">
 <link rel="preload" href="fonts/serif.ttf?v=1870dc6f3add" as="font" type="font/ttf" crossorigin>
 <title>鐵達尼號 1912 ｜ 北大西洋的最後航程</title>
 <link rel="stylesheet" href="style.css?v=dc34f0992d3f">
@@ -62,15 +62,15 @@
 <div class="actions"><button id="start" class="gold"><svg><use href="#play"/></svg>播放正片 <span>02:48</span></button><button id="climax" aria-label="直看沉船高潮，從撞擊前的冰海開始，約 1 分 50 秒" title="直看沉船高潮，從撞擊前的冰海開始，約 1 分 50 秒"><svg aria-hidden="true"><use href="#next"/></svg>直看沉船 <span>01:50</span></button><button id="roam"><svg><use href="#compass"/></svg>自由探索</button></div>
 <div class="preload">
 <button id="resolution" aria-pressed="false" title="全片高畫質" aria-label="全片高畫質" hidden>HD</button>
-<label><input type="checkbox" id="complete">完整預載後播放 <small id="megs">約 37 MB</small></label>
+<label><input type="checkbox" id="complete">完整預載後播放 <small id="megs">約 46 MB</small></label>
 </div>
 </div>
 <div id="styles" hidden><span>畫風</span><div role="group" aria-label="畫風"></div></div>
 </div>
-<section class="rail"><div class="head"><h2>航程章節</h2><div class="line"></div><div id="screenings" hidden role="group" aria-label="船上放映廳">
+<section class="rail"><div class="head"><h2>航程章節</h2><div class="line"></div><div id="screenings" role="group" aria-label="船上放映廳">
 <small aria-label="2K 60 fps">2K <b>60 fps</b></small>
-<button id="theatreStart" hidden aria-haspopup="dialog" aria-controls="theatre">直式宣傳片 <span>01:20</span></button>
-<button id="trailerStart" hidden aria-haspopup="dialog" aria-controls="theatre">直式預告 <span>01:20</span></button>
+<button id="theatreStart" aria-haspopup="dialog" aria-controls="theatre">完整導覽 <span>03:23</span></button>
+<button id="trailerStart" aria-haspopup="dialog" aria-controls="theatre">直式預告 <span>01:20</span></button>
 </div><button id="prologueStart">藍圖序幕 <span>00:12</span></button><button id="cabinetStart">船橋儀器</button><button id="all" aria-haspopup="dialog" aria-controls="list">全部章節 <svg><use href="#library"/></svg></button></div>
 <div id="highlights"></div></section>
 </main>
@@ -123,13 +123,13 @@
 <header>
 <h2 id="theatreLabel">船上放映廳</h2>
 <div id="bill" role="group" aria-label="船上放映廳">
-
-
+<button data-film="tour" data-master="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-tour-1440p60.mp4">完整導覽 <small>03:23</small></button>
+<button data-film="promo" data-master="https://github.com/willycheng-dev/titanic-1912-remastered/releases/download/films-1/titanic-promo-vertical-1440p60.mp4">直式宣傳片 <small>01:20</small></button>
 </div>
 <button class="exit" aria-label="關閉"><svg><use href="#close"/></svg></button>
 </header>
 <div class="cinemaScreen">
-<video id="theatreReel" controls playsinline preload="metadata" aria-label="直式宣傳片"></video>
+<video id="theatreReel" controls playsinline preload="metadata" aria-label="完整導覽"></video>
 <button id="cinemaStart" class="reelPlay" aria-label="開始播放" hidden><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M6 3L23 13L6 23Z"/></svg></button>
 <div class="screenMessage" role="status" hidden><span id="cinemaStatus"></span><button id="cinemaRetry" hidden>重試</button></div>
 
@@ -151,4 +151,4 @@
 <div id="exhibits" role="group" aria-label="船橋儀器"></div>
 <section id="exhibit"><h3></h3><p></p><a target="_blank" rel="noopener"></a><div id="controls"></div><output id="readout"></output><small>依當年常見形制製作的示意模型，並非實物測繪。傳令鐘錶盤簡化為九格。</small></section></dialog>
 <audio id="music" preload="metadata" data-src="score.m4a?v=6312983c2fc4"></audio>
-<script type="module" src="app.js?v=dda325c45e0c"></script></body></html>
+<script type="module" src="app.js?v=c7ab786e65e7"></script></body></html>

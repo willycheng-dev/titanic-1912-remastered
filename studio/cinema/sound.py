@@ -127,6 +127,14 @@ def render(version,out,local=None,fx_only=False):
     # levels were measured on both two-channel recordings.
     rms=lambda a:float(10*np.log10(np.mean(np.square(a),dtype=np.float64)+1e-12))
     fx*=min(1.,10**((rms(music_bus)-rms(fx)-13)/20))
+    # A selected recording can decay to room tone before the last impact.
+    # Ride only the foley bus under that tail, both offline and for the
+    # effects-only playlist. The public score retains its independent mix.
+    if private or fx_only:
+        seconds_left=np.arange(6*R,0,-1,dtype=np.float32)/R
+        gain_db=np.interp(seconds_left,[0,.8,1.6,2.3,3.6,4.5,5.2,6],
+                          [-54,-45,-37,-31,-24,-16,-6,0])
+        fx[-len(seconds_left):]*=np.power(10.,gain_db/20)[:,None]
     m=fx if fx_only else music_bus+fx
     print('samples',n,'length',n/R,'music rms',round(rms(music_bus),2),'fx rms',round(rms(fx),2),
           'private' if private else 'original score',flush=True)
